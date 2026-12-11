@@ -11,8 +11,8 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 ## How to play
 
 - **Aim:** drag across the course, or click a spot to target it. Arrow keys or A/D work too.
-- **Power:** drag the power bar, scroll, or press W/S. The yards readout shows where the shot carries.
-- **Swing:** on the swing pad, drag down, then swing up past where you started. The line you draw is the path the ball flies: straight up goes straight, curve right for a fade or slice, curve left for a draw or hook.
+- **Power:** drag the power bar, scroll, or press W/S. The readout is your stock carry on flat ground with no wind; in Realistic mode you judge slope, wind and roll yourself. Assisted mode sets power for you and shows where the ball lands.
+- **Swing:** on the swing pad, drag down, then swing up past where you started. The line you draw is the path the ball flies: straight up goes straight, curve right for a fade or slice, curve left for a draw or hook. Wobbly or rushed swings cost distance and accuracy.
 - **Launch:** click the ball for a high, spinning shot or a low punch under the wind.
 - **Clubs:** the arrows by the club name, or Q/E.
 - **Greens:** the grid and flowing dots show which way the putt breaks.

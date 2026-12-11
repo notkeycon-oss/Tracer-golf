@@ -169,6 +169,7 @@ h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:16px 0 8px}
 .cc.on{background:#fff;color:#0d3a28;border-color:#fff}
 .cc.on small{color:#2c5a46}
 .seg{display:flex;gap:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;break-inside:avoid}.two .seg button{padding:0 6px}
 .seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:600}
 .seg button.on{background:#fff;color:#0d3a28}
 .go{width:100%;height:56px;border-radius:16px;border:0;background:var(--acc);font:800 24px/1 'Barlow Condensed',sans-serif;margin-top:18px;box-shadow:0 8px 24px rgba(255,75,58,.35)}
@@ -197,7 +198,8 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 #intro .t{font:500 15px/1.2 Barlow,sans-serif;margin-top:10px;color:var(--mut)}
 #pass .sheet{text-align:center}
 #pass .big{font:800 44px/1 'Barlow Condensed',sans-serif;margin:8px 0}
-@media(min-width:1000px){#menu{align-items:center}#menu .sheet{width:min(1040px,100%);columns:2;column-gap:40px}#menu h1,#menu .lede{column-span:all}#menu .lede{max-width:none}#plist,.cards,.seg,.how,.go,#menu h2{break-inside:avoid}#menu h2:nth-of-type(2){break-before:column;margin-top:0}}
+@media(min-width:1000px){#menu{align-items:center}#menu .sheet{width:min(1040px,100%)}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}.colR>h2:first-child{margin-top:0}.colL>h2:first-child{margin-top:4px}}
+.seg.online{margin-top:10px}.seg.online button{background:rgba(255,255,255,.12)}
 #lobby{z-index:7}#lobby .sheet{width:min(460px,100%)}
 #lbBody p{margin:8px 0}.mut{color:var(--mut)}.err{color:#ffb4a8}
 .code{font:800 64px/1 'Barlow Condensed',sans-serif;letter-spacing:6px;text-align:center;background:#fff;color:#0d3a28;border-radius:16px;padding:14px 0;margin:10px 0}
@@ -211,23 +213,27 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
   <div class="sheet">
     <h1>Tracer <em>Golf</em></h1>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
+    <div class="cols"><div class="colL">
     <h2>Players</h2>
     <div id="plist"></div>
     <button class="ghost" id="addP">+ Add player</button>
     <div class="how">
       <div><b>Aim:</b> drag across the course, or click a spot to target it. Arrow keys or A and D work too.</div>
-      <div><b>Power:</b> set it on the power bar, with the scroll wheel, or with W and S. The yards readout shows where it carries.</div>
-      <div><b>Swing:</b> on the swing pad, drag down, then swing up past where you started. Straight up flies straight. Curve right for a fade or slice, curve left for a draw or hook. Angle it to push or pull.</div>
+      <div><b>Power:</b> set it on the power bar, with the scroll wheel, or with W and S. The readout is your stock carry on flat ground with no wind, so you judge slope, wind and roll yourself. Assisted mode sets power for you and shows where the ball lands.</div>
+      <div><b>Swing:</b> on the swing pad, drag down, then swing up past where you started. Straight up flies straight. Curve right for a fade or slice, curve left for a draw or hook. Angle it to push or pull. Wobbly or rushed swings cost distance and accuracy.</div>
       <div><b>Launch:</b> click the ball for a high, spinning shot or a low punch under the wind.</div>
       <div><b>Greens:</b> the grid and flowing dots show which way the putt breaks.</div>
     </div>
+    </div><div class="colR">
     <h2>Course</h2>
     <div class="cards" id="clist"></div>
-    <h2>Time of day</h2>
-    <div class="seg" id="todSeg"><button data-t="day">Morning</button><button data-t="gold">Golden hour</button></div>
+    <div class="two">
+      <div><h2>Difficulty</h2><div class="seg" id="modeSeg"><button data-m="real">Realistic</button><button data-m="assist">Assisted</button></div></div>
+      <div><h2>Time of day</h2><div class="seg" id="todSeg"><button data-t="day">Morning</button><button data-t="gold">Golden</button></div></div>
+    </div>
     <button class="go" id="goBtn">Tee off</button>
-    <h2>Play with friends online</h2>
-    <div class="seg"><button id="hostBtn">Host a game</button><button id="joinBtn">Join with code</button></div>
+    <div class="seg online"><button id="hostBtn">Host online game</button><button id="joinBtn">Join with code</button></div>
+    </div></div>
   </div>
 </div>
 

@@ -6,7 +6,7 @@ const THEMES = {
   gold: { sun: nrm([-.55, .24, .8]), sunC: [1.2, .8, .48], sky: [.76, .68, .7], gnd: [.42, .34, .25], fog: [.98, .73, .5], zen: [.3, .36, .62], fogK: .0014, deep: [.1, .17, .24], mtn: [.5, .4, .44], far: [.3, .31, .18] },
 };
 const PCOL = ['#ff4b3a', '#3aa6ff', '#ffd84a', '#c27bff'];
-const SKIN = [[.92, .74, .6], [.62, .43, .3], [.8, .6, .45], [.45, .31, .22]], PANTS = [[.18, .2, .26], [.82, .76, .6], [.25, .25, .27], [.9, .9, .88]];
+const SKIN = [[.93, .76, .63], [.6, .42, .3], [.82, .62, .48], [.42, .29, .2]], PANTS = [[.17, .19, .25], [.78, .72, .58], [.24, .24, .26], [.88, .88, .86]], HAIR = [[.35, .22, .12], [.08, .07, .06], [.75, .6, .35], [.06, .05, .05]];
 const TYPES = ['Human', 'CPU rookie', 'CPU pro', 'CPU legend'];
 const SKILL = { 1: { aim: 2.6, pow: .08, face: 3, putA: 1.7, putP: .12 }, 2: { aim: 1.3, pow: .04, face: 1.6, putA: .85, putP: .065 }, 3: { aim: .7, pow: .022, face: .85, putA: .45, putP: .04 } };
 const FLAT = { height: () => 0, normal: () => [0, 1, 0], surface: () => S_FAIR, treesAt: () => [], pin: { x: 0, z: 1e6, y: 0 }, minX: -1e6, maxX: 1e6, minZ: -1e6, maxZ: 1e6 };
@@ -24,6 +24,7 @@ const S = {
   shot: null, lastTracer: null, map: false, order: [], seed: 1,
   cfg: store.get('tracer-golf-cfg', { course: 0, tod: 'gold', players: [{ name: 'You', type: 0 }, { name: 'Ace', type: 2 }] }),
 };
+const REAL = () => (S.cfg.mode || 'real') === 'real';
 let CARRY = [];
 const powerCache = new Map();
 function solvePower(club, dist, lie, strike) {
@@ -69,7 +70,7 @@ function puttRange(plays) { for (const r of [3, 6, 12, 24, 40]) if (r >= plays *
 function setupAim(P) {
   const H = S.H, b = P.ball, pin = H.pin, a = S.aim;
   const dPin = hyp(pin.x - b[0], pin.z - b[2]);
-  a.curve = 0; a.strike = 0; a.autoPow = true;
+  a.curve = 0; a.strike = 0; a.autoPow = !REAL(); if (REAL()) a.power = P.pow || 1;
   if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 25) || dPin < 8) {
     a.club = PUTTER; a.yaw = Math.atan2(pin.x - b[0], pin.z - b[2]); a.dist = dPin;
   } else {
@@ -93,7 +94,7 @@ function updatePlan() {
     a.puttMax = Math.sqrt(2 * dec * range); a.range = range; a.plays = plays;
     a.plan = clamp(Math.sqrt(plays / range), .05, 1);
     if (a.autoPow !== false) a.power = a.plan;
-    const pd = a.power * a.power * range, pts = [], n = Math.max(2, Math.ceil(pd / .25));
+    const pd = REAL() ? a.dist : a.power * a.power * range, pts = [], n = Math.max(2, Math.ceil(pd / .25));
     for (let i = 0; i <= n; i++) { const d = pd * i / n, x = b[0] + Math.sin(a.yaw) * d, z = b[2] + Math.cos(a.yaw) * d; pts.push(x, H.height(x, z) + .02, z); }
     a.preview = pts;
   } else {
@@ -101,6 +102,14 @@ function updatePlan() {
     const full = carryOf(a.club, P.lie) * (1 + a.strike * -.05);
     a.plan = plays >= full ? 1 : solvePower(a.club, plays, P.lie, a.strike);
     if (a.autoPow !== false) a.power = a.plan;
+    if (REAL()) {
+      const fr = simulate(FLAT, makeShot([0, 0, 0], { club: a.club, power: a.power, yaw: 0, curve: 0, strike: a.strike, face: 0, lie: P.lie }), { rec: false, toLand: true });
+      a.carry = fr.carry || 0; a.land = [tx, H.height(tx, tz), tz]; a.tgtLabel = yds(a.dist) + ' to target';
+      const pts = [], n = Math.max(2, Math.ceil(a.dist / 2));
+      for (let i = 1; i <= n; i++) { const dd = a.dist * i / n, x = b[0] + Math.sin(a.yaw) * dd, z = b[2] + Math.cos(a.yaw) * dd; pts.push(x, Math.max(H.height(x, z), WATER) + .05, z); }
+      a.preview = pts; S.planDirty = false; hud(); return;
+    }
+    a.tgtLabel = null;
     const st = makeShot(b, { club: a.club, power: a.power, yaw: a.yaw, curve: a.curve, strike: a.strike, face: 0, lie: P.lie });
     const r = simulate(H, st, { rec: true, toLand: true, maxT: 15 });
     a.preview = r.path; a.land = r.land ? [r.land[0], r.land[1], r.land[2]] : null; a.carry = r.carry;
@@ -152,6 +161,7 @@ function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e
 
 // ---------- confetti ----------
 const FX = { parts: [], ctx: null };
+const GCACHE = new Map();
 function confetti(n) {
   const c = $('fx'); c.width = innerWidth; c.height = innerHeight; FX.ctx = c.getContext('2d');
   const cols = ['#ff4b3a', '#ffd84a', '#ffffff', '#3aa6ff', '#7be07b'];
@@ -243,7 +253,7 @@ function markers() {
   const a = S.aim;
   const showT = (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote') && a.land && !CLUBS[a.club].putt;
   const tp = showT ? project([a.land[0], a.land[1] + 1, a.land[2]]) : null;
-  if (tp) { MK.tgt.style.display = ''; MK.tgt.style.left = tp[0] + 'px'; MK.tgt.style.top = tp[1] + 'px'; MK.tgt.textContent = yds(a.carry || 0); } else MK.tgt.style.display = 'none';
+  if (tp) { MK.tgt.style.display = ''; MK.tgt.style.left = tp[0] + 'px'; MK.tgt.style.top = tp[1] + 'px'; MK.tgt.textContent = a.tgtLabel || yds(a.carry || 0); } else MK.tgt.style.display = 'none';
   while (MK.balls.length < S.players.length) { const d = document.createElement('div'); d.className = 'bm'; box.append(d); MK.balls.push(d); }
   S.players.forEach((p, i) => {
     const el = MK.balls[i];
@@ -313,6 +323,7 @@ function hit(power, face, shape) {
   const P = curP(), a = S.aim, putt = !!CLUBS[a.club].putt;
   if (power > 1) face *= 1 + (power - 1) * 5;
   const prm = { club: a.club, power, yaw: a.yaw, curve: putt ? 0 : a.curve, strike: putt ? 0 : a.strike, face, lie: P.lie, puttMax: a.puttMax, start: shape ? shape.start : 0, bend: shape ? shape.bend : 0, name: shape ? shape.name : '', th0: S.animTh < -.3 ? S.animTh : swingTop(putt, power) };
+  P.pow = a.power;
   if (NET.mode === 'client') { netSend({ t: 'shot', pi: S.cur, p: prm }); S.phase = 'sent'; hud(); return; }
   const seed = (Math.random() * 1e9) | 0, out = fireShot(prm, seed);
   if (NET.mode === 'host') netSend({ t: 'shot', pi: S.cur, p: prm, seed, out });
@@ -536,7 +547,7 @@ function startRound() {
   S.T = THEMES[cfg.tod] || THEMES.gold; S.course = COURSES[cfg.course]; S.seed = (Math.random() * 1e6) | 0;
   const roster = NET.mode === 'host' ? netRoster() : cfg.players.map(p => ({ name: p.name, type: p.type, owner: 'host' }));
   S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
-  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner })) }); }
+  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, mode: cfg.mode || 'real', seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner })) }); }
   S.hi = 0; $('menu').classList.add('hide'); $('hud').classList.remove('hide');
   startHole();
 }
@@ -686,7 +697,7 @@ function setupInput() {
         sw = null; S.swing = false;
         const fin = shapeOf(pts, CLUBS[S.aim.club].putt);
         $('padShape').textContent = fin.name; $('padHint').textContent = fin.slow ? 'Slow swing: a little short' : 'Drag down, then swing up';
-        hit(S.aim.power * (fin.slow ? .93 : 1), 0, fin);
+        hit(S.aim.power * (fin.slow ? .93 : 1) * (1 - (fin.mishit || 0)), 0, fin);
       }
     }
     drawPad();
@@ -698,12 +709,12 @@ function setupInput() {
   const setSpin = e => {
     const r = sp.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2 * .76), y = -(e.clientY - r.top - r.height / 2) / (r.height / 2 * .76);
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l < .2) { x = 0; y = 0; }
-    S.aim.curve = 0; S.aim.strike = +clamp(y, -1, 1).toFixed(2); S.aim.autoPow = true; S.planDirty = true; spinUI();
+    S.aim.curve = 0; S.aim.strike = +clamp(y, -1, 1).toFixed(2); S.aim.autoPow = !REAL(); S.planDirty = true; spinUI();
   };
   sp.addEventListener('pointerdown', e => { if (S.phase !== 'aim' || CLUBS[S.aim.club].putt) return; spOn = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { } setSpin(e); });
   sp.addEventListener('pointermove', e => { if (spOn) setSpin(e); });
   sp.addEventListener('pointerup', () => spOn = false);
-  const clubStep = d => { if (S.phase !== 'aim') return; S.aim.club = (S.aim.club + d + CLUBS.length) % CLUBS.length; S.aim.autoPow = true; SFX.click(); S.planDirty = true; };
+  const clubStep = d => { if (S.phase !== 'aim') return; S.aim.club = (S.aim.club + d + CLUBS.length) % CLUBS.length; S.aim.autoPow = !REAL(); SFX.click(); S.planDirty = true; };
   $('clubPrev').onclick = () => clubStep(-1); $('clubNext').onclick = () => clubStep(1);
   $('bMap').onclick = () => { S.map = !S.map; SFX.click(); hud(); };
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
@@ -735,13 +746,22 @@ function shapeOf(pts, putt) {
   const ang = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) / D2R;
   const sA = ang(at(0), at(.45)), eA = ang(at(.55), at(1)), bend = angN((eA - sA) * D2R) / D2R;
   const dz = (v, z) => Math.abs(v) < z ? 0 : v - Math.sign(v) * z;
-  res.slow = pts[pts.length - 1][2] - pts[0][2] > 950;
-  if (putt) { res.start = clamp(dz(ang(at(0), at(1)), 5) * .08, -3, 3); res.name = Math.abs(res.start) < .05 ? 'Pure stroke' : res.start > 0 ? 'Pushed right' : 'Pulled left'; return res; }
-  res.start = clamp(dz(sA, 9) * .25, -8, 8);
-  res.bend = clamp(dz(bend, 8) / 35, -1.7, 1.7);
+  const real = REAL(), dur = pts[pts.length - 1][2] - pts[0][2];
+  res.slow = dur > (real ? 800 : 950);
+  if (putt) { res.start = real ? clamp(dz(ang(at(0), at(1)), 2) * .14, -4, 4) : clamp(dz(ang(at(0), at(1)), 5) * .08, -3, 3); res.name = Math.abs(res.start) < .05 ? 'Pure stroke' : res.start > 0 ? 'Pushed right' : 'Pulled left'; return res; }
+  res.start = real ? clamp(dz(sA, 3) * .36, -10, 10) : clamp(dz(sA, 9) * .25, -8, 8);
+  res.bend = real ? clamp(dz(bend, 3) / 24, -2, 2) : clamp(dz(bend, 8) / 35, -1.7, 1.7);
+  if (real) {
+    // wobble: how much the line wiggles beyond its overall bend
+    let tw = 0, pa = null; for (let i = 1; i <= 8; i++) { const a2 = ang(at((i - 1) / 8), at(i / 8)); if (pa !== null) tw += Math.abs(angN((a2 - pa) * D2R) / D2R); pa = a2; }
+    res.wobble = Math.max(0, tw - Math.abs(bend));
+    if (res.wobble > 22) res.mishit = Math.min(.14, (res.wobble - 22) / 300);
+    if (dur < 70) { res.start += gauss() * 1.5; res.rushed = true; }
+  }
   const c = res.bend > .05 ? (res.bend > .85 ? 'Slice' : 'Fade') : res.bend < -.05 ? (res.bend < -.85 ? 'Hook' : 'Draw') : '';
   const s = res.start > .4 ? 'Push' : res.start < -.4 ? 'Pull' : '';
   res.name = s && c ? s + ' ' + c.toLowerCase() : s || c || 'Straight';
+  if (res.mishit) res.name = 'Thin · ' + res.name.toLowerCase(); else if (res.rushed) res.name = 'Rushed · ' + res.name.toLowerCase();
   return res;
 }
 function drawPad() {
@@ -777,9 +797,10 @@ function sw_live() { return SWREF ? SWREF() : null; }
 function powUI() {
   const a = S.aim, putt = CLUBS[a.club].putt;
   $('powFill').style.height = (a.power * 100) + '%';
-  $('powMark').style.bottom = (a.plan * 100) + '%';
+  $('powMark').style.bottom = (a.plan * 100) + '%'; $('powMark').style.display = REAL() ? 'none' : '';
   $('powPct').textContent = Math.round(a.power * 100) + '%';
   $('powYds').textContent = putt ? Math.round(a.power * a.power * (a.range || 3) * 3.281) + ' ft' : (a.carry ? yds(a.carry) + ' yds' : '');
+  $('powLbl').textContent = putt ? 'Flat roll' : REAL() ? 'Stock carry' : 'Power';
 }
 function tapTarget(sx, sy) {
   const P = curP(), H = S.H, hitp = rayTerrain(H, CS.eye, screenRay(sx, sy));
@@ -787,7 +808,7 @@ function tapTarget(sx, sy) {
   const b = P.ball, d = hyp(hitp[0] - b[0], hitp[2] - b[2]); if (d < 1) return;
   S.aim.yaw = Math.atan2(hitp[0] - b[0], hitp[2] - b[2]); S.aim.dist = d;
   if (!CLUBS[S.aim.club].putt || P.lie !== S_GREEN) S.aim.club = (P.lie === S_GREEN) ? PUTTER : pickClub(d + hitp[1] - b[1], P.lie, P.lie === S_TEE);
-  S.aim.autoPow = true; SFX.click(); S.planDirty = true;
+  S.aim.autoPow = !REAL(); SFX.click(); S.planDirty = true;
 }
 
 // ---------- menu ----------
@@ -814,6 +835,7 @@ function buildMenu() {
     b.append(t, s); b.onclick = () => { cfg.course = i; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); };
     cl.append(b);
   });
+  document.querySelectorAll('#modeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === (cfg.mode || 'real')); b.onclick = () => { cfg.mode = b.dataset.m; store.set('tracer-golf-cfg', cfg); buildMenu(); }; });
   document.querySelectorAll('#todSeg button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tod); b.onclick = () => { cfg.tod = b.dataset.t; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); }; });
 }
 
@@ -962,7 +984,7 @@ function netApplyAim(m) {
 }
 function netStart(m) {
   NET.started = true; NET.heardHost = performance.now();
-  S.cfg.course = m.course; S.cfg.tod = m.tod;
+  S.cfg.course = m.course; S.cfg.tod = m.tod; S.cfg.mode = m.mode || 'real';
   S.T = THEMES[m.tod] || THEMES.gold; S.course = COURSES[m.course]; S.seed = m.seed;
   S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
   S.hi = 0; ['lobby', 'menu', 'card'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
@@ -1032,6 +1054,7 @@ function update(dt) {
     if (S.planDirty && (ph === 'aim' || ph === 'cpu' || ph === 'pass' || ph === 'remote' || ph === 'sent')) updatePlan();
     addressCam(curP(), dt, false);
   }
+  if (S.lockCam) { CS.eye = S.lockCam[0]; CS.look = S.lockCam[1]; }
   CAM.eye = CS.eye; CAM.look = CS.look;
   const wantF = ((ph === 'aim' || ph === 'cpu' || ph === 'pass') && !S.map && !CLUBS[S.aim.club].putt) || (ph === 'flight' && S.shot && !S.shot.putt && S.shot.t < .5) ? 56 : 50;
   CAM.fov += (wantF - CAM.fov) * (1 - Math.exp(-dt * 5));
@@ -1054,7 +1077,7 @@ function draw(dt) {
   }
   // golfers
   const golfers = [];
-  const gcol = p => { const i = S.players.indexOf(p), c = hexRGB(p.color); return { shirt: c, pants: PANTS[i % 4], skin: SKIN[i % 4], cap: [.96, .96, .94] }; };
+  const gcol = p => { const i = S.players.indexOf(p), c = hexRGB(p.color); return { shirt: c, pants: PANTS[i % 4], skin: SKIN[i % 4], cap: i % 2 ? [.12, .14, .2] : [.97, .97, .95], hair: HAIR[i % 4] }; };
   let subj = null, subjBall = null;
   if (S.shot) { const sh = S.shot; subj = sh.P; subjBall = sh.ball0; golfers.push({ p: sh.P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club }); }
   else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu') { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club }); }
@@ -1066,6 +1089,7 @@ function draw(dt) {
     else if (S.phase === 'cpu' && S.cpuProg) want = top * S.cpuProg;
     else if ((S.phase === 'remote' || S.phase === 'sent') && NET.remTh) want = NET.remTh;
     S.animTh = (S.animTh || 0) + (want - (S.animTh || 0)) * (1 - Math.exp(-dt * (sw || S.cpuProg ? 22 : 8)));
+    if (S.dbgTh != null) S.animTh = S.dbgTh;
     subj = P; subjBall = P.ball; golfers.push({ p: P, ball: P.ball, yaw: S.aim.yaw, th: S.animTh, putt, club: S.aim.club });
   }
   for (const p of S.players) {
@@ -1074,7 +1098,13 @@ function draw(dt) {
     const on = p.lie === S_GREEN; golfers.push({ p, ball: p.ball, yaw: Math.atan2(H.pin.x - p.ball[0], H.pin.z - p.ball[2]), th: 0, putt: on, club: on ? PUTTER : 5 });
   }
   const gtri = [];
-  for (const g of golfers) { if (camD(g.ball) > 260) continue; buildGolfer(gtri, { ball: g.ball, gy: H.height(g.ball[0], g.ball[2]), yaw: g.yaw, th: g.th, putt: g.putt, club: g.club, col: gcol(g.p) }); }
+  for (const g of golfers) {
+    if (camD(g.ball) > 260) continue;
+    const key = [g.ball[0].toFixed(2), g.ball[2].toFixed(2), g.yaw.toFixed(3), g.th.toFixed(3), g.putt ? 1 : 0, g.club, S.players.indexOf(g.p)].join('|');
+    let arr = GCACHE.get(key);
+    if (!arr) { arr = []; buildGolfer(arr, { ball: g.ball, gy: H.height(g.ball[0], g.ball[2]), yaw: g.yaw, th: g.th, putt: g.putt, club: g.club, col: gcol(g.p) }); if (GCACHE.size > 40) GCACHE.clear(); GCACHE.set(key, arr); }
+    for (let i = 0; i < arr.length; i++) gtri.push(arr[i]);
+  }
   const putting = P && CLUBS[S.aim.club].putt && (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'pass' || S.phase === 'remote' || (S.phase === 'flight' && S.shot && S.shot.putt));
   // preview arc + landing ring
   const a = S.aim;

@@ -466,75 +466,128 @@ function rayTerrain(H, o, d) {
   return null;
 }
 
-// ---- golfer avatar (procedural low-poly, right-handed) ----
-function addLimb(o, a, b, r, col, seg) {
-  seg = seg || 6;
-  const d = nrm(sub(b, a)), t = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = nrm(cross(d, t)), v = cross(d, u);
-  for (let i = 0; i < seg; i++) {
-    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
-    const o0 = add(scl(u, Math.cos(a0) * r), scl(v, Math.sin(a0) * r)), o1 = add(scl(u, Math.cos(a1) * r), scl(v, Math.sin(a1) * r));
-    pushTri(o, add(a, o0), add(b, o0), add(a, o1), col); pushTri(o, add(a, o1), add(b, o0), add(b, o1), col);
-  }
-}
-function addBlob(o, c, rx, ry, rz, col) { for (const t of ICO1) { const p = t.map(q => [c[0] + q[0] * rx, c[1] + q[1] * ry, c[2] + q[2] * rz]); pushTri(o, p[0], p[1], p[2], col); } }
-function rotAx(v, k, a) { // Rodrigues: rotate v around unit axis k by a
+// ---- golfer avatar (procedural, smooth-shaded, right-handed) ----
+function rotAx(v, k, a) {
   const c = Math.cos(a), s = Math.sin(a), kv = cross(k, v), kd = dot(k, v);
   return [v[0] * c + kv[0] * s + k[0] * kd * (1 - c), v[1] * c + kv[1] * s + k[1] * kd * (1 - c), v[2] * c + kv[2] * s + k[2] * kd * (1 - c)];
 }
-// g: {ball:[x,y,z], gy (ground height at feet), yaw, th (swing angle, - = backswing), putt, club, col:{shirt,pants,skin,cap}}
+function pv9(o, p, n, c) { o.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2]); }
+const USPH = (() => { const la = 6, lo = 10, v = []; for (let i = 0; i <= la; i++) { const t = i / la * Math.PI; for (let j = 0; j <= lo; j++) { const p = j / lo * 6.283; v.push([Math.sin(t) * Math.cos(p), Math.cos(t), Math.sin(t) * Math.sin(p)]); } } const f = []; for (let i = 0; i < la; i++) for (let j = 0; j < lo; j++) { const a = i * (lo + 1) + j, b = a + lo + 1; f.push([v[a], v[b], v[a + 1]], [v[a + 1], v[b], v[b + 1]]); } return f; })();
+// ellipsoid with axes X,Y,Z (unit vectors) and radii
+function ellip(o, c, X, Y, Z, rx, ry, rz, col) {
+  for (const tri of USPH) for (const q of tri) {
+    const p = [c[0] + X[0] * q[0] * rx + Y[0] * q[1] * ry + Z[0] * q[2] * rz, c[1] + X[1] * q[0] * rx + Y[1] * q[1] * ry + Z[1] * q[2] * rz, c[2] + X[2] * q[0] * rx + Y[2] * q[1] * ry + Z[2] * q[2] * rz];
+    const n = nrm([X[0] * q[0] / rx + Y[0] * q[1] / ry + Z[0] * q[2] / rz, X[1] * q[0] / rx + Y[1] * q[1] / ry + Z[1] * q[2] / rz, X[2] * q[0] / rx + Y[2] * q[1] / ry + Z[2] * q[2] / rz]);
+    pv9(o, p, n, col);
+  }
+}
+function ball9(o, c, r, col) { ellip(o, c, [1, 0, 0], [0, 1, 0], [0, 0, 1], r, r, r, col); }
+// tapered tube with smooth normals and rounded joint at each end
+function tube(o, a, b, ra, rb, col, caps) {
+  const seg = 10, d = nrm(sub(b, a)), t = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = nrm(cross(d, t)), v = cross(d, u);
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
+    const n0 = add(scl(u, Math.cos(a0)), scl(v, Math.sin(a0))), n1 = add(scl(u, Math.cos(a1)), scl(v, Math.sin(a1)));
+    const A0 = add(a, scl(n0, ra)), A1 = add(a, scl(n1, ra)), B0 = add(b, scl(n0, rb)), B1 = add(b, scl(n1, rb));
+    pv9(o, A0, n0, col); pv9(o, B0, n0, col); pv9(o, A1, n1, col); pv9(o, A1, n1, col); pv9(o, B0, n0, col); pv9(o, B1, n1, col);
+  }
+  if (caps !== false) { ball9(o, a, ra, col); ball9(o, b, rb, col); }
+}
+function ik2(a, c, l1, l2, pole) {
+  const dv = sub(c, a); let L = Math.hypot(dv[0], dv[1], dv[2]) || 1e-4; const dn = scl(dv, 1 / L);
+  L = Math.min(L, l1 + l2 - 1e-3);
+  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+  const pp = nrm(sub(pole, scl(dn, dot(pole, dn))));
+  return { j: add(add(a, scl(dn, x)), scl(pp, h)), end: add(a, scl(dn, L)) };
+}
+// g: {ball, gy, yaw, th (swing angle, - = backswing), putt, club, col:{shirt,pants,skin,cap,hair}}
 function buildGolfer(o, g) {
   const up = [0, 1, 0], d = [Math.sin(g.yaw), 0, Math.cos(g.yaw)], F = [-d[2], 0, d[0]];
-  const stand = g.putt ? .62 : g.club === 0 ? .95 : .82;
+  const col = g.col, th = g.th, putt = g.putt;
+  const stand = putt ? .6 : g.club === 0 ? .92 : g.club < 3 ? .86 : .78;
   const G = [g.ball[0] - F[0] * stand, g.gy, g.ball[2] - F[2] * stand];
-  const P = (b, f, u, s) => [G[0] + d[0] * s + F[0] * f, G[1] + u, G[2] + d[2] * s + F[2] * f];
-  const th = g.th, tor = clamp(th * (g.putt ? .3 : .55), -1.5, 1.7), hipA = clamp(th * (g.putt ? .05 : .22), -.5, .8);
-  const col = g.col;
-  // legs
-  const pv = P(0, -.04, .93, 0);
-  const hipAx = rotAx(d, up, hipA), hipL = add(pv, scl(hipAx, .11)), hipR = sub(pv, scl(hipAx, .11));
-  const fL = P(0, .02, .04, .27), fR = P(0, .02, .04, -.27);
-  if (!g.putt && th > .6) { fR[1] += .08 * clamp((th - .6) * 2, 0, 1); }
-  const kn = (h, f) => add(lerp3(h, f, .5), scl(F, .09));
-  const kL = kn(hipL, fL), kR = kn(hipR, fR);
-  addLimb(o, hipL, kL, .075, col.pants); addLimb(o, kL, fL, .062, col.pants);
-  addLimb(o, hipR, kR, .075, col.pants); addLimb(o, kR, fR, .062, col.pants);
-  addLimb(o, sub(fL, scl(F, .04)), add(fL, scl(F, .16)), .05, [.12, .12, .13], 5); addLimb(o, sub(fR, scl(F, .04)), add(fR, scl(F, .16)), .05, [.12, .12, .13], 5);
-  addLimb(o, hipL, hipR, .11, col.pants);
-  // torso (bent toward the ball)
-  const C = P(0, g.putt ? .34 : .27, 1.4, 0);
+  const P = (f, u, s) => [G[0] + d[0] * s + F[0] * f, G[1] + u, G[2] + d[2] * s + F[2] * f];
+  const tor = clamp(th * (putt ? .28 : .6), -1.55, 1.75), hipA = clamp(th * (putt ? .04 : .3), -.55, .95);
+  const shift = putt ? 0 : clamp(-th * .03, -.05, .06);
+  // pelvis & legs
+  const pv = add(P(-.06, .94, 0), scl(d, -shift));
+  const hipAx = rotAx(d, up, hipA), hipFw = rotAx(F, up, hipA);
+  const hipL = add(sub(pv, [0, .04, 0]), scl(hipAx, .095)), hipR = sub(sub(pv, [0, .04, 0]), scl(hipAx, .095));
+  const fL = P(-.02, .07, .23), fR = P(-.02, .07, -.23);
+  const heel = !putt && th > .8 ? clamp((th - .8) * 1.4, 0, 1) : 0;
+  fR[1] += .07 * heel;
+  const lgL = ik2(hipL, fL, .46, .45, add(F, scl(d, .25))), lgR = ik2(hipR, fR, .46, .45, add(add(F, scl(d, -.25)), scl(d, heel)));
+  tube(o, hipL, lgL.j, .082, .058, col.pants); tube(o, lgL.j, fL, .056, .042, col.pants);
+  tube(o, hipR, lgR.j, .082, .058, col.pants); tube(o, lgR.j, fR, .056, .042, col.pants);
+  const shoe = [.13, .13, .14];
+  for (const [f, k] of [[fL, 0], [fR, 1]]) {
+    const fw = rotAx(F, up, k ? -.25 - heel * .6 : .3), sd = cross(up, fw);
+    ellip(o, add(add(f, scl(fw, .06)), [0, -.03, 0]), fw, up, sd, .14, .045, .055, shoe);
+  }
+  // torso: lofted ellipse rings from hips to shoulders (twisting)
+  const C = add(P(putt ? .25 : .2, 1.43, 0), scl(d, -shift * .5));
   const sp = nrm(sub(C, pv));
-  const sa = rotAx(d, sp, -tor);
-  addLimb(o, pv, C, .17, col.shirt, 8);
-  const sL = add(C, scl(sa, .2)), sR = sub(C, scl(sa, .2));
-  addLimb(o, sL, sR, .085, col.shirt);
-  // head + cap
-  const hd = add(add(C, scl(sp, .2)), scl(F, .07));
-  addLimb(o, C, hd, .05, col.skin, 5);
-  addBlob(o, hd, .105, .12, .105, col.skin);
-  const capC = add(hd, [0, .06, 0]);
-  addBlob(o, capC, .112, .07, .112, col.cap);
-  const look = rotAx(F, sp, -tor * .25);
-  addLimb(o, add(capC, scl(look, .06)), add(add(capC, scl(look, .19)), [0, -.02, 0]), .03, col.cap, 4);
-  // arms & hands swing on an inclined circle
-  const H0 = P(0, g.putt ? .3 : .38, g.putt ? .82 : .74, g.putt ? .02 : .06);
+  const rings = [[0, .165, .115, col.pants, 0], [.12, .155, .11, col.pants, .1], [.12, .155, .11, col.shirt, .1], [.32, .148, .105, col.shirt, .35], [.58, .185, .125, col.shirt, .65], [.82, .2, .118, col.shirt, .9], [.97, .14, .085, col.shirt, 1], [1.03, .06, .05, col.shirt, 1]];
+  const ringPts = rings.map(([s, hw, hd, c, tw]) => {
+    const ang = hipA + (-tor - hipA) * tw, sd = rotAx(d, sp, ang), fw = nrm(cross(sd, sp));
+    const cen = lerp3(pv, C, s), pts = [];
+    for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.283, ca = Math.cos(a), sa = Math.sin(a); pts.push([add(cen, add(scl(sd, ca * hw), scl(fw, sa * hd))), nrm(add(scl(sd, ca / hw), scl(fw, sa / hd))), c]); }
+    return pts;
+  });
+  for (let k = 0; k < ringPts.length - 1; k++) {
+    if (k === 1) continue;
+    const A = ringPts[k], B = ringPts[k + 1];
+    for (let i = 0; i < 14; i++) { pv9(o, A[i][0], A[i][1], A[i][2]); pv9(o, B[i][0], B[i][1], B[i][2]); pv9(o, A[i + 1][0], A[i + 1][1], A[i + 1][2]); pv9(o, A[i + 1][0], A[i + 1][1], A[i + 1][2]); pv9(o, B[i][0], B[i][1], B[i][2]); pv9(o, B[i + 1][0], B[i + 1][1], B[i + 1][2]); }
+  }
+  // belt
+  const bsd = rotAx(d, sp, hipA + (-tor - hipA) * .1), bfw = nrm(cross(bsd, sp));
+  ellip(o, lerp3(pv, C, .12), bsd, sp, bfw, .158, .022, .113, [.16, .12, .1]);
+  // shoulders & arms
+  const sa = rotAx(d, sp, -tor), sfw = nrm(cross(sa, sp));
+  const sL = add(sub(C, scl(sp, .06)), scl(sa, .185)), sR = sub(sub(C, scl(sp, .06)), scl(sa, .185));
+  ball9(o, sL, .062, col.shirt); ball9(o, sR, .062, col.shirt);
+  const H0 = P(putt ? .3 : .36, putt ? .84 : .76, putt ? .02 : .07);
   let v0 = sub(H0, C); const A = Math.hypot(v0[0], v0[1], v0[2]);
   v0 = nrm(sub(v0, scl(d, dot(v0, d))));
-  const hand = add(C, scl(add(scl(v0, Math.cos(th)), scl(d, Math.sin(th))), A));
-  const elb = (s) => add(lerp3(s, hand, .5), scl(F, .06));
-  const eL = elb(sL), eR = elb(sR);
-  addLimb(o, sL, eL, .05, col.shirt); addLimb(o, eL, hand, .042, col.skin);
-  addLimb(o, sR, eR, .05, col.shirt); addLimb(o, eR, hand, .042, col.skin);
-  addBlob(o, hand, .055, .055, .055, [.97, .97, .95]);
-  // club: keeps its address angle to the arms, plus wrist hinge
-  const L = g.putt ? .86 : g.club === 0 ? 1.12 : g.club < 3 ? 1.05 : .95;
-  const tip0 = [g.ball[0] - F[0] * .04, g.ball[1] - .01, g.ball[2] - F[2] * .04];
+  const wrap = putt ? 0 : clamp(-tor * .42, -.75, .75);
+  const hand = add(C, rotAx(scl(add(scl(v0, Math.cos(th)), scl(d, Math.sin(th))), A), up, wrap));
+  // club direction (keeps address angle to the arms + wrist hinge)
+  const L = putt ? .86 : g.club === 0 ? 1.12 : g.club < 3 ? 1.04 : .94;
+  const tip0 = [g.ball[0] - F[0] * .035, g.ball[1] - .012, g.ball[2] - F[2] * .035];
   const c0 = nrm(sub(tip0, H0)), n = nrm(cross(v0, d));
   const al = dot(c0, v0), be = dot(c0, d), ga = dot(c0, n);
-  const hinge = g.putt ? 1 : th < 0 ? 1.55 : 1.35;
+  const hinge = putt ? 1 : th < 0 ? 1.55 : 1.35;
   const ph = clamp(th * hinge, -3.6, 3.6), aa = al * Math.cos(ph) - be * Math.sin(ph), bb = al * Math.sin(ph) + be * Math.cos(ph);
-  const cdir = nrm(add(add(scl(v0, aa), scl(d, bb)), scl(n, ga)));
+  const cdir = rotAx(nrm(add(add(scl(v0, aa), scl(d, bb)), scl(n, ga))), up, wrap);
+  const handL = hand, handR = add(hand, scl(cdir, .085));
+  const poleL = add(scl(up, -1), scl(sfw, -.4)), poleR = add(add(scl(up, -.6), scl(d, -.9)), scl(sfw, -.2));
+  const aL = ik2(sL, handL, .3, .29, poleL), aR = ik2(sR, handR, .3, .29, poleR);
+  tube(o, sL, aL.j, .058, .048, col.shirt); tube(o, aL.j, aL.end, .046, .036, col.skin);
+  tube(o, sR, aR.j, .058, .048, col.shirt); tube(o, aR.j, aR.end, .046, .036, col.skin);
+  // sleeves
+  for (const [s, e] of [[sL, aL.j], [sR, aR.j]]) { const m = lerp3(s, e, .45), ax = nrm(sub(e, s)); tube(o, sub(m, scl(ax, .06)), add(m, scl(ax, .04)), .058, .056, col.shirt, false); }
+  const gside = nrm(cross(cdir, sfw));
+  ellip(o, aL.end, cdir, gside, cross(cdir, gside), .055, .042, .04, [.97, .97, .95]);
+  ellip(o, aR.end, cdir, gside, cross(cdir, gside), .052, .04, .038, col.skin);
+  // club
   const tip = add(hand, scl(cdir, L));
-  addLimb(o, hand, tip, .013, [.75, .76, .78], 4);
-  if (g.putt) addLimb(o, sub(tip, scl(d, .06)), add(tip, scl(d, .06)), .022, [.2, .2, .22], 4);
-  else addBlob(o, tip, g.club < 3 ? .06 : .04, .035, g.club < 3 ? .05 : .035, g.club < 3 ? [.12, .12, .14] : [.78, .8, .82]);
+  tube(o, sub(hand, scl(cdir, .05)), add(hand, scl(cdir, .24)), .014, .012, [.1, .1, .1], false);
+  tube(o, add(hand, scl(cdir, .24)), tip, .008, .006, [.78, .79, .82], false);
+  const hd0 = nrm(sub(d, scl(cdir, dot(d, cdir)))), hs = cross(cdir, hd0);
+  if (putt) ellip(o, tip, hd0, cdir, hs, .055, .015, .022, [.25, .25, .28]);
+  else if (g.club < 3) ellip(o, add(tip, scl(hs, -.02)), hd0, cdir, hs, .05, .03, .055, [.14, .14, .16]);
+  else ellip(o, tip, hd0, cdir, hs, .038, .022, .01, [.82, .83, .86]);
+  // neck, head, face, cap
+  const neckTop = add(add(C, scl(sp, .12)), scl(sfw, .03));
+  tube(o, sub(C, scl(sp, .02)), neckTop, .05, .045, col.skin);
+  const look0 = nrm(sub([g.ball[0], g.ball[1], g.ball[2]], neckTop));
+  const look = nrm(add(scl(look0, .8), scl(rotAx(F, up, -tor * .2), .2)));
+  const hu = nrm(sub(up, scl(look, dot(up, look) * .6))), hs2 = nrm(cross(look, hu)), hf = cross(hu, hs2);
+  const head = add(add(neckTop, scl(hu, .1)), scl(hf, .02));
+  ellip(o, head, hs2, hu, hf, .085, .108, .097, col.skin);
+  ellip(o, add(head, scl(hf, .092)), hs2, hu, hf, .016, .022, .022, col.skin);
+  for (const s of [1, -1]) ellip(o, add(head, scl(hs2, .085 * s)), hs2, hu, hf, .014, .028, .02, col.skin);
+  ellip(o, add(add(head, scl(hu, .03)), scl(hf, -.012)), hs2, hu, hf, .09, .085, .1, col.hair);
+  ellip(o, add(add(head, scl(hu, .055)), scl(hf, .005)), hs2, hu, hf, .094, .07, .104, col.cap);
+  ellip(o, add(add(head, scl(hu, .045)), scl(hf, .12)), hs2, hu, hf, .078, .012, .06, col.cap);
 }
