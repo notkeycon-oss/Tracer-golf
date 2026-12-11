@@ -1,18 +1,18 @@
 // ===== physics.js : ball flight, bounce, roll, cup =====
 const G = 9.81, BR = 0.02135, KD = 0.5 * 1.225 * Math.PI * BR * BR / 0.04593, CUP_R = 0.054, RPM = Math.PI / 30;
 const CLUBS = [
-  { n: 'Driver', s: 'DR', v: 78.8, la: 11, sp: 2600 },
-  { n: '3 Wood', s: '3W', v: 66.4, la: 10.5, sp: 3500 },
-  { n: 'Hybrid', s: '4H', v: 60.3, la: 11.5, sp: 4300 },
-  { n: '5 Iron', s: '5i', v: 53.8, la: 12.5, sp: 5200 },
-  { n: '6 Iron', s: '6i', v: 51.5, la: 14, sp: 6000 },
-  { n: '7 Iron', s: '7i', v: 49.2, la: 16, sp: 6900 },
-  { n: '8 Iron', s: '8i', v: 47.2, la: 18, sp: 7800 },
-  { n: '9 Iron', s: '9i', v: 45.4, la: 20.5, sp: 8500 },
-  { n: 'Pitching Wedge', s: 'PW', v: 43.5, la: 24, sp: 9200 },
-  { n: 'Gap Wedge', s: 'GW', v: 41.0, la: 27, sp: 9600 },
-  { n: 'Sand Wedge', s: 'SW', v: 38.0, la: 31, sp: 10000 },
-  { n: 'Lob Wedge', s: 'LW', v: 34.1, la: 36, sp: 10200 },
+  { n: 'Driver', s: 'DR', v: 79.9, la: 13.5, sp: 2150 },
+  { n: '3 Wood', s: '3W', v: 67.6, la: 12, sp: 3000 },
+  { n: 'Hybrid', s: '4H', v: 60.8, la: 12.5, sp: 3800 },
+  { n: '5 Iron', s: '5i', v: 53.8, la: 12.5, sp: 4500 },
+  { n: '6 Iron', s: '6i', v: 51.1, la: 14, sp: 5100 },
+  { n: '7 Iron', s: '7i', v: 48.7, la: 16, sp: 5700 },
+  { n: '8 Iron', s: '8i', v: 46.4, la: 18, sp: 6300 },
+  { n: '9 Iron', s: '9i', v: 44.0, la: 20.5, sp: 6900 },
+  { n: 'Pitching Wedge', s: 'PW', v: 41.8, la: 24, sp: 7500 },
+  { n: 'Gap Wedge', s: 'GW', v: 39.1, la: 27, sp: 7800 },
+  { n: 'Sand Wedge', s: 'SW', v: 36.0, la: 31, sp: 8100 },
+  { n: 'Lob Wedge', s: 'LW', v: 32.2, la: 36, sp: 8300 },
   { n: 'Putter', s: 'PT', putt: true },
 ];
 const PUTTER = CLUBS.length - 1;

@@ -2,7 +2,7 @@
 
 A 3D golf game that runs in the browser — no install, works on Chromebooks.
 
-Real ball flight (drag, spin lift, wind), bouncing and rolling that change by surface, sloped greens, and TV-style shot tracers. Play solo or pass-and-play with up to 4 players, including CPU opponents.
+Real ball flight (drag, spin lift, wind), bouncing and rolling that change by surface, sloped greens, TV-style shot tracers and animated golfers. Play solo, pass-and-play on one device, or online with friends using a room code. Up to 4 players, including CPU opponents.
 
 ## Play
 
@@ -16,6 +16,14 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 - **Launch:** click the ball for a high, spinning shot or a low punch under the wind.
 - **Clubs:** the arrows by the club name, or Q/E.
 - **Greens:** the grid and flowing dots show which way the putt breaks.
+
+## Playing online with friends
+
+1. One person clicks **Host a game** and shares the 4-letter code.
+2. Friends click **Join with code** and type it in.
+3. The host picks the course and clicks **Start game**.
+
+Online play connects the browsers directly through [PeerJS](https://peerjs.com). It works from GitHub Pages; some school or work networks block these connections.
 
 ## Courses
 

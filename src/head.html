@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tracer Golf</title>
-<meta name="claude:search" content="Tracer Golf is a 3D golf game played in the browser with realistic ball flight, spin, wind, bouncing and rolling on sloped greens. Players aim, pick a club, set power for the yardage, then draw their swing with a mouse, trackpad or finger, and the drawn line decides whether the ball flies straight, fades, slices, draws or hooks, with TV-style shot tracers, launch monitor stats and cinematic cameras. Up to four players take turns on one device, including computer rivals, across four nine-hole courses (a classic pine course, coastal links by the ocean, a desert canyon with cacti and an autumn lakes course), a quick three-hole round and an island green challenge.">
+<meta name="claude:search" content="Tracer Golf is a 3D golf game played in the browser with realistic ball flight, spin, wind, bouncing and rolling on sloped greens. Players aim, pick a club, set power for the yardage, then draw their swing with a mouse, trackpad or finger, and the drawn line decides whether the ball flies straight, fades, slices, draws or hooks, with TV-style shot tracers, launch monitor stats and cinematic cameras. Animated golfers swing on screen. Up to four players take turns on one device or play online together with a room code, including computer rivals, across four nine-hole courses (a classic pine course, coastal links by the ocean, a desert canyon with cacti and an autumn lakes course), a quick three-hole round and an island green challenge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -198,6 +198,11 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 #pass .sheet{text-align:center}
 #pass .big{font:800 44px/1 'Barlow Condensed',sans-serif;margin:8px 0}
 @media(min-width:1000px){#menu{align-items:center}#menu .sheet{width:min(1040px,100%);columns:2;column-gap:40px}#menu h1,#menu .lede{column-span:all}#menu .lede{max-width:none}#plist,.cards,.seg,.how,.go,#menu h2{break-inside:avoid}#menu h2:nth-of-type(2){break-before:column;margin-top:0}}
+#lobby{z-index:7}#lobby .sheet{width:min(460px,100%)}
+#lbBody p{margin:8px 0}.mut{color:var(--mut)}.err{color:#ffb4a8}
+.code{font:800 64px/1 'Barlow Condensed',sans-serif;letter-spacing:6px;text-align:center;background:#fff;color:#0d3a28;border-radius:16px;padding:14px 0;margin:10px 0}
+.codein{width:100%;height:68px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:800 40px/1 'Barlow Condensed',sans-serif;letter-spacing:8px;text-align:center;text-transform:uppercase}
+.lead .tag{color:var(--mut);font:500 14px Barlow,sans-serif;text-align:right}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t">Tap to skip flyover</div></div>
@@ -221,9 +226,12 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
     <h2>Time of day</h2>
     <div class="seg" id="todSeg"><button data-t="day">Morning</button><button data-t="gold">Golden hour</button></div>
     <button class="go" id="goBtn">Tee off</button>
+    <h2>Play with friends online</h2>
+    <div class="seg"><button id="hostBtn">Host a game</button><button id="joinBtn">Join with code</button></div>
   </div>
 </div>
 
+<div id="lobby" class="ov hide"><div class="sheet"><h2 id="lbTitle" style="margin-top:0">Play online</h2><div id="lbBody"></div><div class="rowbtn" id="lbBtns"></div></div></div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>

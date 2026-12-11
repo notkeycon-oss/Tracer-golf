@@ -6,6 +6,7 @@ const THEMES = {
   gold: { sun: nrm([-.55, .24, .8]), sunC: [1.2, .8, .48], sky: [.76, .68, .7], gnd: [.42, .34, .25], fog: [.98, .73, .5], zen: [.3, .36, .62], fogK: .0014, deep: [.1, .17, .24], mtn: [.5, .4, .44], far: [.3, .31, .18] },
 };
 const PCOL = ['#ff4b3a', '#3aa6ff', '#ffd84a', '#c27bff'];
+const SKIN = [[.92, .74, .6], [.62, .43, .3], [.8, .6, .45], [.45, .31, .22]], PANTS = [[.18, .2, .26], [.82, .76, .6], [.25, .25, .27], [.9, .9, .88]];
 const TYPES = ['Human', 'CPU rookie', 'CPU pro', 'CPU legend'];
 const SKILL = { 1: { aim: 2.6, pow: .08, face: 3, putA: 1.7, putP: .12 }, 2: { aim: 1.3, pow: .04, face: 1.6, putA: .85, putP: .065 }, 3: { aim: .7, pow: .022, face: .85, putA: .45, putP: .04 } };
 const FLAT = { height: () => 0, normal: () => [0, 1, 0], surface: () => S_FAIR, treesAt: () => [], pin: { x: 0, z: 1e6, y: 0 }, minX: -1e6, maxX: 1e6, minZ: -1e6, maxZ: 1e6 };
@@ -200,9 +201,9 @@ function hud() {
   $('clubName').textContent = c.s;
   $('clubDist').textContent = c.putt ? `${Math.round(a.range * 3.281 || 0)} ft max` : `${yds(carryOf(a.club, P.lie))} yds`;
   // power + pad
-  const isCpu = P.type > 0;
+  const isCpu = !isMine(P);
   $('swingBox').classList.toggle('cpu', isCpu);
-  if (!S.swing) $('padHint').textContent = isCpu ? P.name + ' is swinging' : 'Drag down, then swing up';
+  if (!S.swing) $('padHint').textContent = S.phase === 'sent' ? 'Sending your swing…' : isCpu ? P.name + (P.type ? ' is swinging' : ' is up') : 'Drag down, then swing up';
   powUI(); if (!S.swing && !PAD.trail) drawPad();
   $('spinWrap').style.opacity = c.putt ? .4 : 1;
   spinUI();
@@ -240,7 +241,7 @@ function markers() {
   if (pp && dPin > 3) { MK.pin.style.display = ''; MK.pin.style.left = pp[0] + 'px'; MK.pin.style.top = pp[1] + 'px'; MK.pin.firstChild.textContent = dPin < 18 ? Math.round(dPin * 3.281) + ' ft' : yds(dPin) + ' y'; }
   else MK.pin.style.display = 'none';
   const a = S.aim;
-  const showT = (S.phase === 'aim' || S.phase === 'cpu') && a.land && !CLUBS[a.club].putt;
+  const showT = (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote') && a.land && !CLUBS[a.club].putt;
   const tp = showT ? project([a.land[0], a.land[1] + 1, a.land[2]]) : null;
   if (tp) { MK.tgt.style.display = ''; MK.tgt.style.left = tp[0] + 'px'; MK.tgt.style.top = tp[1] + 'px'; MK.tgt.textContent = yds(a.carry || 0); } else MK.tgt.style.display = 'none';
   while (MK.balls.length < S.players.length) { const d = document.createElement('div'); d.className = 'bm'; box.append(d); MK.balls.push(d); }
@@ -268,8 +269,8 @@ function addressCam(P, dt, snap) {
     const c = lerp3(b, [t[0], H.height(t[0], t[2]), t[2]], .55), d = hyp(t[0] - b[0], t[2] - b[2]), h = Math.max(35, d * 1.05);
     eye = [c[0] - dir[0] * h * .3, c[1] + h, c[2] - dir[2] * h * .3]; look = c;
   } else if (CLUBS[a.club].putt) {
-    const d = Math.min(a.dist, 14), up = 1.1 + d * .07;
-    eye = [b[0] - dir[0] * (2.2 + d * .08), b[1] + up, b[2] - dir[2] * (2.2 + d * .08)];
+    const d = Math.min(a.dist, 14), up = 1.35 + d * .07, bk = 2.9 + d * .08, rt = [-dir[2], 0, dir[0]];
+    eye = [b[0] - dir[0] * bk + rt[0] * .6, b[1] + up, b[2] - dir[2] * bk + rt[2] * .6];
     look = [b[0] + dir[0] * (d * .55 + 1), b[1], b[2] + dir[2] * (d * .55 + 1)];
   } else {
     for (const back of [8, 6, 4, 2.6]) {
@@ -297,29 +298,45 @@ function menuCam(t) {
 }
 
 // ---------- shot playback ----------
+function swingTop(putt, power) { return putt ? -(.16 + .5 * Math.min(1, power)) : -(1.55 + .7 * Math.min(1, power)); }
+function shotTheta(sh) {
+  const t0 = sh.putt ? -.34 : -.28;
+  if (sh.t < 0) { const u = clamp((sh.t - t0) / -t0, 0, 1); return sh.th0 * (1 - (sh.putt ? u : u * u)); }
+  const thF = sh.putt ? -sh.th0 * .9 : 2.55, v = clamp(sh.t / (sh.putt ? .4 : .45), 0, 1);
+  return thF * (1 - (1 - v) * (1 - v));
+}
 function ballPos() {
-  const sh = S.shot, p = sh.res.path, n = p.length / 3, f = Math.min(sh.t * 60, n - 1), i = Math.floor(f), j = Math.min(i + 1, n - 1), u = f - i;
+  const sh = S.shot, p = sh.res.path, n = p.length / 3, f = clamp(sh.t * 60, 0, n - 1), i = Math.floor(f), j = Math.min(i + 1, n - 1), u = f - i;
   return [p[i * 3] + (p[j * 3] - p[i * 3]) * u, p[i * 3 + 1] + (p[j * 3 + 1] - p[i * 3 + 1]) * u, p[i * 3 + 2] + (p[j * 3 + 2] - p[i * 3 + 2]) * u];
 }
 function hit(power, face, shape) {
-  const P = curP(), a = S.aim, H = S.H, putt = !!CLUBS[a.club].putt;
+  const P = curP(), a = S.aim, putt = !!CLUBS[a.club].putt;
   if (power > 1) face *= 1 + (power - 1) * 5;
-  const st = makeShot(P.ball, { club: a.club, power, yaw: a.yaw, curve: putt ? 0 : a.curve, strike: putt ? 0 : a.strike, face, lie: P.lie, puttMax: a.puttMax, start: shape ? shape.start : 0, bend: shape ? shape.bend : 0 });
-  const res = simulate(H, st, { wind: putt ? [0, 0, 0] : H.wind, seed: (Math.random() * 1e9) | 0 });
+  const prm = { club: a.club, power, yaw: a.yaw, curve: putt ? 0 : a.curve, strike: putt ? 0 : a.strike, face, lie: P.lie, puttMax: a.puttMax, start: shape ? shape.start : 0, bend: shape ? shape.bend : 0, name: shape ? shape.name : '', th0: S.animTh < -.3 ? S.animTh : swingTop(putt, power) };
+  if (NET.mode === 'client') { netSend({ t: 'shot', pi: S.cur, p: prm }); S.phase = 'sent'; hud(); return; }
+  const seed = (Math.random() * 1e9) | 0, out = fireShot(prm, seed);
+  if (NET.mode === 'host') netSend({ t: 'shot', pi: S.cur, p: prm, seed, out });
+}
+function fireShot(prm, seed, out) {
+  const P = curP(), H = S.H, putt = !!CLUBS[prm.club].putt;
+  S.aim.club = prm.club; S.aim.yaw = prm.yaw;
+  const st = makeShot(P.ball, prm);
+  const res = simulate(H, st, { wind: putt ? [0, 0, 0] : H.wind, seed });
+  if (out) { res.outcome = out.outcome; res.end = out.end; res.lastDry = out.lastDry; }
   P.prev = P.ball.slice(); P.prevLie = P.lie; P.strokes++;
-  const sh = { P, res, st, t: 0, putt, club: a.club, power, face, shape: shape ? shape.name : '', evi: 0, hold: 0, fast: false, eye0: CS.eye.slice() };
+  const sh = { P, res, st, t: putt ? -.34 : -.28, putt, club: prm.club, power: prm.power, face: prm.face, shape: prm.name || '', evi: 0, hold: 0, fast: false, eye0: CS.eye.slice(), th0: prm.th0 || swingTop(putt, prm.power), yaw: prm.yaw, ball0: P.prev.slice(), hitDone: false };
   if (!putt && res.land && res.carry > 70) {
     const l = res.land, d = nrm([l[0] - st.p[0], 0, l[2] - st.p[2]]), rt = [-d[2], 0, d[0]];
     const clear = q => { if (q[0] < H.minX + 15 || q[0] > H.maxX - 15 || q[2] < H.minZ + 15 || q[2] > H.maxZ - 15) return false; for (const t of H.treesAt(q[0], q[2])) if (hyp(t.x - q[0], t.z - q[2]) < t.r + 4) return false; for (const t of H.treesAt((q[0] + l[0]) / 2, (q[2] + l[2]) / 2)) if (hyp(t.x - (q[0] + l[0]) / 2, t.z - (q[2] + l[2]) / 2) < t.r + 2) return false; return true; };
-    const sd = Math.random() < .5 ? 1 : -1;
+    const sd = (seed & 1) ? 1 : -1;
     let pos = null;
     for (const [f, s] of [[30, 9 * sd], [30, -9 * sd], [24, 0], [-14, 14 * sd], [-14, -14 * sd]]) { const q = [l[0] + d[0] * f + rt[0] * s, 0, l[2] + d[2] * f + rt[2] * s]; if (clear(q)) { pos = q; break; } }
     if (pos) { pos[1] = Math.max(H.height(pos[0], pos[2]), WATER) + 5.5; sh.lc = { pos, at: Math.max(1.4, l[3] - 1.5) }; }
   }
-  S.shot = sh; S.phase = 'flight'; S.lastTracer = null;
-  SFX.hit(Math.min(1, power), putt); buzz(putt ? 10 : 25);
+  S.shot = sh; S.phase = 'flight'; S.lastTracer = null; NET.resultDone = false;
   $('skip').classList.remove('hide');
   hud();
+  return { outcome: res.outcome, end: res.end, lastDry: res.lastDry };
 }
 function onEvent(e) {
   if (e.k === 'land') SFX.land(4);
@@ -338,13 +355,15 @@ function updateFlight(dt) {
   const drama = r.outcome === 'holed' || r.minCup < .5;
   if (!sh.fast && drama && dc < 2.5 && onG) ts = .35;
   sh.t = Math.min(sh.t + dt * ts, r.t);
+  if (!sh.hitDone && sh.t >= 0) { sh.hitDone = true; SFX.hit(Math.min(1, sh.power), sh.putt); buzz(sh.putt ? 10 : 25); }
   while (sh.evi < r.ev.length && r.ev[sh.evi].t <= sh.t) onEvent(r.ev[sh.evi++]);
   b = ballPos();
   // camera
   const k = 1 - Math.exp(-dt * 3.2), bk = 1 - Math.exp(-dt * 9);
   if (sh.putt) {
     const d0 = nrm([r.path[3] - r.path[0] || Math.sin(S.aim.yaw), 0, r.path[5] - r.path[2] || Math.cos(S.aim.yaw)]);
-    let eye = [b[0] - d0[0] * 2.6, b[1] + 1.3, b[2] - d0[2] * 2.6];
+    let eye = [b[0] - d0[0] * 2.9 - d0[2] * .6, b[1] + 1.35, b[2] - d0[2] * 2.9 + d0[0] * .6];
+    if (sh.t < .1) eye = CS.eye;
     if (drama && dc < 2.5) eye = [pin.x - d0[0] * 1.1 + d0[2] * .9, pin.y + .45, pin.z - d0[2] * 1.1 - d0[0] * .9];
     camTo(eye, b, drama && dc < 2.5 ? 1 - Math.exp(-dt * 2) : k);
   } else if (sh.lc && sh.t >= sh.lc.at) {
@@ -352,7 +371,7 @@ function updateFlight(dt) {
     CS.look = lerp3(CS.look, b, sh.lcLook ? bk : 1); sh.lcLook = true;
     if (drama && dc < 3) camTo([pin.x + (b[0] - pin.x) * 2 + 1.5, pin.y + .9, pin.z + (b[2] - pin.z) * 2 + 1.5], b, 1 - Math.exp(-dt * 1.5));
   } else if (sh.t < 1.1) {
-    CS.look = lerp3(CS.look, b, bk);
+    if (sh.t > .08) CS.look = lerp3(CS.look, b, bk);
   } else {
     const f = Math.floor(sh.t * 60), p = r.path, i = Math.max(0, Math.min(f, p.length / 3 - 1)), j = Math.max(0, i - 6);
     const hv = nrm([p[i * 3] - p[j * 3], 0, p[i * 3 + 2] - p[j * 3 + 2]]);
@@ -413,22 +432,26 @@ function finishShot() {
     showStats([['Ball speed', Math.round(st.v0 * 2.237) + ' mph'], ['Launch', (st.la / D2R).toFixed(1) + '°'], ['Spin', Math.round(st.spin / RPM).toLocaleString() + ' rpm'], ['Apex', yds(r.apex) + ' yds'], ['Carry', r.carry ? yds(r.carry) + ' yds' : '—'], ['Total', yds(r.total) + ' yds'], ['Offline', Math.abs(lat) < .5 ? 'on line' : yds(Math.abs(lat)) + (lat > 0 ? ' R' : ' L')]].concat(sh.shape ? [['Shape', sh.shape]] : []));
   }
   if (!P.done && P.strokes >= H.par + 5) { P.done = true; P.picked = true; setTimeout(() => toast('Picked up', P.name + ' takes ' + P.strokes, 1600), wait - 200); wait += 1600; }
+  S.lastSwing = { P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club };
   S.shot = null;
   hud();
-  setTimeout(nextTurn, wait);
+  setTimeout(() => { if (NET.mode === 'client') NET.resultDone = true; else nextTurn(); }, wait);
 }
 
 // ---------- turns & holes ----------
 function nextTurn() {
+  if (NET.mode === 'client') return;
   const H = S.H, act = S.players.filter(p => !p.done);
   if (!act.length) { S.phase = 'wait'; setTimeout(endHole, 600); return; }
   let P = S.order.map(i => S.players[i]).find(p => !p.done && p.strokes === 0);
   if (!P) P = act.reduce((a, b) => hyp(a.ball[0] - H.pin.x, a.ball[2] - H.pin.z) >= hyp(b.ball[0] - H.pin.x, b.ball[2] - H.pin.z) ? a : b);
-  S.cur = S.players.indexOf(P);
+  S.cur = S.players.indexOf(P); S.lastSwing = null; S.animTh = 0;
   setupAim(P); updatePlan();
   S.map = false;
-  if (P.type === 0) {
-    const humans = S.players.filter(p => p.type === 0).length;
+  if (NET.mode === 'host') netSend({ t: 'turn', cur: S.cur, ps: netPS() });
+  if (NET.mode === 'host' && P.type === 0 && P.owner !== 'host') { S.phase = 'remote'; }
+  else if (P.type === 0) {
+    const humans = NET.mode === 'off' ? S.players.filter(p => p.type === 0).length : 1;
     if (humans > 1 && S.lastHuman !== S.cur) { S.phase = 'pass'; $('passName').textContent = P.name; $('passName').style.color = P.color; $('pass').classList.remove('hide'); }
     else S.phase = 'aim';
     S.lastHuman = S.cur;
@@ -483,7 +506,8 @@ function showCard(title, btns) {
 function endHole() {
   for (const p of S.players) p.scores[S.hi] = p.strokes;
   const last = S.hi === S.course.holes.length - 1;
-  if (!last) showCard(`After hole ${S.hi + 1}`, [['Next hole', () => { S.hi++; startHole(); }, true]]);
+  if (NET.mode === 'host') netSend({ t: last ? 'final' : 'holeEnd', ps: netPS() });
+  if (!last) showCard(`After hole ${S.hi + 1}`, [['Next hole', () => { S.hi++; if (NET.mode === 'host') netSend({ t: 'hole', hi: S.hi }); startHole(); }, true]]);
   else finalResults();
 }
 function finalResults() {
@@ -496,13 +520,13 @@ function finalResults() {
   ranked.forEach((p, i) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = i + 1; const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = p.color; const n = document.createElement('span'); n.textContent = p.name; const s = document.createElement('span'); s.textContent = toPar(totalPar(p)); d.append(a, dot, n, s); lead.append(d); });
   body.append(lead, scoreTable());
   const best = store.get('tracer-golf-best', {}); let nb = false;
-  const bk = S.course.name; for (const p of S.players) if (p.type === 0) { const v = totalPar(p); if (best[bk] == null || v < best[bk]) { best[bk] = v; nb = true; } }
+  const bk = S.course.name; for (const p of S.players) if (isMine(p)) { const v = totalPar(p); if (best[bk] == null || v < best[bk]) { best[bk] = v; nb = true; } }
   store.set('tracer-golf-best', best);
   if (nb) { const n = document.createElement('p'); n.className = 'best'; n.textContent = 'New personal best on ' + S.course.name + ': ' + toPar(best[bk]); body.append(n); }
   const bx = $('cardBtns'); bx.replaceChildren();
   const b1 = document.createElement('button'); b1.textContent = 'Main menu'; b1.onclick = () => { $('card').classList.add('hide'); toMenu(); };
   const b2 = document.createElement('button'); b2.textContent = 'Play again'; b2.className = 'pri'; b2.onclick = () => { $('card').classList.add('hide'); startRound(); };
-  bx.append(b1, b2);
+  bx.append(b1); if (NET.mode !== 'client') bx.append(b2);
   $('card').classList.remove('hide');
   if (ranked[0].type === 0) confetti(120);
 }
@@ -510,11 +534,14 @@ function startRound() {
   ac();
   const cfg = S.cfg; store.set('tracer-golf-cfg', cfg);
   S.T = THEMES[cfg.tod] || THEMES.gold; S.course = COURSES[cfg.course]; S.seed = (Math.random() * 1e6) | 0;
-  S.players = cfg.players.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
+  const roster = NET.mode === 'host' ? netRoster() : cfg.players.map(p => ({ name: p.name, type: p.type, owner: 'host' }));
+  S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
+  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner })) }); }
   S.hi = 0; $('menu').classList.add('hide'); $('hud').classList.remove('hide');
   startHole();
 }
 function toMenu() {
+  if (NET.mode !== 'off') netClose();
   S.phase = 'menu'; S.shot = null; $('hud').classList.add('hide'); $('menu').classList.remove('hide'); $('card').classList.add('hide'); $('pass').classList.add('hide'); $('intro').classList.add('hide');
   previewScene(); buildMenu();
 }
@@ -595,7 +622,7 @@ function updateCpu(dt) {
   const u = clamp(c.t / 1.1, 0, 1), e = u * u * (3 - 2 * u);
   S.aim.yaw = c.yaw0 + angN(c.plan.yaw - c.yaw0) * e;
   if (c.t < 1.15) S.planDirty = true;
-  if (c.t > 1.2) { S.aim.power = clamp((c.t - 1.2) / .7, 0, 1) * c.plan.power; powUI(); }
+  if (c.t > 1.2) { S.aim.power = clamp((c.t - 1.2) / .7, 0, 1) * c.plan.power; powUI(); S.cpuProg = clamp((c.t - 1.4) / .7, 0, 1); } else S.cpuProg = 0;
   if (c.t > 2.15) { S.aim.yaw = c.plan.yaw; if (c.plan.puttMax) S.aim.puttMax = c.plan.puttMax; S.cpu = null; hit(c.plan.power, c.plan.face); }
 }
 
@@ -790,22 +817,223 @@ function buildMenu() {
   document.querySelectorAll('#todSeg button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tod); b.onclick = () => { cfg.tod = b.dataset.t; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); }; });
 }
 
+
+// ---------- online play (host-authoritative, PeerJS / WebRTC) ----------
+const NET = { heard: {}, heardHost: 0, beat: 0, mode: 'off', peer: null, conns: new Map(), host: null, me: 'host', code: '', remote: [], q: [], resultDone: true, remTh: 0, lastAim: 0, aimKey: '', started: false, joined: false, lobby: null, lastCode: '' };
+function isMine(P) { return NET.mode === 'off' ? P.type === 0 : P.type === 0 && P.owner === NET.me; }
+function netPS() { return S.players.map(p => ({ ball: p.ball, lie: p.lie, strokes: p.strokes, done: !!p.done, picked: !!p.picked, scores: p.scores.slice(), prev: p.prev || null, prevLie: p.prevLie, type: p.type, owner: p.owner })); }
+function netApplyPS(ps) { ps.forEach((s, i) => { const p = S.players[i]; if (p) { Object.assign(p, s); p.scores = s.scores.slice(); } }); }
+function netSend(m) {
+  if (NET.mode === 'host') { for (const c of NET.conns.values()) try { c.send(m); } catch (e) { } }
+  else if (NET.mode === 'client' && NET.host) try { NET.host.send(m); } catch (e) { }
+}
+function netRoster() { return S.cfg.players.map(p => ({ name: p.name, type: p.type, owner: 'host' })).concat(NET.remote.map(r => ({ name: r.name, type: 0, owner: r.id }))).slice(0, 4); }
+class FakeEm { constructor() { this.h = {}; } on(k, f) { (this.h[k] = this.h[k] || []).push(f); return this; } emit(k, ...a) { (this.h[k] || []).forEach(f => f(...a)); } }
+class FakeConn extends FakeEm { constructor(p, id) { super(); this.p = p; this.peer = id; } send(d) { this.p.bc.postMessage({ k: 'data', from: this.p.id, to: this.peer, d: JSON.parse(JSON.stringify(d)) }); } close() { this.p.bc.postMessage({ k: 'close', from: this.p.id, to: this.peer }); } }
+class FakePeer extends FakeEm {
+  constructor(id) { super(); this.id = id || 'p' + Math.random().toString(36).slice(2, 8); this.conns = {}; this.bc = new BroadcastChannel('tg-fake'); this.bc.onmessage = e => this.msg(e.data); setTimeout(() => this.emit('open', this.id), 60); }
+  msg(m) {
+    if (m.to !== this.id) return;
+    if (m.k === 'conn') { const c = new FakeConn(this, m.from); this.conns[m.from] = c; this.emit('connection', c); setTimeout(() => { this.bc.postMessage({ k: 'ack', from: this.id, to: m.from }); c.emit('open'); }, 20); }
+    else if (m.k === 'ack') { const c = this.conns[m.from]; if (c) c.emit('open'); }
+    else if (m.k === 'data') { const c = this.conns[m.from]; if (c) c.emit('data', m.d); }
+    else if (m.k === 'close') { const c = this.conns[m.from]; if (c) c.emit('close'); }
+  }
+  connect(id) { const c = new FakeConn(this, id); this.conns[id] = c; setTimeout(() => this.bc.postMessage({ k: 'conn', from: this.id, to: id }), 20); return c; }
+  destroy() { for (const id in this.conns) this.bc.postMessage({ k: 'close', from: this.id, to: id }); setTimeout(() => this.bc.close(), 50); }
+}
+function netLib() {
+  if (store.get('tg-fake-net', false)) return Promise.resolve(FakePeer);
+  if (window.Peer) return Promise.resolve(window.Peer);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = () => window.Peer ? res(window.Peer) : rej(new Error('no Peer')); s.onerror = () => rej(new Error('load failed'));
+    document.head.append(s); setTimeout(() => rej(new Error('timeout')), 12000);
+  });
+}
+const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+async function netHost() {
+  lobbyUI('connecting');
+  let Peer; try { Peer = await netLib(); } catch (e) { return lobbyErr(); }
+  const open = n => {
+    const code = Array.from({ length: 4 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
+    let peer; try { peer = new Peer('tracergolf-' + code.toLowerCase()); } catch (e) { return lobbyErr(); }
+    const fail = setTimeout(() => { if (NET.mode !== 'host') { try { peer.destroy(); } catch (e) { } lobbyErr(); } }, 12000);
+    peer.on('open', () => { clearTimeout(fail); Object.assign(NET, { mode: 'host', peer, code, me: 'host', remote: [], started: false, conns: new Map() }); lobbyUI('host'); });
+    peer.on('error', e => {
+      const ty = e && e.type;
+      if (ty === 'unavailable-id' && n < 4) { clearTimeout(fail); try { peer.destroy(); } catch (er) { } open(n + 1); }
+      else if (NET.mode !== 'host') { clearTimeout(fail); lobbyErr(); }
+    });
+    peer.on('connection', c => { c.on('data', m => netHostMsg(c, m)); c.on('close', () => netDrop(c.peer)); });
+  };
+  open(0);
+}
+function netHostMsg(c, m) {
+  if (!m || NET.mode !== 'host') return;
+  NET.heard[c.peer] = performance.now();
+  if (m.t === 'pong') return;
+  if (m.t === 'hello') {
+    if (NET.started) { c.send({ t: 'full', why: 'That game has already started.' }); return; }
+    if (netRoster().length >= 4) { c.send({ t: 'full', why: 'That game is full (4 players).' }); return; }
+    NET.conns.set(c.peer, c); NET.remote.push({ id: c.peer, name: String(m.name || 'Friend').slice(0, 14) });
+    SFX.click(); lobbyUI('host'); netLobby();
+  } else if (m.t === 'shot') {
+    const P = curP(); if (!P || P.owner !== c.peer || S.phase !== 'remote' || m.pi !== S.cur) return;
+    const seed = (Math.random() * 1e9) | 0, out = fireShot(m.p, seed);
+    netSend({ t: 'shot', pi: S.cur, p: m.p, seed, out });
+  } else if (m.t === 'aim') {
+    const P = curP(); if (!P || P.owner !== c.peer || m.pi !== S.cur) return;
+    netApplyAim(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
+  }
+}
+function netLobby() { netSend({ t: 'lobby', players: netRoster().map(p => ({ name: p.name, type: p.type })), course: S.cfg.course, tod: S.cfg.tod }); }
+function netDrop(id) {
+  NET.conns.delete(id);
+  if (!NET.started) { NET.remote = NET.remote.filter(r => r.id !== id); if (NET.mode === 'host') { lobbyUI('host'); netLobby(); } return; }
+  const gone = S.players.filter(p => p.owner === id);
+  for (const p of gone) { p.type = 2; p.owner = 'host'; toast(p.name + ' left', 'A CPU pro takes over', 2400); }
+  if (gone.length) { netSend({ t: 'roster', ps: netPS() }); if (S.phase === 'remote' && gone.includes(curP())) cpuTurn(); hud(); }
+}
+async function netJoin(code, name) {
+  code = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { lobbyUI('join', 'Enter the 4-letter code.'); return; }
+  lobbyUI('joining');
+  let Peer; try { Peer = await netLib(); } catch (e) { return lobbyErr(); }
+  let peer; try { peer = new Peer(); } catch (e) { return lobbyErr(); }
+  NET.joined = false;
+  const fail = setTimeout(() => { if (!NET.joined) { netClose(); lobbyUI('join', 'Couldn’t reach game ' + code + '. Check the code and that the host is on the lobby screen.'); } }, 15000);
+  peer.on('open', id => {
+    Object.assign(NET, { peer, me: id, mode: 'client', code, q: [] });
+    const c = peer.connect('tracergolf-' + code.toLowerCase(), { reliable: true });
+    NET.host = c;
+    c.on('open', () => c.send({ t: 'hello', name }));
+    c.on('data', m => { if (m && m.t === 'lobby') { NET.joined = true; clearTimeout(fail); } netClientMsg(m); });
+    c.on('close', () => { if (NET.mode === 'client') { netClose(); toMenu(); toast('Disconnected', 'The host left the game', 3200); } });
+  });
+  peer.on('error', e => { const ty = e && e.type; if (ty === 'peer-unavailable') { clearTimeout(fail); netClose(); lobbyUI('join', 'No game found with code ' + code + '.'); } else if (!NET.joined) { clearTimeout(fail); lobbyErr(); } });
+}
+function netClientMsg(m) {
+  if (!m) return;
+  NET.heardHost = performance.now();
+  if (m.t === 'ping') { netSend({ t: 'pong' }); return; }
+  if (m.t === 'lobby') { NET.lobby = m; if (!NET.started) lobbyUI('joined'); return; }
+  if (m.t === 'full') { netClose(); lobbyUI('join', m.why); return; }
+  if (m.t === 'aim') { if (!NET.q.length) netApplyAim(m); return; }
+  NET.q.push(m);
+}
+function netBusy() { return S.phase === 'flight' || (S.phase === 'result' && !NET.resultDone); }
+function netBeat() {
+  const now = performance.now();
+  if (now - (NET.beat || 0) < 3000) return; NET.beat = now;
+  if (NET.mode === 'host') {
+    netSend({ t: 'ping' });
+    for (const [id] of NET.conns) { const h = NET.heard[id] || now; if (!NET.heard[id]) NET.heard[id] = now; if (now - h > 15000) { const c = NET.conns.get(id); try { c.close(); } catch (e) { } delete NET.heard[id]; netDrop(id); } }
+  } else if (NET.mode === 'client' && NET.started) {
+    if (now - (NET.heardHost || now) > 15000) { netClose(); toMenu(); toast('Disconnected', 'Lost the connection to the host', 3200); }
+  }
+}
+function netTick() {
+  netBeat(); if (NET.mode === 'off') return;
+  if (NET.mode === 'client') {
+    while (NET.q.length && !netBusy()) {
+      const m = NET.q.shift();
+      if (m.t === 'start') netStart(m);
+      else if (m.t === 'turn') netTurn(m);
+      else if (m.t === 'roster') { netApplyPS(m.ps); hud(); }
+      else if (m.t === 'shot') { if (m.pi === S.cur) fireShot(m.p, m.seed, m.out); }
+      else if (m.t === 'holeEnd') { netApplyPS(m.ps); S.phase = 'wait'; showCard(`After hole ${S.hi + 1}`, [['Waiting for the host…', () => $('card').classList.remove('hide')]]); }
+      else if (m.t === 'final') { netApplyPS(m.ps); finalResults(); }
+      else if (m.t === 'hole') { $('card').classList.add('hide'); S.hi = m.hi; startHole(); }
+    }
+  }
+  const P = curP(); if (!P || !S.H) return;
+  const local = NET.mode === 'host' ? P.owner === 'host' : isMine(P);
+  if (!local || !(S.phase === 'aim' || S.phase === 'cpu')) return;
+  const now = performance.now(); if (now - NET.lastAim < 140) return;
+  const a = S.aim, key = [a.yaw.toFixed(3), a.club, (a.power || 0).toFixed(2), a.strike, (S.animTh || 0).toFixed(2)].join('|');
+  if (key === NET.aimKey) return;
+  NET.aimKey = key; NET.lastAim = now;
+  netSend({ t: 'aim', pi: S.cur, yaw: a.yaw, club: a.club, power: a.power, strike: a.strike, th: S.animTh || 0 });
+}
+function netApplyAim(m) {
+  const P = curP(); if (!P || m.pi !== S.cur || isMine(P)) return;
+  const a = S.aim; a.yaw = m.yaw; a.club = m.club; a.power = m.power; a.strike = m.strike; a.autoPow = false; NET.remTh = m.th; S.planDirty = true;
+}
+function netStart(m) {
+  NET.started = true; NET.heardHost = performance.now();
+  S.cfg.course = m.course; S.cfg.tod = m.tod;
+  S.T = THEMES[m.tod] || THEMES.gold; S.course = COURSES[m.course]; S.seed = m.seed;
+  S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
+  S.hi = 0; ['lobby', 'menu', 'card'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
+  startHole();
+}
+function netTurn(m) {
+  netApplyPS(m.ps);
+  if (S.phase === 'intro') { $('hud').classList.remove('intro'); $('intro').style.opacity = 0; setTimeout(() => $('intro').classList.add('hide'), 500); }
+  S.cur = m.cur; S.lastSwing = null; S.animTh = 0; NET.remTh = 0; S.map = false;
+  const P = curP(); setupAim(P); updatePlan();
+  S.phase = isMine(P) ? 'aim' : 'remote';
+  if (isMine(P)) { toast('Your shot', P.name, 1300); buzz(30); }
+  hud();
+}
+function netClose() {
+  try { if (NET.peer) NET.peer.destroy(); } catch (e) { }
+  Object.assign(NET, { heard: {}, heardHost: 0, mode: 'off', peer: null, host: null, conns: new Map(), remote: [], q: [], joined: false, started: false, me: 'host', remTh: 0 });
+}
+function lobbyUI(st, msg) {
+  const L = $('lobby'), body = $('lbBody'), btns = $('lbBtns');
+  L.classList.remove('hide'); body.replaceChildren(); btns.replaceChildren();
+  const p = (txt, cls) => { const e = document.createElement('p'); e.textContent = txt; if (cls) e.className = cls; body.append(e); return e; };
+  const btn = (label, fn, pri) => { const b = document.createElement('button'); b.textContent = label; if (pri) b.className = 'pri'; b.onclick = () => { SFX.click(); fn(); }; btns.append(b); return b; };
+  const roster = list => { const d = document.createElement('div'); d.className = 'lead'; list.forEach((r, i) => { const row = document.createElement('div'), dot = document.createElement('span'), n = document.createElement('span'), t = document.createElement('span'); dot.className = 'dot'; dot.style.background = PCOL[i]; n.textContent = r.name; t.textContent = r.tag; t.className = 'tag'; row.append(dot, n, t); d.append(row); }); body.append(d); };
+  const cancel = () => { netClose(); L.classList.add('hide'); };
+  const where = (c, t) => COURSES[c].name + ' · ' + (t === 'gold' ? 'Golden hour' : 'Morning');
+  if (st === 'connecting' || st === 'joining') { p(st === 'joining' ? 'Joining the game…' : 'Creating your game…', 'mut'); btn('Cancel', cancel); }
+  else if (st === 'host') {
+    p('Share this code. Friends open Tracer Golf, choose Join with code, and type it in.', 'mut');
+    const c = document.createElement('div'); c.className = 'code'; c.textContent = NET.code; body.append(c);
+    roster(netRoster().map(r => ({ name: r.name, tag: r.owner === 'host' ? (r.type ? TYPES[r.type] : 'Host') : 'Friend' })));
+    p(where(S.cfg.course, S.cfg.tod), 'mut');
+    btn('Cancel', cancel); btn(NET.remote.length ? 'Start game' : 'Start without friends', () => startRound(), true);
+  } else if (st === 'join') {
+    if (msg) p(msg, 'err');
+    p('Type the 4-letter code from the host’s screen.', 'mut');
+    const inp = document.createElement('input'); inp.className = 'codein'; inp.maxLength = 4; inp.placeholder = 'ABCD'; inp.value = NET.lastCode || ''; inp.setAttribute('aria-label', 'Game code');
+    inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); };
+    body.append(inp); setTimeout(() => inp.focus(), 60);
+    const go = () => { NET.lastCode = inp.value; netJoin(inp.value, (S.cfg.players[0] && S.cfg.players[0].name) || 'Friend'); };
+    inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+    btn('Cancel', cancel); btn('Join', go, true);
+  } else if (st === 'joined') {
+    p('You’re in. Waiting for the host to start…', 'mut');
+    const m = NET.lobby; roster(m.players.map(r => ({ name: r.name, tag: r.type ? TYPES[r.type] : '' })));
+    p(where(m.course, m.tod), 'mut');
+    btn('Leave', cancel);
+  } else {
+    p(msg || 'Online play couldn’t connect. School and work networks sometimes block it. Try another network, or play on one device with pass-and-play.', 'err');
+    btn('Close', cancel);
+  }
+}
+function lobbyErr() { netClose(); lobbyUI('err'); }
+
 // ---------- main loop ----------
 let lastT = 0;
 const PERF = { res: 1, acc: 0, n: 0 };
 function resize() { const dpr = Math.min(devicePixelRatio || 1, 1.75) * PERF.res; const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 function update(dt) {
+  if (NET.mode !== 'off') netTick();
   const ph = S.phase;
   if (ph === 'menu') menuCam(S.time);
   else if (ph === 'intro') { S.introT += dt / 5.5; if (S.introT >= 1) skipIntro(); else introCam(S.introT); }
   else if (ph === 'flight') updateFlight(dt);
   else if (S.H && curP() && ph !== 'result') {
     if (ph === 'cpu' && S.cpu) updateCpu(dt);
-    if (S.planDirty && (ph === 'aim' || ph === 'cpu' || ph === 'pass')) updatePlan();
+    if (S.planDirty && (ph === 'aim' || ph === 'cpu' || ph === 'pass' || ph === 'remote' || ph === 'sent')) updatePlan();
     addressCam(curP(), dt, false);
   }
   CAM.eye = CS.eye; CAM.look = CS.look;
-  const wantF = (ph === 'aim' || ph === 'cpu' || ph === 'pass') && !S.map && !CLUBS[S.aim.club].putt ? 56 : 50;
+  const wantF = ((ph === 'aim' || ph === 'cpu' || ph === 'pass') && !S.map && !CLUBS[S.aim.club].putt) || (ph === 'flight' && S.shot && !S.shot.putt && S.shot.t < .5) ? 56 : 50;
   CAM.fov += (wantF - CAM.fov) * (1 - Math.exp(-dt * 5));
 }
 function draw(dt) {
@@ -824,10 +1052,33 @@ function draw(dt) {
     const gh = H.height(pos[0], pos[2]), ag = pos[1] - gh;
     if (ag < 40 && gh > WATER) fan(RB.tri, pos[0], gh + .02, pos[2], BR * s * 1.25 * (1 + ag * .02), [0, 0, 0, .5 * clamp(1 - ag / 40, 0, 1)], ag > .2 ? H : null);
   }
-  const putting = P && CLUBS[S.aim.club].putt && (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'pass' || (S.phase === 'flight' && S.shot && S.shot.putt));
+  // golfers
+  const golfers = [];
+  const gcol = p => { const i = S.players.indexOf(p), c = hexRGB(p.color); return { shirt: c, pants: PANTS[i % 4], skin: SKIN[i % 4], cap: [.96, .96, .94] }; };
+  let subj = null, subjBall = null;
+  if (S.shot) { const sh = S.shot; subj = sh.P; subjBall = sh.ball0; golfers.push({ p: sh.P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club }); }
+  else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu') { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club }); }
+  else if (P && !P.done && S.phase !== 'intro' && S.phase !== 'menu') {
+    const putt = !!CLUBS[S.aim.club].putt, top = swingTop(putt, S.aim.power || 1);
+    let want = 0;
+    const sw = sw_live();
+    if (sw) want = top * clamp((sw.bottom[1] - sw.start[1]) / (sw.r.height * .35), 0, 1);
+    else if (S.phase === 'cpu' && S.cpuProg) want = top * S.cpuProg;
+    else if ((S.phase === 'remote' || S.phase === 'sent') && NET.remTh) want = NET.remTh;
+    S.animTh = (S.animTh || 0) + (want - (S.animTh || 0)) * (1 - Math.exp(-dt * (sw || S.cpuProg ? 22 : 8)));
+    subj = P; subjBall = P.ball; golfers.push({ p: P, ball: P.ball, yaw: S.aim.yaw, th: S.animTh, putt, club: S.aim.club });
+  }
+  for (const p of S.players) {
+    if (p.done || p === subj || S.phase === 'menu' || S.phase === 'intro') continue;
+    if (subjBall && hyp(p.ball[0] - subjBall[0], p.ball[2] - subjBall[2]) < 3) continue;
+    const on = p.lie === S_GREEN; golfers.push({ p, ball: p.ball, yaw: Math.atan2(H.pin.x - p.ball[0], H.pin.z - p.ball[2]), th: 0, putt: on, club: on ? PUTTER : 5 });
+  }
+  const gtri = [];
+  for (const g of golfers) { if (camD(g.ball) > 260) continue; buildGolfer(gtri, { ball: g.ball, gy: H.height(g.ball[0], g.ball[2]), yaw: g.yaw, th: g.th, putt: g.putt, club: g.club, col: gcol(g.p) }); }
+  const putting = P && CLUBS[S.aim.club].putt && (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'pass' || S.phase === 'remote' || (S.phase === 'flight' && S.shot && S.shot.putt));
   // preview arc + landing ring
   const a = S.aim;
-  if ((S.phase === 'aim' || S.phase === 'cpu') && a.preview && P) {
+  if ((S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote' || S.phase === 'sent') && a.preview && P) {
     const pts = a.preview, putt = CLUBS[a.club].putt;
     ribbon(RB.tri, pts, (i, d) => Math.max(putt ? .03 : .05, d * (putt ? .004 : .0035)), (i) => [1, 1, 1, (Math.floor(i / (putt ? 1 : 2)) % 2) ? .0 : .85]);
     if (a.land) {
@@ -840,7 +1091,7 @@ function draw(dt) {
     }
   }
   // tracer
-  const tr = S.shot && !S.shot.putt ? (() => { const sh = S.shot, lt = sh.res.land ? sh.res.land[3] : sh.res.t; const n = Math.floor(Math.min(sh.t, lt) * 60); const p = sh.res.path.slice(0, (n + 1) * 3); const b = ballPos(); if (sh.t <= lt) p.push(b[0], b[1], b[2]); return p; })() : S.lastTracer;
+  const tr = S.shot && !S.shot.putt ? (() => { const sh = S.shot, lt = sh.res.land ? sh.res.land[3] : sh.res.t; if (sh.t <= 0) return null; const n = Math.floor(Math.min(sh.t, lt) * 60); const p = sh.res.path.slice(0, (n + 1) * 3); const b = ballPos(); if (sh.t <= lt) p.push(b[0], b[1], b[2]); return p; })() : S.lastTracer;
   if (tr && tr.length >= 6) {
     const f = S.shot ? 1 : (S.tracerFade = Math.max(0, (S.tracerFade || 0) - dt * .12));
     if (f > 0) {
@@ -866,7 +1117,7 @@ function draw(dt) {
   const pin = H.pin;
   S.pinScale = clamp(camD([pin.x, pin.y, pin.z]) / 45, 1, 4);
   const near = (P && (CLUBS[S.aim.club].putt || (S.shot && camD(ballPos()) < 10))) ? .06 : .3;
-  renderFrame({ T, sc: S.sc, pin: { x: pin.x, y: pin.y, z: pin.z }, pinScale: S.pinScale, flagOn: true, flagCol: [.95, .22, .16], windDir: Math.atan2(H.wind[0], H.wind[2]), windSpeed: H.windSpeed, time: S.time, balls, showGrid: putting, near });
+  renderFrame({ T, sc: S.sc, pin: { x: pin.x, y: pin.y, z: pin.z }, pinScale: S.pinScale, flagOn: true, flagCol: [.95, .22, .16], windDir: Math.atan2(H.wind[0], H.wind[2]), windSpeed: H.windSpeed, time: S.time, balls, showGrid: putting, near, golfers: gtri });
   if (S.phase !== 'menu') { windRot(); markers(); }
   drawFX(dt);
 }
@@ -887,9 +1138,11 @@ function boot() {
   setupInput();
   $('addP').onclick = () => { if (S.cfg.players.length < 4) { S.cfg.players.push({ name: ['You', 'Ace', 'Birdie', 'Chip'][S.cfg.players.length] || 'Player', type: 2 }); buildMenu(); } };
   $('goBtn').onclick = startRound;
+  $('hostBtn').onclick = () => { ac(); netHost(); };
+  $('joinBtn').onclick = () => { ac(); lobbyUI('join'); };
   toMenu();
   addEventListener('resize', resize);
   requestAnimationFrame(frame);
 }
-window.__golf = { S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
+window.__golf = { NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
 boot();

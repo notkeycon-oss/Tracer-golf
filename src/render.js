@@ -408,6 +408,11 @@ function renderFrame(st) {
     gl.bindBuffer(gl.ARRAY_BUFFER, RD.dynM); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.DYNAMIC_DRAW);
     gl.uniformMatrix4fv(uM.uM, false, M4I); gl.uniform1f(uM.uE, .35); bindLayout(RD.dynM, [3, 3, 3]); gl.drawArrays(gl.TRIANGLES, 0, f.length / 9); gl.uniform1f(uM.uE, 0);
   }
+  if (st.golfers && st.golfers.length) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, RD.dynM); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(st.golfers), gl.DYNAMIC_DRAW);
+    gl.uniformMatrix4fv(uM.uM, false, M4I); gl.uniform3fv(uM.uTint, [1, 1, 1]); gl.uniform1f(uM.uE, .08);
+    bindLayout(RD.dynM, [3, 3, 3]); gl.drawArrays(gl.TRIANGLES, 0, st.golfers.length / 9); gl.uniform1f(uM.uE, 0);
+  }
   gl.enable(gl.CULL_FACE);
   for (const b of st.balls) {
     gl.uniform3fv(uM.uTint, b.col); gl.uniform1f(uM.uE, .25);
@@ -459,4 +464,77 @@ function rayTerrain(H, o, d) {
     prev = t; t += Math.max(.25, t * .01);
   }
   return null;
+}
+
+// ---- golfer avatar (procedural low-poly, right-handed) ----
+function addLimb(o, a, b, r, col, seg) {
+  seg = seg || 6;
+  const d = nrm(sub(b, a)), t = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = nrm(cross(d, t)), v = cross(d, u);
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
+    const o0 = add(scl(u, Math.cos(a0) * r), scl(v, Math.sin(a0) * r)), o1 = add(scl(u, Math.cos(a1) * r), scl(v, Math.sin(a1) * r));
+    pushTri(o, add(a, o0), add(b, o0), add(a, o1), col); pushTri(o, add(a, o1), add(b, o0), add(b, o1), col);
+  }
+}
+function addBlob(o, c, rx, ry, rz, col) { for (const t of ICO1) { const p = t.map(q => [c[0] + q[0] * rx, c[1] + q[1] * ry, c[2] + q[2] * rz]); pushTri(o, p[0], p[1], p[2], col); } }
+function rotAx(v, k, a) { // Rodrigues: rotate v around unit axis k by a
+  const c = Math.cos(a), s = Math.sin(a), kv = cross(k, v), kd = dot(k, v);
+  return [v[0] * c + kv[0] * s + k[0] * kd * (1 - c), v[1] * c + kv[1] * s + k[1] * kd * (1 - c), v[2] * c + kv[2] * s + k[2] * kd * (1 - c)];
+}
+// g: {ball:[x,y,z], gy (ground height at feet), yaw, th (swing angle, - = backswing), putt, club, col:{shirt,pants,skin,cap}}
+function buildGolfer(o, g) {
+  const up = [0, 1, 0], d = [Math.sin(g.yaw), 0, Math.cos(g.yaw)], F = [-d[2], 0, d[0]];
+  const stand = g.putt ? .62 : g.club === 0 ? .95 : .82;
+  const G = [g.ball[0] - F[0] * stand, g.gy, g.ball[2] - F[2] * stand];
+  const P = (b, f, u, s) => [G[0] + d[0] * s + F[0] * f, G[1] + u, G[2] + d[2] * s + F[2] * f];
+  const th = g.th, tor = clamp(th * (g.putt ? .3 : .55), -1.5, 1.7), hipA = clamp(th * (g.putt ? .05 : .22), -.5, .8);
+  const col = g.col;
+  // legs
+  const pv = P(0, -.04, .93, 0);
+  const hipAx = rotAx(d, up, hipA), hipL = add(pv, scl(hipAx, .11)), hipR = sub(pv, scl(hipAx, .11));
+  const fL = P(0, .02, .04, .27), fR = P(0, .02, .04, -.27);
+  if (!g.putt && th > .6) { fR[1] += .08 * clamp((th - .6) * 2, 0, 1); }
+  const kn = (h, f) => add(lerp3(h, f, .5), scl(F, .09));
+  const kL = kn(hipL, fL), kR = kn(hipR, fR);
+  addLimb(o, hipL, kL, .075, col.pants); addLimb(o, kL, fL, .062, col.pants);
+  addLimb(o, hipR, kR, .075, col.pants); addLimb(o, kR, fR, .062, col.pants);
+  addLimb(o, sub(fL, scl(F, .04)), add(fL, scl(F, .16)), .05, [.12, .12, .13], 5); addLimb(o, sub(fR, scl(F, .04)), add(fR, scl(F, .16)), .05, [.12, .12, .13], 5);
+  addLimb(o, hipL, hipR, .11, col.pants);
+  // torso (bent toward the ball)
+  const C = P(0, g.putt ? .34 : .27, 1.4, 0);
+  const sp = nrm(sub(C, pv));
+  const sa = rotAx(d, sp, -tor);
+  addLimb(o, pv, C, .17, col.shirt, 8);
+  const sL = add(C, scl(sa, .2)), sR = sub(C, scl(sa, .2));
+  addLimb(o, sL, sR, .085, col.shirt);
+  // head + cap
+  const hd = add(add(C, scl(sp, .2)), scl(F, .07));
+  addLimb(o, C, hd, .05, col.skin, 5);
+  addBlob(o, hd, .105, .12, .105, col.skin);
+  const capC = add(hd, [0, .06, 0]);
+  addBlob(o, capC, .112, .07, .112, col.cap);
+  const look = rotAx(F, sp, -tor * .25);
+  addLimb(o, add(capC, scl(look, .06)), add(add(capC, scl(look, .19)), [0, -.02, 0]), .03, col.cap, 4);
+  // arms & hands swing on an inclined circle
+  const H0 = P(0, g.putt ? .3 : .38, g.putt ? .82 : .74, g.putt ? .02 : .06);
+  let v0 = sub(H0, C); const A = Math.hypot(v0[0], v0[1], v0[2]);
+  v0 = nrm(sub(v0, scl(d, dot(v0, d))));
+  const hand = add(C, scl(add(scl(v0, Math.cos(th)), scl(d, Math.sin(th))), A));
+  const elb = (s) => add(lerp3(s, hand, .5), scl(F, .06));
+  const eL = elb(sL), eR = elb(sR);
+  addLimb(o, sL, eL, .05, col.shirt); addLimb(o, eL, hand, .042, col.skin);
+  addLimb(o, sR, eR, .05, col.shirt); addLimb(o, eR, hand, .042, col.skin);
+  addBlob(o, hand, .055, .055, .055, [.97, .97, .95]);
+  // club: keeps its address angle to the arms, plus wrist hinge
+  const L = g.putt ? .86 : g.club === 0 ? 1.12 : g.club < 3 ? 1.05 : .95;
+  const tip0 = [g.ball[0] - F[0] * .04, g.ball[1] - .01, g.ball[2] - F[2] * .04];
+  const c0 = nrm(sub(tip0, H0)), n = nrm(cross(v0, d));
+  const al = dot(c0, v0), be = dot(c0, d), ga = dot(c0, n);
+  const hinge = g.putt ? 1 : th < 0 ? 1.55 : 1.35;
+  const ph = clamp(th * hinge, -3.6, 3.6), aa = al * Math.cos(ph) - be * Math.sin(ph), bb = al * Math.sin(ph) + be * Math.cos(ph);
+  const cdir = nrm(add(add(scl(v0, aa), scl(d, bb)), scl(n, ga)));
+  const tip = add(hand, scl(cdir, L));
+  addLimb(o, hand, tip, .013, [.75, .76, .78], 4);
+  if (g.putt) addLimb(o, sub(tip, scl(d, .06)), add(tip, scl(d, .06)), .022, [.2, .2, .22], 4);
+  else addBlob(o, tip, g.club < 3 ? .06 : .04, .035, g.club < 3 ? .05 : .035, g.club < 3 ? [.12, .12, .14] : [.78, .8, .82]);
 }
