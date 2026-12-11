@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tracer Golf</title>
+<meta name="claude:search" content="Tracer Golf is a 3D golf game played in the browser with realistic ball flight, spin, wind, bouncing and rolling on sloped greens. Players aim, pick a club, set power for the yardage, then draw their swing with a mouse, trackpad or finger, and the drawn line decides whether the ball flies straight, fades, slices, draws or hooks, with TV-style shot tracers, launch monitor stats and cinematic cameras. Up to four players take turns on one device, including computer rivals, across four nine-hole courses (a classic pine course, coastal links by the ocean, a desert canyon with cacti and an autumn lakes course), a quick three-hole round and an island green challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pan:rgba(8,34,24,.84);--pan2:rgba(8,34,24,.6);--line:rgba(255,255,255,.14);--acc:#ff4b3a;--y:#ffd84a;--ink:#fff;--mut:rgba(255,255,255,.68);--g:#0d3a28}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d3a28;color:var(--ink);font:15px/1.35 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.c{font-family:'Barlow Condensed',Barlow,sans-serif}
+#gl,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none;z-index:6}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud .pe{pointer-events:auto}
+#hud.intro #bottom,#hud.intro #lie,#hud.intro #chips,#hud.intro #markers{display:none}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#info{background:var(--pan);border-radius:12px;padding:6px 10px 7px;display:flex;gap:10px;align-items:center;border:1px solid var(--line);backdrop-filter:blur(6px)}
+#hn{font:800 34px/1 'Barlow Condensed',sans-serif;min-width:30px;text-align:center}
+#hmeta{font:600 15px/1.15 'Barlow Condensed',sans-serif}
+#hmeta small{display:block;color:var(--mut);font:500 13px/1.2 Barlow,sans-serif;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#who{display:flex;align-items:center;gap:6px;margin-top:3px;font:700 16px/1 'Barlow Condensed',sans-serif}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+#who .sc{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 6px;font-weight:600}
+#windBox{background:var(--pan);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);backdrop-filter:blur(6px)}
+#windDial{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:grid;place-items:center;position:relative}
+#windArrow{width:26px;height:26px;transition:transform .25s}
+#windTxt{font:700 22px/1 'Barlow Condensed',sans-serif}
+#windTxt small{display:block;font:500 12px/1.2 Barlow,sans-serif;color:var(--mut)}
+#lie{position:absolute;top:74px;left:50%;transform:translateX(-50%);background:var(--pan2);border-radius:999px;padding:5px 14px;font:600 15px/1.2 'Barlow Condensed',sans-serif;white-space:nowrap;border:1px solid var(--line);max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+#lie b{color:var(--y);font-weight:700}
+#chips{position:absolute;top:118px;left:8px;display:flex;flex-direction:column;gap:4px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--pan2);border-radius:8px;padding:3px 8px;font:600 14px/1.2 'Barlow Condensed',sans-serif;opacity:.85}
+.chip.on{opacity:1;background:var(--pan);box-shadow:inset 3px 0 0 var(--y)}
+.chip i{font-style:normal;color:var(--mut)}
+</style>
+<div id="hud" class="hide">
+  <div id="top">
+    <div id="info" class="pe" role="status">
+      <div id="hn">1</div>
+      <div id="hmeta"><span id="hpar">Par 4 · 368 yds</span><small id="hname">Opening Drive</small>
+        <div id="who"><span class="dot" id="whoDot"></span><span id="whoName">Player</span><span class="sc" id="whoShot">Shot 1</span></div></div>
+    </div>
+    <div id="windBox" aria-label="Wind">
+      <div id="windDial"><svg id="windArrow" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="#fff"/></svg></div>
+      <div id="windTxt">0<small>mph wind</small></div>
+    </div>
+  </div>
+  <div id="lie">Tee box · <b>368 yds</b></div>
+  <div id="chips"></div>
+  <div id="markers"></div>
+
+<style>
+#markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pinm{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font:700 14px/1 'Barlow Condensed',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pinm span{background:var(--acc);border-radius:6px;padding:3px 6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pinm::after{content:"";width:2px;height:12px;background:#fff;margin-top:1px}
+.bm{position:absolute;transform:translate(-50%,-100%);font:700 12px/1 'Barlow Condensed',sans-serif;padding:3px 5px;border-radius:6px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tgt{position:absolute;transform:translate(-50%,-140%);font:700 13px/1 'Barlow Condensed',sans-serif;background:rgba(255,255,255,.92);color:#0d3a28;border-radius:6px;padding:3px 6px}
+#bottom{position:absolute;left:8px;right:8px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#leftCol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#spinWrap{background:var(--pan);border-radius:14px;padding:8px;display:flex;gap:8px;align-items:center;border:1px solid var(--line)}
+#spin{width:64px;height:64px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#fff 0,#eef0ea 45%,#b9bfb4 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);touch-action:none}
+#spin::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.12) 1.2px,transparent 1.8px) 0 0/8px 8px;opacity:.7}
+#spin::after{content:"";position:absolute;left:50%;top:10%;bottom:10%;width:1px;background:rgba(0,0,0,.18)}
+#spinDot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+#spinTxt{font:700 15px/1.1 'Barlow Condensed',sans-serif;width:62px}
+#spinTxt small{display:block;color:var(--mut);font:500 12px/1.2 Barlow,sans-serif}
+#club{display:flex;align-items:stretch;background:var(--pan);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+#club button{background:none;border:0;width:44px;font-size:22px;line-height:1}
+#club button:active{background:rgba(255,255,255,.12)}
+#clubMid{padding:6px 2px;text-align:center;min-width:92px}
+#clubName{font:800 24px/1 'Barlow Condensed',sans-serif}
+#clubDist{font:500 12px/1.3 Barlow,sans-serif;color:var(--mut)}
+#tools{position:absolute;right:0;bottom:calc(var(--ph) + 12px);display:flex;flex-direction:column;gap:6px}
+.tb{width:44px;height:44px;border-radius:12px;background:var(--pan);border:1px solid var(--line);display:grid;place-items:center}
+.tb svg{width:22px;height:22px}
+.tb.on{background:var(--y);color:#0d3a28}
+#hud{--ph:clamp(200px,40vh,320px)}
+#swingBox{display:flex;gap:8px;align-items:stretch}
+#power{width:62px;height:var(--ph);border-radius:18px;background:var(--pan);border:1px solid var(--line);position:relative;touch-action:none;cursor:ns-resize}
+#powPct{position:absolute;top:8px;left:0;right:0;text-align:center;font:800 21px/1 'Barlow Condensed',sans-serif}
+#powYds{position:absolute;top:31px;left:0;right:0;text-align:center;font:700 13px/1.1 'Barlow Condensed',sans-serif;color:var(--y)}
+#powTrack{position:absolute;left:50%;top:52px;bottom:28px;width:20px;transform:translateX(-50%);border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}
+#powFill{position:absolute;left:0;right:0;bottom:0;height:80%;background:linear-gradient(0deg,#ffd84a,#ff4b3a)}
+#powMark{position:absolute;left:0;right:0;height:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);transform:translateY(50%)}
+#powLbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:500 11px/1 Barlow,sans-serif;color:var(--mut)}
+#pad{width:clamp(118px,15vw,230px);height:var(--ph);border-radius:18px;background:var(--pan);border:1px solid var(--line);position:relative;touch-action:none;overflow:hidden;cursor:crosshair}
+#padCv{position:absolute;inset:0;width:100%;height:100%}
+#padShape{position:absolute;top:8px;left:0;right:0;text-align:center;font:800 19px/1 'Barlow Condensed',sans-serif;pointer-events:none}
+#padHint{position:absolute;bottom:8px;left:6px;right:6px;text-align:center;font:500 11px/1.2 Barlow,sans-serif;color:var(--mut);pointer-events:none}
+#swingBox.cpu{opacity:.65}
+@media(max-width:420px){#power{width:52px}#pad{width:104px}#clubMid{min-width:76px}#club button{width:38px}#spinTxt{display:none}}
+#toast{position:absolute;left:50%;top:44%;width:100%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .3s}
+#bigT{font:800 clamp(40px,11vw,76px)/1 'Barlow Condensed',sans-serif;text-shadow:0 3px 18px rgba(0,0,0,.45)}
+#subT{font:600 18px/1.2 'Barlow Condensed',sans-serif;margin-top:6px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#stats{position:absolute;top:116px;left:8px;max-width:calc(100% - 70px);background:var(--pan);border-radius:12px;padding:8px 12px;border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,auto);gap:6px 14px;font:700 17px/1.05 'Barlow Condensed',sans-serif;transition:opacity .4s;z-index:1}
+#stats div small{display:block;color:var(--mut);font:500 11px/1.3 Barlow,sans-serif}
+#skip{position:absolute;bottom:calc(var(--ph) + 24px);left:50%;transform:translateX(-50%);background:var(--pan2);border-radius:999px;padding:6px 14px;font:600 13px/1 Barlow,sans-serif;color:var(--mut)}
+</style>
+  <div id="toast" style="opacity:0"><div id="bigT"></div><div id="subT"></div></div>
+  <div id="stats" style="opacity:0"></div>
+  <div id="skip" class="hide">Tap to speed up</div>
+  <div id="bottom">
+    <div id="leftCol">
+      <div id="spinWrap" class="pe">
+        <div id="spin" aria-label="Strike point: higher launch with more spin, or a low punch"><div id="spinDot"></div></div>
+        <div id="spinTxt">Normal flight<small>Click ball: high or low</small></div>
+      </div>
+      <div id="club" class="pe">
+        <button id="clubPrev" aria-label="Previous club">‹</button>
+        <div id="clubMid"><div id="clubName">DR</div><div id="clubDist">278 yds</div></div>
+        <button id="clubNext" aria-label="Next club">›</button>
+      </div>
+    </div>
+    <div id="tools" class="pe">
+      <button class="tb" id="bMap" aria-label="Overhead map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
+      <button class="tb" id="bCard" aria-label="Scorecard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+      <button class="tb" id="bSnd" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+      <button class="tb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div id="swingBox" class="pe">
+      <div id="power" aria-label="Power: drag the bar, scroll, or press W and S">
+        <div id="powPct">80%</div><div id="powYds">150 yds</div>
+        <div id="powTrack"><div id="powFill"></div><div id="powMark"></div></div>
+        <div id="powLbl">Power</div>
+      </div>
+      <div id="pad" aria-label="Swing pad: drag down, then swing up. The line you draw is the ball's flight path.">
+        <canvas id="padCv"></canvas>
+        <div id="padShape"></div>
+        <div id="padHint">Drag down, then swing up</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));background:rgba(4,22,15,.55);backdrop-filter:blur(3px)}
+.sheet{background:#0f3d2b;border:1px solid var(--line);border-radius:20px;width:min(560px,100%);max-height:100%;overflow:auto;padding:20px;touch-action:pan-y;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#menu{background:linear-gradient(180deg,rgba(4,22,15,.15),rgba(4,22,15,.75) 55%,rgba(4,22,15,.92));align-items:flex-end}
+#menu .sheet{background:transparent;border:0;box-shadow:none;padding:4px 4px 10px}
+h1{font:800 clamp(46px,13vw,80px)/.95 'Barlow Condensed',sans-serif;margin:0;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--acc)}
+.lede{color:var(--mut);margin:6px 0 16px;font-size:16px;max-width:46ch}
+h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:16px 0 8px}
+.prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.prow .sw{width:44px;height:44px;border-radius:12px;border:0;flex:none}
+.prow input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:600 16px Barlow,sans-serif}
+.prow select{height:44px;border-radius:12px;border:1px solid var(--line);background:#14503a;color:#fff;padding:0 8px;font:600 15px Barlow,sans-serif;flex:none;width:118px}
+.prow .x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:20px;flex:none}
+.ghost{height:44px;border-radius:12px;border:1px dashed rgba(255,255,255,.35);background:none;padding:0 14px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cc{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:10px;text-align:left;min-height:76px}
+.cc b{display:block;font:700 18px/1.05 'Barlow Condensed',sans-serif}
+.cc small{color:var(--mut);font-size:13px}
+.cc.on{background:#fff;color:#0d3a28;border-color:#fff}
+.cc.on small{color:#2c5a46}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:600}
+.seg button.on{background:#fff;color:#0d3a28}
+.go{width:100%;height:56px;border-radius:16px;border:0;background:var(--acc);font:800 24px/1 'Barlow Condensed',sans-serif;margin-top:18px;box-shadow:0 8px 24px rgba(255,75,58,.35)}
+.how{margin-top:14px;color:var(--mut);font-size:14px;display:grid;gap:4px}
+.how b{color:#fff}
+.best{color:var(--y);font-size:13px}
+table.sc{border-collapse:collapse;width:100%;font:600 15px/1 'Barlow Condensed',sans-serif;text-align:center}
+table.sc th,table.sc td{padding:7px 4px;border-bottom:1px solid var(--line)}
+table.sc th{color:var(--mut);font-weight:500}
+table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto}
+.s-b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--y)}
+.s-e{background:var(--y);color:#0d3a28}
+.s-o{display:inline-grid;place-items:center;width:24px;height:24px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.s-d{box-shadow:inset 0 0 0 2px var(--acc)}
+.rowbtn{display:flex;gap:8px;margin-top:16px}
+.rowbtn button{flex:1;height:50px;border-radius:14px;border:0;font:700 20px/1 'Barlow Condensed',sans-serif;background:rgba(255,255,255,.1)}
+.rowbtn button.pri{background:var(--acc)}
+.lead{display:grid;gap:6px;margin:10px 0}
+.lead div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font:700 20px/1 'Barlow Condensed',sans-serif}
+.lead div span:nth-child(3){flex:1}
+.lead div:first-child{background:rgba(255,216,74,.18)}
+#intro{position:fixed;left:0;right:0;top:22%;text-align:center;z-index:3;pointer-events:none;transition:opacity .5s}
+#intro .n{font:800 clamp(56px,16vw,110px)/.9 'Barlow Condensed',sans-serif;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+#intro .m{font:700 22px/1.2 'Barlow Condensed',sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#intro .t{font:500 15px/1.2 Barlow,sans-serif;margin-top:10px;color:var(--mut)}
+#pass .sheet{text-align:center}
+#pass .big{font:800 44px/1 'Barlow Condensed',sans-serif;margin:8px 0}
+@media(min-width:1000px){#menu{align-items:center}#menu .sheet{width:min(1040px,100%);columns:2;column-gap:40px}#menu h1,#menu .lede{column-span:all}#menu .lede{max-width:none}#plist,.cards,.seg,.how,.go,#menu h2{break-inside:avoid}#menu h2:nth-of-type(2){break-before:column;margin-top:0}}
+#err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
+</style>
+<div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t">Tap to skip flyover</div></div>
+
+<div id="menu" class="ov hide">
+  <div class="sheet">
+    <h1>Tracer <em>Golf</em></h1>
+    <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
+    <h2>Players</h2>
+    <div id="plist"></div>
+    <button class="ghost" id="addP">+ Add player</button>
+    <div class="how">
+      <div><b>Aim:</b> drag across the course, or click a spot to target it. Arrow keys or A and D work too.</div>
+      <div><b>Power:</b> set it on the power bar, with the scroll wheel, or with W and S. The yards readout shows where it carries.</div>
+      <div><b>Swing:</b> on the swing pad, drag down, then swing up past where you started. Straight up flies straight. Curve right for a fade or slice, curve left for a draw or hook. Angle it to push or pull.</div>
+      <div><b>Launch:</b> click the ball for a high, spinning shot or a low punch under the wind.</div>
+      <div><b>Greens:</b> the grid and flowing dots show which way the putt breaks.</div>
+    </div>
+    <h2>Course</h2>
+    <div class="cards" id="clist"></div>
+    <h2>Time of day</h2>
+    <div class="seg" id="todSeg"><button data-t="day">Morning</button><button data-t="gold">Golden hour</button></div>
+    <button class="go" id="goBtn">Tee off</button>
+  </div>
+</div>
+
+<div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
+<div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
+<canvas id="fx"></canvas>
+<div id="err" class="hide"><div><h2>3D graphics aren't available</h2><p>This game needs WebGL. Try a recent version of Chrome, Safari or Firefox.</p></div></div>
