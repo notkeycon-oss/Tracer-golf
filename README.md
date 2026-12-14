@@ -23,7 +23,7 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 2. Friends click **Join with code** and type it in.
 3. The host picks the course and clicks **Start game**.
 
-Online play connects the browsers directly through [PeerJS](https://peerjs.com). It works from GitHub Pages; some school or work networks block these connections.
+Online play sends its messages through the Notkeycon Arcade database (the same Firebase database as Riptide Run and Go Fast Rally) over ordinary HTTPS, so it works on home, school and mobile networks alike. Each device signs in with a hidden guest login the first time; there's nothing to set up. Games live under `lobbies/G-XXXX` and are deleted when the host leaves, and they show up in the Riptide Run admin panel's lobby list. If the database can't be reached, the game falls back to a direct browser link through [PeerJS](https://peerjs.com).
 
 ## Courses
 
