@@ -2216,8 +2216,184 @@ class FakePeer extends FakeEm {
   connect(id) { const c = new FakeConn(this, id); this.conns[id] = c; setTimeout(() => this.bc.postMessage({ k: 'conn', from: this.id, to: id }), 20); return c; }
   destroy() { for (const id in this.conns) this.bc.postMessage({ k: 'close', from: this.id, to: id }); setTimeout(() => this.bc.close(), 50); }
 }
-function netLib() {
+// ---------- the relay: messages go through the Notkeycon Arcade database (the same one Riptide Run and Go Fast
+// Rally use) over ordinary HTTPS, so it works on home, school and mobile networks that block direct browser
+// links. It looks just like a PeerJS peer to the rest of the game. Each device gets a hidden guest login the
+// first time, because the database only takes writes from signed-in users.
+const FBR = { db: 'https://riptide-run-default-rtdb.firebaseio.com', key: 'AIzaSyDik3EHoih0_3wJphZOBVzaNi86YJrD-Ec', tok: null, exp: 0, uid: null, sv: { '.sv': 'timestamp' } };
+const rndId = n => { const a = new Uint8Array(n), ch = 'abcdefghijkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, v => ch[v % ch.length]).join(''); };
+async function fbAuth(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return j;
+}
+async function fbToken() {
+  if (FBR.tok && Date.now() < FBR.exp - 60000) return FBR.tok;
+  const IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  let g = store.get('tg-guest', null), j = null;
+  if (g && g.rt) try { j = await fbAuth('https://securetoken.googleapis.com/v1/token?key=' + FBR.key, { grant_type: 'refresh_token', refresh_token: g.rt }); } catch (e) { j = null; }
+  if (!j && g && g.email) try { j = await fbAuth(IDT + 'signInWithPassword?key=' + FBR.key, { email: g.email, password: g.pw, returnSecureToken: true }); } catch (e) { j = null; }
+  if (!j) { g = { email: 'g' + rndId(20) + '@guests.tracer-golf.firebaseapp.com', pw: rndId(28) }; j = await fbAuth(IDT + 'signUp?key=' + FBR.key, { email: g.email, password: g.pw, returnSecureToken: true }); }
+  FBR.tok = j.idToken || j.id_token; FBR.uid = j.localId || j.user_id; g.rt = j.refreshToken || j.refresh_token || g.rt;
+  FBR.exp = Date.now() + (+(j.expiresIn || j.expires_in) || 3600) * 1000; store.set('tg-guest', g);
+  return FBR.tok;
+}
+async function fbApi(path, method, body) {
+  const tk = method && method !== 'GET' ? await fbToken() : null;
+  const r = await fetch(FBR.db + '/' + path + '.json' + (tk ? '?auth=' + tk : ''), { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+}
+class FbConn extends FakeEm {
+  constructor(p, id) { super(); this.p = p; this.peer = id; }
+  send(d) { this.p._send(this.peer, d); }
+  close() { if (this.isOpen) this.p._send(this.peer, { __bye: 1 }); this.p._drop(this.peer); }
+}
+// rooms live at lobbies/G-CODE: h (host), hb (host heartbeat), p (names, for the admin panel),
+// u/<friend>/<k…> (friend -> host), m/<friend>/<k…> (host -> friend). Every message carries a sequence number
+// so it's delivered once and in order, even if two writes overtake each other on the way.
+class FbPeer extends FakeEm {
+  constructor(id) {
+    super();
+    this.host = !!id; this.conns = {}; this.ss = {}; this.rx = {}; this.done = []; this.dead = false;
+    if (this.host) this.room = 'G-' + id.replace(/^tracergolf-/, '').toUpperCase();
+    this._start(id);
+  }
+  async _start(id) {
+    try { await fbToken(); } catch (e) { return this._err('network'); }
+    if (this.dead) return;
+    if (!this.host) { this.id = 'f' + rndId(10); return this.emit('open', this.id); }
+    try {
+      const cur = await fbApi('lobbies/' + this.room);
+      if (cur && cur.g === 'tracergolf' && Date.now() - (+cur.hb || 0) < 90000) return this._err('unavailable-id');
+      await fbApi('lobbies/' + this.room, 'PUT', { h: FBR.uid, g: 'tracergolf', hb: FBR.sv, cr: FBR.sv });
+    } catch (e) { return this._err('network'); }
+    if (this.dead) return;
+    this.id = id;
+    this._listen('lobbies/' + this.room + '/u', 2);
+    this.hbT = setInterval(() => fbApi('lobbies/' + this.room + '/hb', 'PUT', FBR.sv).catch(() => { }), 20000);
+    this.emit('open', id);
+  }
+  _err(type) { if (!this.dead) this.emit('error', { type }); }
+  connect(hostId) {
+    const c = new FbConn(this, 'host');
+    this.room = 'G-' + String(hostId).replace(/^tracergolf-/, '').toUpperCase();
+    this.conns.host = c;
+    (async () => {
+      let h; try { h = await fbApi('lobbies/' + this.room + '/h'); } catch (e) { return this._err('network'); }
+      if (this.dead) return;
+      if (!h) return this._err('peer-unavailable');
+      this.rx.host = { next: 1, pend: {} };
+      this._listen('lobbies/' + this.room + '/m/' + this.id, 1);
+      c.isOpen = true;
+      c.emit('open');
+    })();
+    return c;
+  }
+  // our inbox: the live stream, with a plain fetch now and then in case a network holds the stream back
+  _listen(path, depth) {
+    this.base = path; this.depth = depth; this.lastEv = performance.now();
+    try {
+      const es = new EventSource(FBR.db + '/' + path + '.json');
+      const on = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || typeof m.path !== 'string') return; this.lastEv = performance.now(); if (e.type === 'put') this._in(m.path, m.data, true); else if (m.data) for (const k in m.data) this._in(m.path.replace(/\/$/, '') + '/' + k, m.data[k], false); };
+      es.addEventListener('put', on); es.addEventListener('patch', on);
+      this.es = es;
+    } catch (e) { /* the fetch below still works */ }
+    this.pollT = setInterval(() => {
+      // a friend checks now and then that the room is still there (a host whose page crashed can't say goodbye)
+      if (!this.host && performance.now() - (this.roomT || 0) > 10000) {
+        this.roomT = performance.now();
+        fbApi('lobbies/' + this.room + '/h').then(h => { if (!h && !this.dead) this._drop('host'); }).catch(() => { });
+      }
+      if (performance.now() - this.lastEv < 4000 && this.es && this.es.readyState === 1) return;
+      fbApi(path).then(d => this._in('/', d, true)).catch(() => { });
+    }, 1500);
+    // tidy delivered messages out of the inbox every few seconds
+    this.tidyT = setInterval(() => {
+      if (!this.done.length) return;
+      const o = {}; for (const k of this.done.splice(0, 400)) o[k] = null;
+      fbApi(path, 'PATCH', o).catch(() => { });
+    }, 5000);
+  }
+  _in(path, data, whole) {
+    const parts = path.split('/').filter(Boolean);
+    const walk = (pp, d) => {
+      if (d == null || typeof d !== 'object') return;
+      if (pp.length === this.depth) return this._deliver(this.host ? pp[0] : 'host', pp[pp.length - 1], d);
+      for (const k in d) walk(pp.concat(k), d[k]);
+    };
+    walk(parts, data);
+  }
+  _deliver(from, k, v) {
+    const seq = parseInt(String(k).slice(1), 10);
+    if (!(seq > 0) || typeof v.d !== 'string') return;
+    let r = this.rx[from];
+    if (!r) {
+      if (!this.host || seq > 3) return; // a friend we don't know, part-way through: ignore leftovers
+      r = this.rx[from] = { next: 1, pend: {} };
+      const c = this.conns[from] = new FbConn(this, from);
+      c.isOpen = true;
+      this.emit('connection', c);
+      setTimeout(() => c.emit('open'), 0);
+    }
+    if (seq < r.next || r.pend[seq]) return;
+    r.pend[seq] = v.d;
+    while (r.pend[r.next] !== undefined) {
+      const raw = r.pend[r.next]; delete r.pend[r.next];
+      this.done.push((this.host ? from + '/' : '') + 'k' + String(r.next).padStart(9, '0'));
+      r.next++;
+      let m; try { m = JSON.parse(raw); } catch (e) { continue; }
+      this.gotAny = true;
+      const c = this.conns[from];
+      if (!c) return;
+      if (m && m.__bye) { this._drop(from); return; }
+      c.emit('data', m);
+    }
+  }
+  _send(to, d, tries) {
+    if (this.dead && !(d && d.__bye)) return;
+    const n = this.ss[to] = (this.ss[to] || 0) + 1, key = 'k' + String(n).padStart(9, '0');
+    const path = 'lobbies/' + this.room + (this.host ? '/m/' + to : '/u/' + this.id) + '/' + key, body = { d: JSON.stringify(d) };
+    const put = t => fbApi(path, 'PUT', body).catch(() => { if (t < 5 && !this.dead) setTimeout(() => put(t + 1), 400 * (t + 1)); });
+    put(0);
+  }
+  _drop(id) {
+    const c = this.conns[id]; if (!c) return;
+    delete this.conns[id];
+    if (this.host) fbApi('lobbies/' + this.room + '/m/' + id, 'DELETE').catch(() => { });
+    c.emit('close');
+  }
+  // the host's names, so the admin panel's lobby list shows who's playing
+  names(list) { if (this.host && this.room && !this.dead) fbApi('lobbies/' + this.room + '/p', 'PUT', Object.fromEntries(list.map((n, i) => ['g' + i, { n: String(n).slice(0, 14) }]))).catch(() => { }); }
+  // the page is closing: say goodbye with requests the browser finishes even after the page is gone
+  unload() {
+    if (this.dead || !this.room || !FBR.tok) return;
+    const q = '.json?auth=' + FBR.tok, base = FBR.db + '/lobbies/' + this.room;
+    try {
+      for (const id of Object.keys(this.conns)) {
+        if (!this.conns[id].isOpen) continue;
+        const n = this.ss[id] = (this.ss[id] || 0) + 1, key = 'k' + String(n).padStart(9, '0');
+        fetch(base + (this.host ? '/m/' + id : '/u/' + this.id) + '/' + key + q, { method: 'PUT', body: JSON.stringify({ d: '{"__bye":1}' }), keepalive: true });
+      }
+      if (this.host) fetch(base + q, { method: 'DELETE', keepalive: true });
+    } catch (e) { /* closing anyway */ }
+    this.dead = true;
+  }
+  destroy() {
+    if (this.dead) return;
+    for (const id of Object.keys(this.conns)) if (this.conns[id].isOpen) this._send(id, { __bye: 1 });
+    this.dead = true;
+    clearInterval(this.hbT); clearInterval(this.pollT); clearInterval(this.tidyT);
+    try { this.es && this.es.close(); } catch (e) { }
+    if (this.room) {
+      if (this.host) setTimeout(() => fbApi('lobbies/' + this.room, 'DELETE').catch(() => { }), 600);
+      else if (this.id && this.conns.host && this.conns.host.isOpen) setTimeout(() => fbApi('lobbies/' + this.room + '/u/' + this.id, 'DELETE').catch(() => { }), 600);
+    }
+  }
+}
+window.addEventListener('pagehide', () => { if (NET.peer && NET.peer.unload) NET.peer.unload(); });
+// 'relay' (the database, tried first) or 'p2p' (PeerJS, a direct browser link: the fallback)
+function netLib(kind) {
   if (store.get('tg-fake-net', false)) return Promise.resolve(FakePeer);
+  if (kind !== 'p2p') return Promise.resolve(FbPeer);
   if (window.Peer) return Promise.resolve(window.Peer);
   return new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
@@ -2226,18 +2402,19 @@ function netLib() {
   });
 }
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ';
-async function netHost() {
+async function netHost(kind) {
+  kind = kind || 'relay';
   lobbyUI('connecting');
-  let Peer; try { Peer = await netLib(); } catch (e) { return lobbyErr(); }
+  let Peer; try { Peer = await netLib(kind); } catch (e) { return lobbyErr(); }
   const open = n => {
     const code = Array.from({ length: 4 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
     let peer; try { peer = new Peer('tracergolf-' + code.toLowerCase()); } catch (e) { return lobbyErr(); }
-    const fail = setTimeout(() => { if (NET.mode !== 'host') { try { peer.destroy(); } catch (e) { } lobbyErr(); } }, 12000);
-    peer.on('open', () => { clearTimeout(fail); Object.assign(NET, { mode: 'host', peer, code, me: 'host', remote: [], started: false, conns: new Map() }); lobbyUI('host'); });
+    const fail = setTimeout(() => { if (NET.mode !== 'host') { try { peer.destroy(); } catch (e) { } if (kind === 'relay') netHost('p2p'); else lobbyErr(); } }, 15000);
+    peer.on('open', () => { clearTimeout(fail); Object.assign(NET, { mode: 'host', peer, code, me: 'host', remote: [], started: false, conns: new Map() }); lobbyUI('host'); netLobby(); });
     peer.on('error', e => {
       const ty = e && e.type;
       if (ty === 'unavailable-id' && n < 4) { clearTimeout(fail); try { peer.destroy(); } catch (er) { } open(n + 1); }
-      else if (NET.mode !== 'host') { clearTimeout(fail); lobbyErr(); }
+      else if (NET.mode !== 'host') { clearTimeout(fail); try { peer.destroy(); } catch (er) { } if (kind === 'relay' && ty === 'network') netHost('p2p'); else lobbyErr(); }
     });
     peer.on('connection', c => { c.on('data', m => netHostMsg(c, m)); c.on('close', () => netDrop(c.peer)); });
   };
@@ -2261,7 +2438,7 @@ function netHostMsg(c, m) {
     netApplyAim(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
   }
 }
-function netLobby() { netSend({ t: 'lobby', players: netRoster().map(p => ({ name: p.name, type: p.type })), course: S.cfg.course, tod: S.cfg.tod }); }
+function netLobby() { if (NET.peer && NET.peer.names) NET.peer.names(netRoster().map(p => p.name)); netSend({ t: 'lobby', players: netRoster().map(p => ({ name: p.name, type: p.type })), course: S.cfg.course, tod: S.cfg.tod }); }
 function netDrop(id) {
   NET.conns.delete(id);
   if (!NET.started) { NET.remote = NET.remote.filter(r => r.id !== id); if (NET.mode === 'host') { lobbyUI('host'); netLobby(); } return; }
@@ -2269,14 +2446,19 @@ function netDrop(id) {
   for (const p of gone) { p.type = 2; p.owner = 'host'; toast(p.name + ' left', 'A CPU pro takes over', 2400); }
   if (gone.length) { netSend({ t: 'roster', ps: netPS() }); if (S.phase === 'remote' && gone.includes(curP())) cpuTurn(); hud(); }
 }
-async function netJoin(code, name) {
+async function netJoin(code, name, kind, noRoom) {
+  kind = kind || 'relay';
   code = String(code || '').trim().toUpperCase();
   if (!/^[A-Z]{4}$/.test(code)) { lobbyUI('join', 'Enter the 4-letter code.'); return; }
   lobbyUI('joining');
-  let Peer; try { Peer = await netLib(); } catch (e) { return lobbyErr(); }
-  let peer; try { peer = new Peer(); } catch (e) { return lobbyErr(); }
+  const missing = () => lobbyUI('join', 'No game found with code ' + code + '. Check the code and that the host is on the lobby screen.');
+  // the relay has no such room (or can't be reached): try a direct link, for a host on an older copy of the game
+  const direct = room => { netClose(); netJoin(code, name, 'p2p', room === false || noRoom); };
+  const failed = () => { if (noRoom) { netClose(); missing(); } else lobbyErr(); };
+  let Peer; try { Peer = await netLib(kind); } catch (e) { return failed(); }
+  let peer; try { peer = new Peer(); } catch (e) { return failed(); }
   NET.joined = false;
-  const fail = setTimeout(() => { if (!NET.joined) { netClose(); lobbyUI('join', 'Couldn’t reach game ' + code + '. Check the code and that the host is on the lobby screen.'); } }, 15000);
+  const fail = setTimeout(() => { if (!NET.joined) { netClose(); lobbyUI('join', 'Couldn’t reach game ' + code + '. Check the code and that the host is on the lobby screen.'); } }, 20000);
   peer.on('open', id => {
     Object.assign(NET, { peer, me: id, mode: 'client', code, q: [] });
     const c = peer.connect('tracergolf-' + code.toLowerCase(), { reliable: true });
@@ -2285,7 +2467,15 @@ async function netJoin(code, name) {
     c.on('data', m => { if (m && m.t === 'lobby') { NET.joined = true; clearTimeout(fail); } netClientMsg(m); });
     c.on('close', () => { if (NET.mode === 'client') { netClose(); toMenu(); toast('Disconnected', 'The host left the game', 3200); } });
   });
-  peer.on('error', e => { const ty = e && e.type; if (ty === 'peer-unavailable') { clearTimeout(fail); netClose(); lobbyUI('join', 'No game found with code ' + code + '.'); } else if (!NET.joined) { clearTimeout(fail); lobbyErr(); } });
+  peer.on('error', e => {
+    const ty = e && e.type;
+    if (NET.joined) return;
+    clearTimeout(fail);
+    if (kind === 'relay' && ty === 'peer-unavailable') return direct(false);
+    if (kind === 'relay' && ty === 'network') return direct(true);
+    if (ty === 'peer-unavailable') { netClose(); return missing(); }
+    failed();
+  });
 }
 function netClientMsg(m) {
   if (!m) return;
@@ -2385,7 +2575,7 @@ function lobbyUI(st, msg) {
     p(where(m.course, m.tod), 'mut');
     btn('Leave', cancel);
   } else {
-    p(msg || 'Online play couldn’t connect. School and work networks sometimes block it. Try another network, or play on one device with pass-and-play.', 'err');
+    p(msg || 'Online play couldn’t connect. Check the internet connection and try again, or play on one device with pass-and-play.', 'err');
     btn('Close', cancel);
   }
 }
