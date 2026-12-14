@@ -537,7 +537,8 @@ function finalResults() {
   const bx = $('cardBtns'); bx.replaceChildren();
   const b1 = document.createElement('button'); b1.textContent = 'Main menu'; b1.onclick = () => { $('card').classList.add('hide'); toMenu(); };
   const b2 = document.createElement('button'); b2.textContent = 'Play again'; b2.className = 'pri'; b2.onclick = () => { $('card').classList.add('hide'); startRound(); };
-  bx.append(b1); if (NET.mode !== 'client') bx.append(b2);
+  const b0 = document.createElement('button'); b0.textContent = 'All games'; b0.onclick = () => { location.href = 'https://notkeycon-oss.github.io/'; };
+  bx.append(b0, b1); if (NET.mode !== 'client') bx.append(b2);
   $('card').classList.remove('hide');
   if (ranked[0].type === 0) confetti(120);
 }
@@ -720,7 +721,7 @@ function setupInput() {
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
   $('sndWave').style.display = AU.on ? '' : 'none';
   $('bCard').onclick = () => { if (S.course) showCard('Scorecard', [['Back to the course', () => { }, true]]); };
-  $('bMenu').onclick = () => showCard('Paused', [['Quit to menu', toMenu], ['Resume', () => { }, true]]);
+  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu], ['Resume', () => { }, true]]);
   $('passGo').onclick = () => { $('pass').classList.add('hide'); S.phase = 'aim'; ac(); };
   addEventListener('keydown', e => {
     if (S.phase !== 'aim' || e.target.tagName === 'INPUT') return;

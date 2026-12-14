@@ -155,7 +155,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #menu .sheet{background:transparent;border:0;box-shadow:none;padding:4px 4px 10px}
 h1{font:800 clamp(46px,13vw,80px)/.95 'Barlow Condensed',sans-serif;margin:0;letter-spacing:-.5px}
 h1 em{font-style:normal;color:var(--acc)}
-.allg{display:inline-block;color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;margin-bottom:10px;font-size:14px}
+.allg{display:inline-flex;align-items:center;min-height:44px;color:#0d3a28;font:800 20px/1 'Barlow Condensed',sans-serif;text-decoration:none;background:#ffd84a;border-radius:12px;padding:8px 16px;margin-bottom:12px;box-shadow:0 6px 20px rgba(255,216,74,.35)}.allg:hover{filter:brightness(1.06)}
 .lede{color:var(--mut);margin:6px 0 16px;font-size:16px;max-width:46ch}
 h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:16px 0 8px}
 .prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
@@ -213,7 +213,7 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 
 <div id="menu" class="ov hide">
   <div class="sheet">
-    <a class="allg" href="https://notkeycon-oss.github.io/">← All games</a>
+    <a class="allg" href="https://notkeycon-oss.github.io/">◀ All games · chat with friends</a>
     <h1>Tracer <em>Golf</em></h1>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
     <div class="cols"><div class="colL">
@@ -1888,7 +1888,8 @@ function finalResults() {
   const bx = $('cardBtns'); bx.replaceChildren();
   const b1 = document.createElement('button'); b1.textContent = 'Main menu'; b1.onclick = () => { $('card').classList.add('hide'); toMenu(); };
   const b2 = document.createElement('button'); b2.textContent = 'Play again'; b2.className = 'pri'; b2.onclick = () => { $('card').classList.add('hide'); startRound(); };
-  bx.append(b1); if (NET.mode !== 'client') bx.append(b2);
+  const b0 = document.createElement('button'); b0.textContent = 'All games'; b0.onclick = () => { location.href = 'https://notkeycon-oss.github.io/'; };
+  bx.append(b0, b1); if (NET.mode !== 'client') bx.append(b2);
   $('card').classList.remove('hide');
   if (ranked[0].type === 0) confetti(120);
 }
@@ -2071,7 +2072,7 @@ function setupInput() {
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
   $('sndWave').style.display = AU.on ? '' : 'none';
   $('bCard').onclick = () => { if (S.course) showCard('Scorecard', [['Back to the course', () => { }, true]]); };
-  $('bMenu').onclick = () => showCard('Paused', [['Quit to menu', toMenu], ['Resume', () => { }, true]]);
+  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu], ['Resume', () => { }, true]]);
   $('passGo').onclick = () => { $('pass').classList.add('hide'); S.phase = 'aim'; ac(); };
   addEventListener('keydown', e => {
     if (S.phase !== 'aim' || e.target.tagName === 'INPUT') return;
