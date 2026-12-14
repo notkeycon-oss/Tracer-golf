@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Notkeycon Arcade: plain visits go to the games homepage; its Play buttons add ?play */(function(){try{if(location.hostname!=='notkeycon-oss.github.io')return;var g=location.pathname.split('/')[1]||'',k='arcade-ok-'+g.toLowerCase();if(/[?&]play\b/.test(location.search)){sessionStorage.setItem(k,'1');return}if(sessionStorage.getItem(k)||location.search||location.hash)return;if(document.referrer.indexOf('https://notkeycon-oss.github.io/')===0)return;location.replace('https://notkeycon-oss.github.io/?from='+encodeURIComponent(g))}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tracer Golf</title>
 <meta name="claude:search" content="Tracer Golf is a 3D golf game played in the browser with realistic ball flight, spin, wind, bouncing and rolling on sloped greens. Players aim, pick a club, set power for the yardage, then draw their swing with a mouse, trackpad or finger, and the drawn line decides whether the ball flies straight, fades, slices, draws or hooks, with TV-style shot tracers, launch monitor stats and cinematic cameras. Animated golfers swing on screen. Up to four players take turns on one device or play online together with a room code, including computer rivals, across four nine-hole courses (a classic pine course, coastal links by the ocean, a desert canyon with cacti and an autumn lakes course), a quick three-hole round and an island green challenge.">
@@ -154,6 +155,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #menu .sheet{background:transparent;border:0;box-shadow:none;padding:4px 4px 10px}
 h1{font:800 clamp(46px,13vw,80px)/.95 'Barlow Condensed',sans-serif;margin:0;letter-spacing:-.5px}
 h1 em{font-style:normal;color:var(--acc)}
+.allg{display:inline-block;color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;margin-bottom:10px;font-size:14px}
 .lede{color:var(--mut);margin:6px 0 16px;font-size:16px;max-width:46ch}
 h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:16px 0 8px}
 .prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
@@ -211,6 +213,7 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 
 <div id="menu" class="ov hide">
   <div class="sheet">
+    <a class="allg" href="https://notkeycon-oss.github.io/">← All games</a>
     <h1>Tracer <em>Golf</em></h1>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
     <div class="cols"><div class="colL">
