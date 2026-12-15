@@ -17,6 +17,10 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 - **Clubs:** the arrows by the club name, or Q/E.
 - **Greens:** the grid and flowing dots show which way the putt breaks.
 
+## Customize your golfer
+
+Click the shirt next to a player's name on the menu to open the locker room: pick a polo, long sleeve or sweater vest, pants or shorts, a cap, visor, bucket hat or beanie, sunglasses, and colors for everything. Friends see your outfit in online games.
+
 ## Playing online with friends
 
 1. One person clicks **Host a game** and shares the 4-letter code.
@@ -31,6 +35,7 @@ Online play sends its messages through the Notkeycon Arcade database (the same F
 - **Coastal Links** — 9 holes, ocean, dunes and pot bunkers
 - **Desert Canyon** — 9 holes, cacti, waste sand and an oasis
 - **Autumn Lakes** — 9 holes, lakes, creeks and fall colors
+- **Redwood Grove** — 9 holes, giant redwoods, a ravine carry, a split fairway around an ancient tree, and a bluff green above the ocean
 - **Quick Three** — 3 holes
 - **Island Challenge** — 1 hole
 

@@ -116,6 +116,15 @@ function addCone(o, x, y, z, r, y0, y1, seg, col, rot) {
     pushTri(o, p0, p1, [x, y + y0 - r * .15, z], [col[0] * .7, col[1] * .7, col[2] * .7]);
   }
 }
+function addTaper(o, x, y, z, r0, r1, h, seg, col, ox, oz) {
+  ox = ox || 0; oz = oz || 0;
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283, sh = .9 + .2 * ((i * 7) % 3) / 2, c = [col[0] * sh, col[1] * sh, col[2] * sh];
+    const b0 = [x + Math.cos(a0) * r0, y, z + Math.sin(a0) * r0], b1 = [x + Math.cos(a1) * r0, y, z + Math.sin(a1) * r0];
+    const t0 = [x + ox + Math.cos(a0) * r1, y + h, z + oz + Math.sin(a0) * r1], t1 = [x + ox + Math.cos(a1) * r1, y + h, z + oz + Math.sin(a1) * r1];
+    pushTri(o, b0, t0, b1, c); pushTri(o, b1, t0, t1, c);
+  }
+}
 function addCyl(o, x, y, z, r, h, seg, col) {
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
@@ -140,6 +149,16 @@ function paintCourse(H, sun) {
   world(x);
   const d = H.def, g = d.green, R = mulberry(H.idx * 17 + 5), ST = H.style;
   x.fillStyle = ST.rough; x.fillRect(H.minX, H.minZ, H.maxX - H.minX, H.maxZ - H.minZ);
+  if (ST.duff) {
+    x.fillStyle = ST.duff; x.fillRect(H.minX, H.minZ, H.maxX - H.minX, H.maxZ - H.minZ);
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    for (const [w, a] of [[120, .35], [96, .55], [76, 1]]) {
+      x.globalAlpha = a; x.strokeStyle = ST.rough; x.lineWidth = w; x.beginPath(); H.play.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+      x.fillStyle = ST.rough; x.beginPath(); x.arc(g.x, g.z, w * .55, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+    for (let i = 0; i < 2500; i++) { const px = H.minX + R() * (H.maxX - H.minX), pz = H.minZ + R() * (H.maxZ - H.minZ); x.fillStyle = R() < .5 ? 'rgba(120,70,35,.22)' : 'rgba(40,30,15,.25)'; x.beginPath(); x.arc(px, pz, .5 + R() * 2.5, 0, 6.29); x.fill(); }
+  }
   for (let i = 0; i < 1800; i++) {
     const px = H.minX + R() * (H.maxX - H.minX), pz = H.minZ + R() * (H.maxZ - H.minZ), r = 2 + R() * 9;
     x.fillStyle = R() < .5 ? ST.mot[0] : ST.mot[1]; x.beginPath(); x.ellipse(px, pz, r, r * (0.6 + R() * .8), R() * 3, 0, 6.29); x.fill();
@@ -176,8 +195,10 @@ function paintCourse(H, sun) {
   const ox = -sun[0] / Math.max(sun[1], .25), oz = -sun[2] / Math.max(sun[1], .25);
   x.fillStyle = 'rgba(8,35,8,.34)';
   for (const t of H.trees) {
-    const cy = t.type === 1 ? t.h * .62 : t.type === 0 ? t.h * .45 : t.type === 2 ? t.h * .9 : t.h * .5, rr = t.type === 3 ? .7 : t.type === 4 ? t.r * .9 : t.r * 1.05;
-    x.beginPath(); x.ellipse(t.x + ox * cy, t.z + oz * cy, rr, rr, 0, 0, 6.29); x.fill();
+    const cy = t.type === 1 ? t.h * .62 : t.type === 0 ? t.h * .45 : t.type === 2 ? t.h * .9 : t.type === 5 ? t.h * .72 : t.h * .5, rr = t.type === 3 ? .7 : t.type === 4 ? t.r * .9 : t.r * 1.05;
+    let dx = ox * cy, dz = oz * cy; const dl = Math.hypot(dx, dz), mx = t.type === 5 ? 45 : 30; if (dl > mx) { dx *= mx / dl; dz *= mx / dl; }
+    if (t.type === 5) { x.fillStyle = 'rgba(8,30,10,.22)'; x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr * 1.2, rr * 1.2, 0, 0, 6.29); x.fill(); x.fillStyle = 'rgba(8,35,8,.34)'; x.beginPath(); x.ellipse(t.x + ox * .6, t.z + oz * .6, t.rt * 1.4, t.rt * 1.4, 0, 0, 6.29); x.fill(); continue; }
+    x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr, rr, 0, 0, 6.29); x.fill();
   }
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalCompositeOperation = 'overlay'; x.globalAlpha = .09;
@@ -252,6 +273,17 @@ function buildScene(H, T) {
         for (let s = 0; s < 4; s++) addCyl(o, t.x + ca * (.4 + s * .17), ay + s * .05, t.z + sa * (.4 + s * .17), .26, .3, 6, cc);
         addCyl(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, 6, cc); addCone(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, ah + .25, 6, cc, 0);
       }
+    } else if (t.type === 5) {
+      // coast redwood: flared, tapering red trunk with high, layered canopy
+      const bark = [.47 * sh, .24 * sh, .15 * sh], lean = (t.c - .5) * .6;
+      addTaper(o, t.x, t.y - .5, t.z, t.rt * 1.75, t.rt, 3.2, 10, [bark[0] * .9, bark[1] * .9, bark[2] * .9]);
+      addTaper(o, t.x, t.y + 2.7, t.z, t.rt, t.rt * .4, t.h * .93 - 2.7, 10, bark, lean, -lean);
+      const leaf = [.08 * sh, .21 * sh, .12 * sh], rot = R() * 6;
+      for (let k = 0; k < 6; k++) {
+        const b = t.h * (.55 + k * .075), rr = t.r * (1.05 - k * .13) * (.85 + R() * .3), top = b + t.h * .12;
+        const lc = [leaf[0] * (1 + k * .06), leaf[1] * (1 + k * .06), leaf[2] * (1 + k * .05)];
+        addCone(o, t.x + lean * (b / t.h), t.y, t.z - lean * (b / t.h), rr, b, top, 7, lc, rot + k * .7);
+      }
     } else {
       // boulder
       const col = ST.mesa ? [.62 * sh, .38 * sh, .26 * sh] : [.5 * sh, .5 * sh, .48 * sh], cy = t.y + t.r * .45;
@@ -259,6 +291,17 @@ function buildScene(H, T) {
         const pts = tri.map(p => { const j = 1 + (hash2(Math.round(p[0] * 40), Math.round(p[1] * 40) + Math.round(p[2] * 40) * 7, Math.round(t.x * 3)) - .5) * .5; return [t.x + p[0] * t.r * j, cy + p[1] * t.r * .7 * j, t.z + p[2] * t.r * j * .9]; });
         pushTri(o, pts[0], pts[1], pts[2], col);
       }
+    }
+  }
+  // ferns
+  for (const f of (H.ferns || [])) {
+    const col = [.2 + .08 * f.c, .45 + .1 * f.c, .14], n = 7, base = [f.x, f.y - .02, f.z];
+    for (let k = 0; k < n; k++) {
+      const a = f.a + k / n * 6.283, ca = Math.cos(a), sa = Math.sin(a), L = f.s * (1 + .3 * ((k * 5) % 3) / 2);
+      const mid = [f.x + ca * L * .55, f.y + L * .55, f.z + sa * L * .55], tip = [f.x + ca * L * 1.05, f.y + L * .25, f.z + sa * L * 1.05];
+      const sx = -sa * L * .16, sz = ca * L * .16;
+      pushTri(o, base, [mid[0] + sx, mid[1], mid[2] + sz], mid, col); pushTri(o, base, mid, [mid[0] - sx, mid[1], mid[2] - sz], col);
+      pushTri(o, [mid[0] + sx, mid[1], mid[2] + sz], tip, mid, col); pushTri(o, mid, tip, [mid[0] - sx, mid[1], mid[2] - sz], col);
     }
   }
   // props
@@ -291,7 +334,7 @@ function buildScene(H, T) {
   sc.trees = mkMesh(new Float32Array(o), [3, 3, 3], null);
   // water plane
   const W = WATER;
-  const E = ST.ocean ? 1800 : 0, a0 = H.minX - E, a1 = H.maxX + E, b0 = H.minZ - E, b1 = H.maxZ + E;
+  const E = (ST.ocean || H.def.ocean) ? 1800 : 0, a0 = H.minX - E, a1 = H.maxX + E, b0 = H.minZ - E, b1 = H.maxZ + E;
   sc.water = mkMesh(new Float32Array([a0, W, b0, a0, W, b1, a1, W, b0, a1, W, b0, a0, W, b1, a1, W, b1]), [3], null);
   sc.hasWater = H.def.ponds.length > 0 || H.def.creeks.length > 0;
   sc.deep = ST.deep;
@@ -517,9 +560,14 @@ function buildGolfer(o, g) {
   const heel = !putt && th > .8 ? clamp((th - .8) * 1.4, 0, 1) : 0;
   fR[1] += .07 * heel;
   const lgL = ik2(hipL, fL, .46, .45, add(F, scl(d, .25))), lgR = ik2(hipR, fR, .46, .45, add(add(F, scl(d, -.25)), scl(d, heel)));
-  tube(o, hipL, lgL.j, .082, .058, col.pants); tube(o, lgL.j, fL, .056, .042, col.pants);
-  tube(o, hipR, lgR.j, .082, .058, col.pants); tube(o, lgR.j, fR, .056, .042, col.pants);
-  const shoe = [.13, .13, .14];
+  const low = col.shorts ? col.skin : col.pants;
+  for (const [hp, lg, ft] of [[hipL, lgL, fL], [hipR, lgR, fR]]) {
+    if (col.shorts) { tube(o, hp, lerp3(hp, lg.j, .82), .085, .07, col.pants); tube(o, lerp3(hp, lg.j, .78), lg.j, .062, .056, col.skin); }
+    else tube(o, hp, lg.j, .082, .058, col.pants);
+    tube(o, lg.j, ft, .056, .042, low);
+    if (col.shorts) tube(o, lerp3(lg.j, ft, .78), ft, .046, .044, [.96, .96, .95], false);
+  }
+  const shoe = col.shoes || [.13, .13, .14];
   for (const [f, k] of [[fL, 0], [fR, 1]]) {
     const fw = rotAx(F, up, k ? -.25 - heel * .6 : .3), sd = cross(up, fw);
     ellip(o, add(add(f, scl(fw, .06)), [0, -.03, 0]), fw, up, sd, .14, .045, .055, shoe);
@@ -527,7 +575,7 @@ function buildGolfer(o, g) {
   // torso: lofted ellipse rings from hips to shoulders (twisting)
   const C = add(P(putt ? .25 : .2, 1.43, 0), scl(d, -shift * .5));
   const sp = nrm(sub(C, pv));
-  const rings = [[0, .165, .115, col.pants, 0], [.12, .155, .11, col.pants, .1], [.12, .155, .11, col.shirt, .1], [.32, .148, .105, col.shirt, .35], [.58, .185, .125, col.shirt, .65], [.82, .2, .118, col.shirt, .9], [.97, .14, .085, col.shirt, 1], [1.03, .06, .05, col.shirt, 1]];
+  const rings = [[0, .165, .115, col.pants, 0], [.12, .155, .11, col.pants, .1], [.12, .155, .11, col.torso || col.shirt, .1], [.32, .148, .105, col.torso || col.shirt, .35], [.58, .185, .125, col.torso || col.shirt, .65], [.82, .2, .118, col.torso || col.shirt, .9], [.97, .14, .085, col.torso || col.shirt, 1], [1.03, .06, .05, col.shirt, 1]];
   const ringPts = rings.map(([s, hw, hd, c, tw]) => {
     const ang = hipA + (-tor - hipA) * tw, sd = rotAx(d, sp, ang), fw = nrm(cross(sd, sp));
     const cen = lerp3(pv, C, s), pts = [];
@@ -562,8 +610,9 @@ function buildGolfer(o, g) {
   const handL = hand, handR = add(hand, scl(cdir, .085));
   const poleL = add(scl(up, -1), scl(sfw, -.4)), poleR = add(add(scl(up, -.6), scl(d, -.9)), scl(sfw, -.2));
   const aL = ik2(sL, handL, .3, .29, poleL), aR = ik2(sR, handR, .3, .29, poleR);
-  tube(o, sL, aL.j, .058, .048, col.shirt); tube(o, aL.j, aL.end, .046, .036, col.skin);
-  tube(o, sR, aR.j, .058, .048, col.shirt); tube(o, aR.j, aR.end, .046, .036, col.skin);
+  const fore = col.long ? col.shirt : col.skin;
+  tube(o, sL, aL.j, .058, .048, col.shirt); tube(o, aL.j, aL.end, .046, .036, fore);
+  tube(o, sR, aR.j, .058, .048, col.shirt); tube(o, aR.j, aR.end, .046, .036, fore);
   // sleeves
   for (const [s, e] of [[sL, aL.j], [sR, aR.j]]) { const m = lerp3(s, e, .45), ax = nrm(sub(e, s)); tube(o, sub(m, scl(ax, .06)), add(m, scl(ax, .04)), .058, .056, col.shirt, false); }
   const gside = nrm(cross(cdir, sfw));
@@ -587,7 +636,11 @@ function buildGolfer(o, g) {
   ellip(o, head, hs2, hu, hf, .085, .108, .097, col.skin);
   ellip(o, add(head, scl(hf, .092)), hs2, hu, hf, .016, .022, .022, col.skin);
   for (const s of [1, -1]) ellip(o, add(head, scl(hs2, .085 * s)), hs2, hu, hf, .014, .028, .02, col.skin);
-  ellip(o, add(add(head, scl(hu, .03)), scl(hf, -.012)), hs2, hu, hf, .09, .085, .1, col.hair);
-  ellip(o, add(add(head, scl(hu, .055)), scl(hf, .005)), hs2, hu, hf, .094, .07, .104, col.cap);
-  ellip(o, add(add(head, scl(hu, .045)), scl(hf, .12)), hs2, hu, hf, .078, .012, .06, col.cap);
+  const hat = col.hat || 'cap', H2 = (u, f) => add(add(head, scl(hu, u)), scl(hf, f));
+  ellip(o, H2(.03, -.012), hs2, hu, hf, .09, hat === 'none' || hat === 'visor' ? .092 : .085, .1, col.hair);
+  if (hat === 'cap') { ellip(o, H2(.055, .005), hs2, hu, hf, .094, .07, .104, col.cap); ellip(o, H2(.045, .12), hs2, hu, hf, .078, .012, .06, col.cap); }
+  else if (hat === 'visor') { ellip(o, H2(.045, 0), hs2, hu, hf, .096, .022, .106, col.cap); ellip(o, H2(.04, .12), hs2, hu, hf, .08, .011, .062, col.cap); }
+  else if (hat === 'bucket') { ellip(o, H2(.06, 0), hs2, hu, hf, .1, .075, .108, col.cap); ellip(o, H2(.03, 0), hs2, hu, hf, .16, .012, .165, col.cap); }
+  else if (hat === 'beanie') { ellip(o, H2(.05, -.005), hs2, hu, hf, .097, .1, .106, col.cap); ellip(o, H2(.02, -.003), hs2, hu, hf, .1, .028, .109, col.cap.map(v => v * .8)); }
+  if (col.shades) { ellip(o, H2(.005, .086), hs2, hu, hf, .082, .02, .022, [.05, .05, .07]); }
 }

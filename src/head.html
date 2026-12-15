@@ -169,6 +169,7 @@ h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:16px 0 8px}
 .cc b{display:block;font:700 18px/1.05 'Barlow Condensed',sans-serif}
 .cc small{color:var(--mut);font-size:13px}
 .cc.on{background:#fff;color:#0d3a28;border-color:#fff}
+.newtag{display:inline-block;background:var(--acc);color:#fff;font:700 11px/1 Barlow,sans-serif;border-radius:999px;padding:3px 7px;vertical-align:middle}
 .cc.on small{color:#2c5a46}
 .seg{display:flex;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;break-inside:avoid}.two .seg button{padding:0 6px}
@@ -207,6 +208,14 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 .code{font:800 64px/1 'Barlow Condensed',sans-serif;letter-spacing:6px;text-align:center;background:#fff;color:#0d3a28;border-radius:16px;padding:14px 0;margin:10px 0}
 .codein{width:100%;height:68px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:800 40px/1 'Barlow Condensed',sans-serif;letter-spacing:8px;text-align:center;text-transform:uppercase}
 .lead .tag{color:var(--mut);font:500 14px Barlow,sans-serif;text-align:right}
+#locker{position:fixed;left:0;top:0;bottom:0;width:min(390px,100%);z-index:5;padding:18px 18px 14px;overflow:auto;background:linear-gradient(90deg,rgba(4,22,15,.94),rgba(4,22,15,.82));touch-action:pan-y;border-right:1px solid var(--line)}
+.lkname{font:700 18px/1.2 'Barlow Condensed',sans-serif;color:var(--y);margin:2px 0 6px}
+#locker h3{font:600 15px/1 Barlow,sans-serif;color:var(--mut);margin:14px 0 7px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:600;font-size:15px}.opts button.on{background:#fff;color:#0d3a28;border-color:#fff}
+.sws{display:flex;flex-wrap:wrap;gap:7px}.sws button{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.3);padding:0}.sws button.on{outline:3px solid var(--y);outline-offset:2px}
+.lkhint{color:var(--mut);font-size:13px;margin:10px 0 0;text-align:center}
+@media(max-width:700px){#locker{top:auto;height:56%;width:100%;border-radius:20px 20px 0 0;border-right:0;border-top:1px solid var(--line);background:rgba(4,22,15,.95)}}
+.prow .sw{display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid rgba(255,255,255,.25)}.prow .sw svg{width:28px;height:28px}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t">Tap to skip flyover</div></div>
@@ -225,6 +234,7 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
       <div><b>Power:</b> set it on the power bar, with the scroll wheel, or with W and S. The readout is your stock carry on flat ground with no wind, so you judge slope, wind and roll yourself. Assisted mode sets power for you and shows where the ball lands.</div>
       <div><b>Swing:</b> on the swing pad, drag down, then swing up past where you started. Straight up flies straight. Curve right for a fade or slice, curve left for a draw or hook. Angle it to push or pull. Wobbly or rushed swings cost distance and accuracy.</div>
       <div><b>Launch:</b> click the ball for a high, spinning shot or a low punch under the wind.</div>
+      <div><b>Style:</b> click the shirt next to a name to pick clothes, hats and colors.</div>
       <div><b>Greens:</b> the grid and flowing dots show which way the putt breaks.</div>
     </div>
     </div><div class="colR">
@@ -241,6 +251,13 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 </div>
 
 <div id="lobby" class="ov hide"><div class="sheet"><h2 id="lbTitle" style="margin-top:0">Play online</h2><div id="lbBody"></div><div class="rowbtn" id="lbBtns"></div></div></div>
+<div id="locker" class="hide" role="dialog" aria-labelledby="lkT">
+  <h2 id="lkT" style="margin:0">Locker room</h2>
+  <div class="lkname" id="lkName">You</div>
+  <div id="lkBody"></div>
+  <div class="rowbtn"><button id="lkRand">Randomize</button><button class="pri" id="lkDone">Done</button></div>
+  <p class="lkhint">Drag the course to turn your golfer.</p>
+</div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>

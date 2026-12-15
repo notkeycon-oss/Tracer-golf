@@ -106,7 +106,7 @@ function simulate(H, st, o) {
           if (vd < 0) { v[0] -= 1.45 * vd * nx; v[2] -= 1.45 * vd * nz; ev.push({ t, k: 'tree', s: 1 }); }
         }
         let inside = false;
-        if (tr.ck === 0) { const yb = tr.h * 0.22; if (y > yb) inside = dh < tr.r * (1 - (y - yb) / (tr.h - yb)); }
+        if (tr.ck === 0) { const yb = tr.h * (tr.cb || .22); if (y > yb) inside = dh < tr.r * (1 - (y - yb) / (tr.h - yb)); }
         else if (tr.ck === 1) { const dy = y - tr.cy; inside = dh * dh + dy * dy < tr.r * tr.r; }
         if (inside) {
           anyIn = tr;

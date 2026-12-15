@@ -25,6 +25,8 @@ const STYLES = {
     trees: [[1, .5], [0, .3], [4, .2]], max: 130, dens: .35, bunkerD: 1.15, ocean: true, mtn: [.42, .5, .52], far: [.5, .55, .4], deep: [.05, .22, .32] },
   desert: { rough: '#c09a68', cut: '#9aa058', fair: '#5eae3f', tee: '#62b244', fringe: '#55a83b', green: '#5ab846', sand: '#f0dcae', sandRim: '#c8a676', waste: '#dcc08e', mud: '#6b5a3a', mot: ['rgba(150,90,50,.18)', 'rgba(240,210,160,.14)'],
     trees: [[3, .5], [4, .25], [2, .15], [1, .1]], max: 300, dens: .7, bunkerD: .7, mesa: true, mtn: [.72, .38, .24], far: [.66, .48, .32], deep: [.06, .28, .3] },
+  redwood: { rough: '#3c6a2a', cut: '#487c32', fair: '#5a9c3b', tee: '#5ea43f', fringe: '#519e39', green: '#56ac43', sand: '#e0cfa0', sandRim: '#b8a271', mud: '#3a3c28', duff: '#4b3b25', mot: ['rgba(80,50,22,.26)', 'rgba(25,65,22,.2)'],
+    trees: [[5, .82], [0, .18]], max: 400, dens: 1.05, bunkerD: .8, redwood: true, ferns: 650, fogMul: 1.8, fogTint: [.56, .65, .6], windMul: .45, mtn: [.28, .4, .36], far: [.16, .28, .15], deep: [.05, .18, .18] },
   autumn: { rough: '#4c7a2c', cut: '#57893a', fair: '#62a63c', tee: '#66ab40', fringe: '#5aa23a', green: '#5db244', sand: '#ead8a6', sandRim: '#c7b07e', mud: '#4a4f30', mot: ['rgba(140,90,30,.16)', 'rgba(30,70,20,.14)'],
     trees: [[1, .68], [0, .32]], max: 560, dens: 1.15, bunkerD: .75, autumn: true, mtn: [.46, .44, .56], far: [.4, .38, .22], deep: [.06, .2, .26] },
 };
@@ -177,12 +179,55 @@ const HOLES = [
     fw: [[0, 55, 32], [-6, 200, 32], [2, 320, 30], [0, 410, 26], [-4, 450, 22]],
     green: { x: -2, z: 478, rx: 14, rz: 16, rot: -.1, sx: -.012, sz: .016, bump: .25 }, pin: [0, 482],
     bunkers: [[-24, 320, 6], [-22, 470, 4.5], [16, 492, 4]], ponds: [[46, 400, 24, 90]] },
+  // ---- Redwood Grove ----
+  { st: 'redwood', name: 'Cathedral', par: 4, tee: 0, teeH: 8, greenH: 5, hills: 3, tight: true,
+    fw: [[0, 55, 28], [3, 170, 30], [0, 280, 28], [-3, 335, 24]],
+    green: { x: -3, z: 362, rx: 13, rz: 15, rot: .1, sx: -.012, sz: .018, bump: .22, tier: [1.4, .55] }, pin: [-5, 369],
+    bunkers: [[15, 282, 4.5], [-19, 352, 4]], ponds: [] },
+  { st: 'redwood', name: 'Fern Gully', par: 3, tee: 0, teeH: 24, greenH: 5, hills: 2,
+    fw: [[3, 136, 18], [4, 148, 22]],
+    green: { x: 4, z: 166, rx: 13, rz: 11, rot: -.2, sx: .012, sz: -.014, bump: .2 }, pin: [7, 169],
+    bunkers: [[-13, 176, 4], [21, 158, 3.5]], ponds: [],
+    ravines: [{ w: 34, d: 12, pts: [[-160, 86], [-40, 96], [40, 90], [160, 100]] }], creeks: [{ w: 7, pts: [[-160, 86], [-40, 96], [40, 90], [160, 100]] }] },
+  { st: 'redwood', name: 'Giant’s Gate', par: 4, tee: 0, teeH: 4, greenH: 7, hills: 3,
+    fw: [[0, 55, 30], [0, 180, 32], [0, 300, 30], [4, 352, 24]],
+    green: { x: 6, z: 382, rx: 13, rz: 14, rot: -.15, sx: .012, sz: .02, bump: .26 }, pin: [8, 387],
+    bunkers: [[-16, 300, 4.5], [-12, 370, 4], [25, 391, 4]], ponds: [],
+    giants: [[-13.5, 248, 2.8, 84], [13.5, 252, 2.7, 80]] },
+  { st: 'redwood', name: 'The Ravine', par: 5, tee: 0, teeH: 10, greenH: 12, hills: 3,
+    fw: [[0, 55, 30], [6, 200, 32], [10, 288, 28], null, [8, 380, 28], [2, 470, 26], [0, 505, 22]],
+    green: { x: -2, z: 535, rx: 15, rz: 17, rot: 0, sx: .01, sz: -.02, bump: .3, tier: [1.57, .6] }, pin: [-4, 541],
+    bunkers: [[-14, 470, 4.5], [-24, 526, 4.5], [17, 545, 4]], ponds: [],
+    ravines: [{ w: 36, d: 15, pts: [[-170, 322], [-40, 336], [40, 330], [170, 344]] }], creeks: [{ w: 8, pts: [[-170, 322], [-40, 336], [40, 330], [170, 344]] }] },
+  { st: 'redwood', name: 'Mist Falls', par: 3, tee: 0, teeH: 32, greenH: 3, hills: 2,
+    fw: [[-4, 156, 20], [-3, 178, 22]],
+    green: { x: -2, z: 202, rx: 15, rz: 13, rot: .25, sx: -.012, sz: .012, bump: .24 }, pin: [-5, 206],
+    bunkers: [[-25, 194, 5], [-6, 223, 4]], ponds: [[22, 176, 15, 13]] },
+  { st: 'redwood', name: 'Big Basin', par: 4, tee: 0, teeH: 6, greenH: 9, hills: 3,
+    fw: [[0, 55, 28], [0, 190, 30], [-20, 265, 28], [-60, 320, 26], [-86, 350, 22]],
+    green: { x: -101, z: 373, rx: 14, rz: 13, rot: .7, sx: .014, sz: -.01, bump: .22 }, pin: [-103, 370],
+    bunkers: [[22, 240, 5], [-80, 389, 4], [-116, 392, 4]], ponds: [[-58, 226, 22, 28, .4]] },
+  { st: 'redwood', name: 'The Ancient One', par: 4, tee: 0, teeH: 5, greenH: 6, hills: 2.5,
+    fw: [[0, 55, 30], [0, 170, 38], [0, 290, 36], [0, 330, 24]],
+    green: { x: 0, z: 356, rx: 13, rz: 14, rot: 0, sx: .012, sz: .016, bump: .26, tier: [-.6, .5] }, pin: [3, 361],
+    bunkers: [[-17, 345, 4], [21, 353, 4]], ponds: [],
+    giants: [[0, 232, 3.4, 92]] },
+  { st: 'redwood', name: 'Canopy Drop', par: 5, tee: 0, teeH: 34, greenH: 4, hills: 3,
+    fw: [[0, 55, 30], [-12, 200, 32], [0, 320, 30], [16, 410, 28], [8, 470, 24], [4, 496, 22]],
+    green: { x: 2, z: 524, rx: 15, rz: 16, rot: .1, sx: -.012, sz: .016, bump: .28 }, pin: [0, 530],
+    bunkers: [[-26, 320, 5], [32, 400, 5], [-20, 518, 4.5], [22, 534, 4]], ponds: [],
+    creeks: [{ w: 7, pts: [[-150, 452], [-30, 462], [50, 452], [160, 460]] }] },
+  { st: 'redwood', name: 'Coast View', par: 4, tee: 0, teeH: 6, greenH: 16, hills: 3, ocean: true,
+    fw: [[0, 55, 30], [4, 180, 32], [0, 300, 28], [-2, 382, 24]],
+    green: { x: -2, z: 412, rx: 14, rz: 13, rot: -.1, sx: -.01, sz: -.018, bump: .22 }, pin: [0, 416],
+    bunkers: [[-18, 398, 4], [16, 424, 4]], ponds: [[0, 572, 320, 110]] },
 ];
 const COURSES = [
   { name: 'Pinewood Classic', sub: '9 holes · par 35', holes: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
   { name: 'Coastal Links', sub: '9 holes · ocean, dunes, pot bunkers', holes: [9, 10, 11, 12, 13, 14, 15, 16, 17] },
   { name: 'Desert Canyon', sub: '9 holes · cacti, waste sand, oasis', holes: [18, 19, 20, 21, 22, 23, 24, 25, 26] },
   { name: 'Autumn Lakes', sub: '9 holes · lakes, creeks, fall colors', holes: [27, 28, 29, 30, 31, 32, 33, 34, 35] },
+  { name: 'Redwood Grove', sub: '9 holes · giant redwoods, ravines, ocean bluff', holes: [36, 37, 38, 39, 40, 41, 42, 43, 44], isNew: true },
   { name: 'Quick Three', sub: '3 holes · par 12', holes: [1, 6, 8] },
   { name: 'Island Challenge', sub: '1 hole · par 3', holes: [4] },
 ];
@@ -191,15 +236,16 @@ function pondQ(p, x, z) { const r = p[4] || 0, c = Math.cos(r), s = Math.sin(r),
 function buildHole(idx, windSeed) {
   const def = HOLES[idx], hs = idx * 101 + 5;
   const H = { idx, def, par: def.par, name: def.name, style: STYLES[def.st || 'classic'] };
-  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.creeks = def.creeks || []; def.props = def.props || [];
+  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.ravines = def.ravines || []; def.giants = def.giants || []; def.creeks = def.creeks || []; def.props = def.props || [];
   const g = def.green, gx = g.x, gz = g.z, cr = Math.cos(g.rot), sr = Math.sin(g.rot);
   const tee = { x: def.tee, z: 0 };
   H.tee = tee; H.pin = { x: def.pin[0], z: def.pin[1] }; H.green = g;
-  const pts = [[tee.x, 0], ...def.fw.map(p => [p[0], p[1]]), [gx, gz]];
-  const play = [[tee.x, 0], ...def.fw.map(p => [p[0], p[1]]), [H.pin.x, H.pin.z]];
+  const fwp = def.fw.filter(Boolean);
+  const pts = [[tee.x, 0], ...fwp.map(p => [p[0], p[1]]), [gx, gz]];
+  const play = [[tee.x, 0], ...fwp.map(p => [p[0], p[1]]), [H.pin.x, H.pin.z]];
   let L = 0; for (let i = 1; i < play.length; i++) L += Math.hypot(play[i][0] - play[i - 1][0], play[i][1] - play[i - 1][1]);
   H.length = L; H.play = play;
-  const segs = []; for (let i = 0; i < def.fw.length - 1; i++) { const a = def.fw[i], b = def.fw[i + 1]; segs.push([a[0], a[1], b[0], b[1], (a[2] + b[2]) / 2]); }
+  const segs = []; for (let i = 0; i < def.fw.length - 1; i++) { const a = def.fw[i], b = def.fw[i + 1]; if (a && b) segs.push([a[0], a[1], b[0], b[1], (a[2] + b[2]) / 2]); }
   H.segs = segs;
   H.minX = -180; H.maxX = 180; H.minZ = -60; H.maxZ = gz + 100;
   const ph1 = hash2(idx, 1, 9) * 6.28, ph2 = hash2(idx, 2, 9) * 6.28;
@@ -210,7 +256,8 @@ function buildHole(idx, windSeed) {
   }
   function greenQ(x, z, pad) { const dx = x - gx, dz = z - gz; const u = dx * cr + dz * sr, v = -dx * sr + dz * cr; const a = g.rx + pad, b = g.rz + pad; return u * u / (a * a) + v * v / (b * b); }
   const gBase = def.greenH + 0.4 * def.hills + 0.35;
-  function greenH(x, z) { const dx = x - gx, dz = z - gz; return gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); }
+  const tc = g.tier ? Math.cos(g.tier[0]) : 0, ts = g.tier ? Math.sin(g.tier[0]) : 0;
+  function greenH(x, z) { const dx = x - gx, dz = z - gz; let h = gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); if (g.tier) h += g.tier[1] * (sstep(-2.2, 2.2, dx * tc + dz * ts) - .5); return h; }
   const gFall = 11 / Math.min(g.rx, g.rz);
   function height(x, z) {
     let h = def.teeH + (def.greenH - def.teeH) * sstep(gz * 0.15, gz * 0.92, z);
@@ -218,6 +265,7 @@ function buildHole(idx, windSeed) {
     const d = Math.abs(x - centerX(z));
     const wall = 0.0045 * Math.max(0, d - 45) ** 2 + 0.0045 * Math.max(0, -25 - z) ** 2 + 0.0045 * Math.max(0, z - gz - 45) ** 2;
     if (wall > 0) h += Math.min(wall, 30) + 3 * (0.5 + 0.5 * vnoise(x / 35, z / 35, hs + 9)) * Math.min(1, wall / 6);
+    for (const rv of def.ravines) { let m = 1e9; for (let i = 1; i < rv.pts.length; i++) m = Math.min(m, segDist(x, z, rv.pts[i - 1][0], rv.pts[i - 1][1], rv.pts[i][0], rv.pts[i][1])); if (m < rv.w) h -= rv.d * (1 - sstep(rv.w * .12, rv.w, m)); }
     const td = Math.max(Math.abs(x - tee.x) - 5, Math.abs(z) - 4);
     if (td < 5) { const w = 1 - sstep(0, 5, td); h = h * (1 - w) + (def.teeH + 0.75 * def.hills + 0.6) * w; }
     for (const p of def.ponds) { const q = pondQ(p, x, z); if (q < 1.4) { const f = 1 - sstep(0.85, 1.35, q); h = h * (1 - f) - 1.8 * f; } }
@@ -264,14 +312,26 @@ function buildHole(idx, windSeed) {
     let pick = R() * wsum, type = ST.trees[0][0]; for (const [ty, w] of ST.trees) { if ((pick -= w) <= 0) { type = ty; break; } }
     const y = height(x, z) - 0.2, cc = R();
     let t;
-    if (type === 0) { const h = 9 + R() * 10; t = { h, r: h * (0.24 + R() * 0.08), th: h * .42, tr: .28, ck: 0 }; }
+    if (type === 0) { const h = (ST.redwood ? 14 : 9) + R() * (ST.redwood ? 14 : 10); t = { h, r: h * (0.24 + R() * 0.08) * (ST.redwood ? .8 : 1), th: h * .42, tr: .28, ck: 0 }; }
+    else if (type === 5) { const h = 48 + R() * 32, rt = 1.1 + R() * 1.2; t = { h, r: h * (.085 + R() * .025), th: h * .58, tr: rt * .9, rt, ck: 0, cb: .56 }; }
     else if (type === 1) { const h = 7 + R() * 7; t = { h, r: 2.6 + R() * 2.4, th: h * .42, tr: .28, ck: 1, cy: h * .62 }; }
     else if (type === 2) { const h = 8 + R() * 6; t = { h, r: 2.6, th: h, tr: .22, ck: 1, cy: h - .4 }; }
     else if (type === 3) { const h = 3.5 + R() * 3.5; t = { h, r: 1, th: h, tr: .38, ck: 2 }; }
     else { const r = 1 + R() * 2.6; t = { h: r * 1.3, r, th: r * 1.2, tr: r * .9, ck: 2 }; }
     trees.push(Object.assign(t, { x, z, y, type, c: cc }));
   }
+  for (const gt of def.giants) trees.push({ x: gt[0], z: gt[1], y: height(gt[0], gt[1]) - .3, type: 5, c: .5, h: gt[3], r: gt[3] * .1, th: gt[3] * .58, tr: gt[2] * .9, rt: gt[2], ck: 0, cb: .56, giant: true });
   H.trees = trees;
+  // ferns: decoration only, no collision
+  const ferns = [];
+  for (let i = 0; i < (ST.ferns || 0) * 6 && ferns.length < (ST.ferns || 0); i++) {
+    const x = H.minX + 14 + R() * (H.maxX - H.minX - 28), z = H.minZ + 12 + R() * (H.maxZ - H.minZ - 24);
+    if (H.fairDist(x, z) < 1.5 || H.playDist(x, z) < 7 || Math.sqrt(greenQ(x, z, 1.5)) < 1.6) continue;
+    if (surface(x, z) !== S_ROUGH || height(x, z) < WATER + .3) continue;
+    if (R() > .25 + .75 * sstep(4, 30, H.fairDist(x, z))) continue;
+    ferns.push({ x, z, y: height(x, z), s: .6 + R() * .9, c: R(), a: R() * 6.28 });
+  }
+  H.ferns = ferns;
   const grid = new Map(), CS = 12;
   for (const t of trees) {
     const r = t.r + 1;
@@ -285,6 +345,7 @@ function buildHole(idx, windSeed) {
   // wind for this round
   const W = mulberry(windSeed * 13 + idx * 977 + 1);
   const ws = W() * W() * 9.5, wd = W() * Math.PI * 2;
-  H.wind = [Math.sin(wd) * ws, 0, Math.cos(wd) * ws]; H.windSpeed = ws;
+  const wm = ST.windMul || 1;
+  H.wind = [Math.sin(wd) * ws * wm, 0, Math.cos(wd) * ws * wm]; H.windSpeed = ws * wm;
   return H;
 }
