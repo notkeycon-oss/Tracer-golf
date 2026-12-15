@@ -1461,12 +1461,12 @@ async function recAdminCheck() {
 }
 const PL = { key: '', path: null, info: null, hide: false };
 const plChosen = a => !!(a && GCFG.putt === 'chosen' && GCFG.pl && (GCFG.pl[a.id] || Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === a.name.trim().toLowerCase())));
-const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
+const puttLineOn = (any) => { if ((PL.hide && !any) || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
 function acctRow() {
   const el = $('acctRow'); if (!el) return; el.replaceChildren();
   const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
   
-  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn() ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
+  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn(true) ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
   else {
     const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
     t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in (racer name + PIN)';
@@ -1478,7 +1478,8 @@ function acctRow() {
 
 function puttLineTick() {
   const P = curP(), tag = $('plTag');
-  const want = P && puttLineOn() && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P));
+  const can = P && puttLineOn(true) && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P)), want = can && !PL.hide;
+  const sb = $('plShow'); if (sb) sb.style.display = can && PL.hide ? '' : 'none';
   if (!want) { PL.path = null; if (tag) tag.style.display = 'none'; return; }
   const key = S.hi + '|' + S.cur + '|' + P.ball.map(v => v.toFixed(3)).join(',');
   if (key !== PL.key) {
@@ -1499,7 +1500,7 @@ function puttLineUse() {
   if (a.puttMax) { a.autoPow = false; a.power = clamp(PL.info.v0 / a.puttMax, .02, 1); }
   powUI();
 }
-setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; }, 300);
+setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; $('plShow').onclick = () => { PL.hide = false; }; }, 300);
 
 // ---------- main loop ----------
 let lastT = 0;
