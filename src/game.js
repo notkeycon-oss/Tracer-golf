@@ -576,6 +576,7 @@ function recFinal(body) {
       const p = say('Sign in with your arcade racer name and PIN to post this round.');
       const b = document.createElement('button'); b.textContent = 'Sign in and post'; b.className = 'recbtn'; b.onclick = () => recSignUI(go); box.append(b); return;
     }
+    if (GCFG.pause) { say('Record posting is paused by the admin right now.'); return; }
     const me = mine.length === 1 ? mine[0] : mine.find(p => p.name.trim().toLowerCase() === a.name.toLowerCase());
     if (!me) { say('Signed in as ' + a.name + '. In pass-and-play rounds, name a player ' + a.name + ' to post their score.'); return; }
     const strokes = me.scores.reduce((x, v) => x + (v || 0), 0);
@@ -646,9 +647,8 @@ function previewScene() {
 }
 
 // ---------- CPU ----------
-function cpuPlan(P) {
-  const H = S.H, b = P.ball, pin = H.pin, sk = SKILL[P.type], dPin = hyp(pin.x - b[0], pin.z - b[2]);
-  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 20) || dPin < 6) {
+function puttSolve(P) {
+  const H = S.H, b = P.ball, pin = H.pin, dPin = hyp(pin.x - b[0], pin.z - b[2]);
     const dec = SP[P.lie].roll, dh = pin.y - b[1], plays = Math.max(.1, dPin + dh * (G * 5 / 7) / dec), range = puttRange(plays), vmax = Math.sqrt(2 * dec * range);
     const want = dPin + .35, yaw0 = Math.atan2(pin.x - b[0], pin.z - b[2]);
     let yaw = yaw0, pw = clamp(Math.sqrt((plays + .35) / range), .05, 1), bestE = 1e9, best = [yaw, pw];
@@ -668,6 +668,12 @@ function cpuPlan(P) {
         if (r.outcome === 'holed') { best = [yy, pp]; bestE = 0; break outer; }
       }
     }
+    return [best[0], best[1], vmax, bestE === 0];
+}
+function cpuPlan(P) {
+  const H = S.H, b = P.ball, pin = H.pin, sk = SKILL[P.type], dPin = hyp(pin.x - b[0], pin.z - b[2]);
+  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 20) || dPin < 6) {
+    const best = puttSolve(P), vmax = best[2];
     return { club: PUTTER, yaw: best[0] + gauss() * sk.putA * D2R, power: clamp(best[1] * (1 + gauss() * sk.putP), .02, 1), face: 0, dist: dPin, puttMax: vmax };
   }
   const plays = dPin + (pin.y - b[1]);
@@ -1417,9 +1423,9 @@ async function recSignIn(name, pin) {
   REC.acct = { name, id: j.localId, rt: j.refreshToken }; REC.tok = j.idToken; REC.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
   store.set('nk_arcade_account', REC.acct); store.set('nk_arcade_out', false);
   if (owner !== j.localId) { try { await recApi('names/' + key, 'PUT', j.localId); } catch (e) { } }
-  return REC.acct;
+  recAdminCheck(); return REC.acct;
 }
-function recSignOut() { REC.acct = null; REC.tok = null; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
+function recSignOut() { REC.acct = null; REC.tok = null; REC.admin = false; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
 async function recLoad(ci, force) {
   const k = recKey(ci), c = REC.cache[k];
   if (c && !force && Date.now() - c.at < 60000) return c.list;
@@ -1443,11 +1449,49 @@ async function recPost(ci, strokes) {
 }
 function recLine(r) { return r ? `${r.s} (${toPar(r.p)}) · ${r.n}` : 'No record yet'; }
 
+// ---------- admin settings (cfg/golf from the arcade admin panel) + putt line ----------
+let GCFG = { putt: 'admin', msg: '', pause: false };
+async function golfCfgLoad() {
+  try { const r = await fetch(FBR.db + '/cfg/golf.json'); const j = r.ok ? await r.json() : null; if (j) GCFG = Object.assign(GCFG, j); } catch (e) { }
+  const m = $('gMsg'); if (m) { m.textContent = GCFG.msg || ''; m.style.display = GCFG.msg ? '' : 'none'; }
+}
+async function recAdminCheck() {
+  REC.admin = false; const tk = await recToken(); if (!tk) return;
+  try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
+}
+const PL = { key: '', path: null, info: null, hide: false };
+const puttLineOn = () => !PL.hide && (GCFG.putt === 'all' || (GCFG.putt !== 'off' && REC.admin));
+function puttLineTick() {
+  const P = curP(), tag = $('plTag');
+  const want = P && puttLineOn() && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P));
+  if (!want) { PL.path = null; if (tag) tag.style.display = 'none'; return; }
+  const key = S.hi + '|' + S.cur + '|' + P.ball.map(v => v.toFixed(3)).join(',');
+  if (key !== PL.key) {
+    PL.key = key;
+    const [yaw, pw, vmax, holed] = puttSolve(P);
+    const r = simulate(S.H, makeShot(P.ball, { club: PUTTER, power: pw, yaw, face: 0, curve: 0, strike: 0, lie: P.lie, puttMax: vmax }), {});
+    PL.path = r.path; PL.info = { yaw, v0: pw * vmax, holed: holed || r.outcome === 'holed', ft: Math.round((pw * vmax) ** 2 / (2 * SP[P.lie].roll) * 3.281) };
+  }
+  if (tag) {
+    const a = S.aim, need = a.puttMax ? PL.info.v0 / a.puttMax : 0;
+    tag.style.display = '';
+    tag.firstChild.textContent = (PL.info.holed ? '⛳ Putt line: ' : '⛳ Closest line: ') + PL.info.ft + ' ft flat roll' + (need > 0 && need <= 1 ? ' · ' + Math.round(need * 100) + '% power' : '');
+  }
+}
+function puttLineUse() {
+  const P = curP(); if (!PL.info || !P) return;
+  const a = S.aim; a.yaw = PL.info.yaw; S.planDirty = true; updatePlan();
+  if (a.puttMax) { a.autoPow = false; a.power = clamp(PL.info.v0 / a.puttMax, .02, 1); }
+  powUI();
+}
+setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; }, 300);
+
 // ---------- main loop ----------
 let lastT = 0;
 const PERF = { res: 1, acc: 0, n: 0 };
 function resize() { const dpr = Math.min(devicePixelRatio || 1, 1.75) * PERF.res; const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 function update(dt) {
+  puttLineTick();
   if (NET.mode !== 'off') netTick();
   const ph = S.phase;
   if (ph === 'menu') menuCam(S.time);
@@ -1525,6 +1569,10 @@ function draw(dt) {
       for (let i = 0; i <= 24; i++) { const t = i / 24 * 6.283, x = a.land[0] + Math.cos(t) * r2, z = a.land[2] + Math.sin(t) * r2; inner.push(x, Math.max(H.height(x, z), WATER) + .08, z); }
       ribbon(RB.tri, inner, (i, d) => Math.max(.06, d * .003), () => [1, .3, .2, .9]);
     }
+  }
+  if (PL.path && S.phase === 'aim') {
+    const pts = PL.path.map((v, i) => i % 3 === 1 ? v + .03 : v);
+    ribbon(RB.tri, pts, (i, d) => Math.max(.035, d * .0045), () => [1, .86, .15, .95]);
   }
   // tracer
   const tr = S.shot && !S.shot.putt ? (() => { const sh = S.shot, lt = sh.res.land ? sh.res.land[3] : sh.res.t; if (sh.t <= 0) return null; const n = Math.floor(Math.min(sh.t, lt) * 60); const p = sh.res.path.slice(0, (n + 1) * 3); const b = ballPos(); if (sh.t <= lt) p.push(b[0], b[1], b[2]); return p; })() : S.lastTracer;
