@@ -1460,7 +1460,7 @@ async function recAdminCheck() {
   try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
 }
 const PL = { key: '', path: null, info: null, hide: false };
-const puttLineOn = () => !PL.hide && (GCFG.putt === 'all' || (GCFG.putt !== 'off' && REC.admin));
+const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; const a = GCFG.putt === 'chosen' && recAccount(); return !!(a && GCFG.pl && GCFG.pl[a.id]); };
 function puttLineTick() {
   const P = curP(), tag = $('plTag');
   const want = P && puttLineOn() && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P));
