@@ -1465,13 +1465,13 @@ const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if 
 function acctRow() {
   const el = $('acctRow'); if (!el) return; el.replaceChildren();
   const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
-  b.className = 'ghost'; b.style.cssText = 'padding:4px 10px;margin-left:8px';
+  
   if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn() ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
   else {
     const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
-    t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in. Sign in to post records.';
+    t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in (racer name + PIN)';
     if (want) t.style.color = '#ffd84a';
-    b.textContent = 'Sign in'; b.onclick = () => recSignUI(acctRow);
+    b.textContent = '🔑 Sign in'; b.onclick = () => recSignUI(acctRow);
   }
   el.append(t, b);
 }

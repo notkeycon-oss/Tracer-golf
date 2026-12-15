@@ -19,6 +19,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #fx{pointer-events:none;z-index:6}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#plTag{position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(20,18,6,.82);color:#ffe066;border:1px solid #ffd84a;border-radius:999px;padding:6px 8px 6px 14px;font:600 13px system-ui,sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap}
+#plTag button{background:#ffd84a;color:#2a2200;border:0;border-radius:999px;padding:4px 10px;font:700 12px system-ui,sans-serif;cursor:pointer}#plTag #plHide{background:transparent;color:#ffe066;border:1px solid #ffe06688}
+#gMsg{background:linear-gradient(90deg,#ffd84a,#ffb347);color:#2a2200;border-radius:10px;padding:8px 12px;font-weight:700;margin:4px 0 10px}
+#acctRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid #ffd84a88;border-radius:12px;background:rgba(255,216,74,.1);font-size:14px;font-weight:600}
+#acctRow button{background:#ffd84a!important;color:#2a2200!important;border:0!important;border-radius:999px;padding:6px 14px!important;font-weight:800;margin:0!important;cursor:pointer}
 </style>
 </head>
 <body>
@@ -232,13 +237,16 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
 
+<div id="plTag" style="display:none"><span></span><button id="plUse">Line me up</button><button id="plHide">Hide</button></div>
 <div id="menu" class="ov hide">
   <div class="sheet">
     <a class="allg" href="https://notkeycon-oss.github.io/">◀ All games · chat with friends</a>
     <h1>Tracer <em>Golf</em></h1>
+    <div id="gMsg" style="display:none"></div>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
     <div class="cols"><div class="colL">
     <h2>Players</h2>
+    <div id="acctRow"></div>
     <div id="plist"></div>
     <button class="ghost" id="addP">+ Add player</button>
     <div class="how">
@@ -2086,6 +2094,7 @@ function recFinal(body) {
       const p = say('Sign in with your arcade racer name and PIN to post this round.');
       const b = document.createElement('button'); b.textContent = 'Sign in and post'; b.className = 'recbtn'; b.onclick = () => recSignUI(go); box.append(b); return;
     }
+    if (GCFG.pause) { say('Record posting is paused by the admin right now.'); return; }
     const me = mine.length === 1 ? mine[0] : mine.find(p => p.name.trim().toLowerCase() === a.name.toLowerCase());
     if (!me) { say('Signed in as ' + a.name + '. In pass-and-play rounds, name a player ' + a.name + ' to post their score.'); return; }
     const strokes = me.scores.reduce((x, v) => x + (v || 0), 0);
@@ -2156,9 +2165,8 @@ function previewScene() {
 }
 
 // ---------- CPU ----------
-function cpuPlan(P) {
-  const H = S.H, b = P.ball, pin = H.pin, sk = SKILL[P.type], dPin = hyp(pin.x - b[0], pin.z - b[2]);
-  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 20) || dPin < 6) {
+function puttSolve(P) {
+  const H = S.H, b = P.ball, pin = H.pin, dPin = hyp(pin.x - b[0], pin.z - b[2]);
     const dec = SP[P.lie].roll, dh = pin.y - b[1], plays = Math.max(.1, dPin + dh * (G * 5 / 7) / dec), range = puttRange(plays), vmax = Math.sqrt(2 * dec * range);
     const want = dPin + .35, yaw0 = Math.atan2(pin.x - b[0], pin.z - b[2]);
     let yaw = yaw0, pw = clamp(Math.sqrt((plays + .35) / range), .05, 1), bestE = 1e9, best = [yaw, pw];
@@ -2178,6 +2186,12 @@ function cpuPlan(P) {
         if (r.outcome === 'holed') { best = [yy, pp]; bestE = 0; break outer; }
       }
     }
+    return [best[0], best[1], vmax, bestE === 0];
+}
+function cpuPlan(P) {
+  const H = S.H, b = P.ball, pin = H.pin, sk = SKILL[P.type], dPin = hyp(pin.x - b[0], pin.z - b[2]);
+  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 20) || dPin < 6) {
+    const best = puttSolve(P), vmax = best[2];
     return { club: PUTTER, yaw: best[0] + gauss() * sk.putA * D2R, power: clamp(best[1] * (1 + gauss() * sk.putP), .02, 1), face: 0, dist: dPin, puttMax: vmax };
   }
   const plays = dPin + (pin.y - b[1]);
@@ -2453,7 +2467,7 @@ function lockerGolfer() {
   return { p: { look: l }, ball: [H.tee.x, H.tee.y, 1.5], yaw, th, putt: false, club: 0 };
 }
 function buildMenu() {
-  const cfg = S.cfg, pl = $('plist'); pl.replaceChildren();
+  const cfg = S.cfg, pl = $('plist'); pl.replaceChildren(); setTimeout(acctRow, 0);
   cfg.players.forEach((p, i) => {
     const row = document.createElement('div'); row.className = 'prow';
     const lk = fixLook(p.look, i); p.look = lk;
@@ -2927,9 +2941,9 @@ async function recSignIn(name, pin) {
   REC.acct = { name, id: j.localId, rt: j.refreshToken }; REC.tok = j.idToken; REC.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
   store.set('nk_arcade_account', REC.acct); store.set('nk_arcade_out', false);
   if (owner !== j.localId) { try { await recApi('names/' + key, 'PUT', j.localId); } catch (e) { } }
-  return REC.acct;
+  recAdminCheck().then(acctRow); return REC.acct;
 }
-function recSignOut() { REC.acct = null; REC.tok = null; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
+function recSignOut() { REC.acct = null; REC.tok = null; REC.admin = false; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
 async function recLoad(ci, force) {
   const k = recKey(ci), c = REC.cache[k];
   if (c && !force && Date.now() - c.at < 60000) return c.list;
@@ -2953,11 +2967,64 @@ async function recPost(ci, strokes) {
 }
 function recLine(r) { return r ? `${r.s} (${toPar(r.p)}) · ${r.n}` : 'No record yet'; }
 
+// ---------- admin settings (cfg/golf from the arcade admin panel) + putt line ----------
+let GCFG = { putt: 'admin', msg: '', pause: false };
+async function golfCfgLoad() {
+  try { const r = await fetch(FBR.db + '/cfg/golf.json'); const j = r.ok ? await r.json() : null; if (j) GCFG = Object.assign(GCFG, j); } catch (e) { }
+  acctRow(); const m = $('gMsg'); if (m) { m.textContent = GCFG.msg || ''; m.style.display = GCFG.msg ? '' : 'none'; }
+}
+async function recAdminCheck() {
+  REC.admin = false; const tk = await recToken(); if (!tk) return;
+  try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
+}
+const PL = { key: '', path: null, info: null, hide: false };
+const plChosen = a => !!(a && GCFG.putt === 'chosen' && GCFG.pl && (GCFG.pl[a.id] || Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === a.name.trim().toLowerCase())));
+const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
+function acctRow() {
+  const el = $('acctRow'); if (!el) return; el.replaceChildren();
+  const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
+  
+  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn() ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
+  else {
+    const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
+    t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in (racer name + PIN)';
+    if (want) t.style.color = '#ffd84a';
+    b.textContent = '🔑 Sign in'; b.onclick = () => recSignUI(acctRow);
+  }
+  el.append(t, b);
+}
+
+function puttLineTick() {
+  const P = curP(), tag = $('plTag');
+  const want = P && puttLineOn() && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P));
+  if (!want) { PL.path = null; if (tag) tag.style.display = 'none'; return; }
+  const key = S.hi + '|' + S.cur + '|' + P.ball.map(v => v.toFixed(3)).join(',');
+  if (key !== PL.key) {
+    PL.key = key;
+    const [yaw, pw, vmax, holed] = puttSolve(P);
+    const r = simulate(S.H, makeShot(P.ball, { club: PUTTER, power: pw, yaw, face: 0, curve: 0, strike: 0, lie: P.lie, puttMax: vmax }), {});
+    PL.path = r.path; PL.info = { yaw, v0: pw * vmax, holed: holed || r.outcome === 'holed', ft: Math.round((pw * vmax) ** 2 / (2 * SP[P.lie].roll) * 3.281) };
+  }
+  if (tag) {
+    const a = S.aim, need = a.puttMax ? PL.info.v0 / a.puttMax : 0;
+    tag.style.display = '';
+    tag.firstChild.textContent = (PL.info.holed ? '⛳ Putt line: ' : '⛳ Closest line: ') + PL.info.ft + ' ft flat roll' + (need > 0 && need <= 1 ? ' · ' + Math.round(need * 100) + '% power' : '');
+  }
+}
+function puttLineUse() {
+  const P = curP(); if (!PL.info || !P) return;
+  const a = S.aim; a.yaw = PL.info.yaw; S.planDirty = true; updatePlan();
+  if (a.puttMax) { a.autoPow = false; a.power = clamp(PL.info.v0 / a.puttMax, .02, 1); }
+  powUI();
+}
+setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; }, 300);
+
 // ---------- main loop ----------
 let lastT = 0;
 const PERF = { res: 1, acc: 0, n: 0 };
 function resize() { const dpr = Math.min(devicePixelRatio || 1, 1.75) * PERF.res; const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 function update(dt) {
+  puttLineTick();
   if (NET.mode !== 'off') netTick();
   const ph = S.phase;
   if (ph === 'menu') menuCam(S.time);
@@ -3035,6 +3102,10 @@ function draw(dt) {
       for (let i = 0; i <= 24; i++) { const t = i / 24 * 6.283, x = a.land[0] + Math.cos(t) * r2, z = a.land[2] + Math.sin(t) * r2; inner.push(x, Math.max(H.height(x, z), WATER) + .08, z); }
       ribbon(RB.tri, inner, (i, d) => Math.max(.06, d * .003), () => [1, .3, .2, .9]);
     }
+  }
+  if (PL.path && S.phase === 'aim') {
+    const pts = PL.path.map((v, i) => i % 3 === 1 ? v + .03 : v);
+    ribbon(RB.tri, pts, (i, d) => Math.max(.035, d * .0045), () => [1, .86, .15, .95]);
   }
   // tracer
   const tr = S.shot && !S.shot.putt ? (() => { const sh = S.shot, lt = sh.res.land ? sh.res.land[3] : sh.res.t; if (sh.t <= 0) return null; const n = Math.floor(Math.min(sh.t, lt) * 60); const p = sh.res.path.slice(0, (n + 1) * 3); const b = ballPos(); if (sh.t <= lt) p.push(b[0], b[1], b[2]); return p; })() : S.lastTracer;
