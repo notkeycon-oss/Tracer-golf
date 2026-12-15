@@ -949,7 +949,7 @@ function lockerGolfer() {
   return { p: { look: l }, ball: [H.tee.x, H.tee.y, 1.5], yaw, th, putt: false, club: 0 };
 }
 function buildMenu() {
-  const cfg = S.cfg, pl = $('plist'); pl.replaceChildren();
+  const cfg = S.cfg, pl = $('plist'); pl.replaceChildren(); setTimeout(acctRow, 0);
   cfg.players.forEach((p, i) => {
     const row = document.createElement('div'); row.className = 'prow';
     const lk = fixLook(p.look, i); p.look = lk;
@@ -1423,7 +1423,7 @@ async function recSignIn(name, pin) {
   REC.acct = { name, id: j.localId, rt: j.refreshToken }; REC.tok = j.idToken; REC.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
   store.set('nk_arcade_account', REC.acct); store.set('nk_arcade_out', false);
   if (owner !== j.localId) { try { await recApi('names/' + key, 'PUT', j.localId); } catch (e) { } }
-  recAdminCheck(); return REC.acct;
+  recAdminCheck().then(acctRow); return REC.acct;
 }
 function recSignOut() { REC.acct = null; REC.tok = null; REC.admin = false; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
 async function recLoad(ci, force) {
@@ -1453,14 +1453,29 @@ function recLine(r) { return r ? `${r.s} (${toPar(r.p)}) · ${r.n}` : 'No record
 let GCFG = { putt: 'admin', msg: '', pause: false };
 async function golfCfgLoad() {
   try { const r = await fetch(FBR.db + '/cfg/golf.json'); const j = r.ok ? await r.json() : null; if (j) GCFG = Object.assign(GCFG, j); } catch (e) { }
-  const m = $('gMsg'); if (m) { m.textContent = GCFG.msg || ''; m.style.display = GCFG.msg ? '' : 'none'; }
+  acctRow(); const m = $('gMsg'); if (m) { m.textContent = GCFG.msg || ''; m.style.display = GCFG.msg ? '' : 'none'; }
 }
 async function recAdminCheck() {
   REC.admin = false; const tk = await recToken(); if (!tk) return;
   try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
 }
 const PL = { key: '', path: null, info: null, hide: false };
-const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; const a = GCFG.putt === 'chosen' && recAccount(); return !!(a && GCFG.pl && GCFG.pl[a.id]); };
+const plChosen = a => !!(a && GCFG.putt === 'chosen' && GCFG.pl && (GCFG.pl[a.id] || Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === a.name.trim().toLowerCase())));
+const puttLineOn = () => { if (PL.hide || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
+function acctRow() {
+  const el = $('acctRow'); if (!el) return; el.replaceChildren();
+  const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
+  b.className = 'ghost'; b.style.cssText = 'padding:4px 10px;margin-left:8px';
+  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn() ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
+  else {
+    const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
+    t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in. Sign in to post records.';
+    if (want) t.style.color = '#ffd84a';
+    b.textContent = 'Sign in'; b.onclick = () => recSignUI(acctRow);
+  }
+  el.append(t, b);
+}
+
 function puttLineTick() {
   const P = curP(), tag = $('plTag');
   const want = P && puttLineOn() && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P));
