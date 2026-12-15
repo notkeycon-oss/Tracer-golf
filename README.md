@@ -17,6 +17,10 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 - **Clubs:** the arrows by the club name, or Q/E.
 - **Greens:** the grid and flowing dots show which way the putt breaks.
 
+## Course records
+
+Every course has a shared leaderboard. Finish a round in Realistic mode and sign in with your Notkeycon Arcade racer name and PIN (the same as Riptide Run and Go Fast Rally) to post it. Open **Course records** on the menu to see the top 20 for each course. Records live in the arcade's Firebase leaderboard (`lb/golf_<course>`), so bans apply and the admin panel can rename or delete entries.
+
 ## Customize your golfer
 
 Click the shirt next to a player's name on the menu to open the locker room: pick a polo, long sleeve or sweater vest, pants or shorts, a cap, visor, bucket hat or beanie, sunglasses, and colors for everything. Friends see your outfit in online games.

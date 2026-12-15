@@ -216,9 +216,21 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
 .lkhint{color:var(--mut);font-size:13px;margin:10px 0 0;text-align:center}
 @media(max-width:700px){#locker{top:auto;height:56%;width:100%;border-radius:20px 20px 0 0;border-right:0;border-top:1px solid var(--line);background:rgba(4,22,15,.95)}}
 .prow .sw{display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid rgba(255,255,255,.25)}.prow .sw svg{width:28px;height:28px}
+#recOv,#signOv{z-index:8}
+.recopen{width:100%;margin-top:8px;border-style:solid;border-color:rgba(255,216,74,.55);color:var(--y);font-weight:700}
+.rectabs{margin:8px 0 6px}.rectabs button{min-height:36px;font-size:14px}
+table.rec td:first-child{width:34px;color:var(--y);font-weight:700}table.rec td:nth-child(2){text-align:left}table.rec td:last-child{color:var(--mut);font-size:13px}
+table.rec tr.me td{background:rgba(255,216,74,.14)}
+.recl{display:block;color:var(--y)!important;margin-top:3px;font-weight:600}
+.cc.on .recl{color:#a86f00!important}
+.recbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,216,74,.1);border:1px solid rgba(255,216,74,.35)}
+.recbox b{font:700 18px/1 'Barlow Condensed',sans-serif;color:var(--y)}.recbox p{margin:6px 0 0}
+.recnew{font:800 22px/1.15 'Barlow Condensed',sans-serif;color:var(--y)}
+.recbtn{margin-top:10px;height:44px;border-radius:12px;border:0;background:var(--y);color:#0d3a28;font-weight:700;padding:0 16px}
+.fl{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.fi{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:600 16px Barlow,sans-serif}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
-<div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t">Tap to skip flyover</div></div>
+<div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
 
 <div id="menu" class="ov hide">
   <div class="sheet">
@@ -245,6 +257,7 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
       <div><h2>Time of day</h2><div class="seg" id="todSeg"><button data-t="day">Morning</button><button data-t="gold">Golden</button></div></div>
     </div>
     <button class="go" id="goBtn">Tee off</button>
+    <button class="ghost recopen" id="recBtn">★ Course records</button>
     <div class="seg online"><button id="hostBtn">Host online game</button><button id="joinBtn">Join with code</button></div>
     </div></div>
   </div>
@@ -258,6 +271,21 @@ table.sc td:first-child,table.sc th:first-child{text-align:left;white-space:nowr
   <div class="rowbtn"><button id="lkRand">Randomize</button><button class="pri" id="lkDone">Done</button></div>
   <p class="lkhint">Drag the course to turn your golfer.</p>
 </div>
+<div id="recOv" class="ov hide" role="dialog" aria-labelledby="recT"><div class="sheet">
+  <h2 id="recT" style="margin-top:0">Course records</h2>
+  <div class="opts rectabs" id="recTabs"></div>
+  <div id="recList"></div>
+  <p class="mut" id="recWho" style="margin:12px 0 0"></p>
+  <div class="rowbtn"><button id="recSign">Sign in</button><button class="pri" id="recClose">Close</button></div>
+</div></div>
+<div id="signOv" class="ov hide" role="dialog" aria-labelledby="sgT"><form class="sheet" id="sgForm" style="width:min(420px,100%)">
+  <h2 id="sgT" style="margin-top:0">Sign in to post</h2>
+  <p class="mut">Use your Notkeycon Arcade racer name and 4-digit PIN, the same as Riptide Run and Go Fast Rally. New? Pick a name and PIN and you're in.</p>
+  <label class="fl" for="sgName">Racer name</label><input class="fi" id="sgName" maxlength="14" autocomplete="username">
+  <label class="fl" for="sgPin">4-digit PIN</label><input class="fi" id="sgPin" maxlength="4" inputmode="numeric" type="password" autocomplete="current-password">
+  <p class="err" id="sgErr"></p>
+  <div class="rowbtn"><button type="button" id="sgCancel">Cancel</button><button class="pri">Sign in</button></div>
+</form></div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>

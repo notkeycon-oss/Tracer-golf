@@ -500,6 +500,7 @@ function startHole() {
   S.cur = S.order[0]; S.lastTracer = null; S.lastHuman = -1;
   setupAim(S.players[S.cur]); updatePlan();
   $('inN').textContent = 'Hole ' + (S.hi + 1); $('inM').textContent = `${H.name} · Par ${H.par} · ${yds(H.length)} yds`;
+  { const ck = REC.cache[recKey(COURSES.indexOf(S.course))]; $('inR').textContent = S.hi === 0 && ck && ck.list[0] ? 'Course record ' + recLine(ck.list[0]) : ''; }
   $('intro').classList.remove('hide'); $('intro').style.opacity = 1;
   S.phase = 'intro'; S.introT = 0; $('hud').classList.add('intro');
   hud();
@@ -554,6 +555,7 @@ function finalResults() {
   const bk = S.course.name; for (const p of S.players) if (isMine(p)) { const v = totalPar(p); if (best[bk] == null || v < best[bk]) { best[bk] = v; nb = true; } }
   store.set('tracer-golf-best', best);
   if (nb) { const n = document.createElement('p'); n.className = 'best'; n.textContent = 'New personal best on ' + S.course.name + ': ' + toPar(best[bk]); body.append(n); }
+  recFinal(body);
   const bx = $('cardBtns'); bx.replaceChildren();
   const b1 = document.createElement('button'); b1.textContent = 'Main menu'; b1.onclick = () => { $('card').classList.add('hide'); toMenu(); };
   const b2 = document.createElement('button'); b2.textContent = 'Play again'; b2.className = 'pri'; b2.onclick = () => { $('card').classList.add('hide'); startRound(); };
@@ -561,6 +563,66 @@ function finalResults() {
   bx.append(b0, b1); if (NET.mode !== 'client') bx.append(b2);
   $('card').classList.remove('hide');
   if (ranked[0].type === 0) confetti(120);
+}
+function recFinal(body) {
+  const ci = COURSES.indexOf(S.course), box = document.createElement('div'); box.className = 'recbox'; body.append(box);
+  const say = (t, cls) => { box.replaceChildren(); const h = document.createElement('b'); h.textContent = 'Course records'; const p = document.createElement('p'); p.textContent = t; if (cls) p.className = cls; box.append(h, p); return p; };
+  const mine = S.players.filter(p => p.type === 0 && (NET.mode === 'off' || isMine(p)));
+  if (!mine.length) { box.remove(); return; }
+  if (!REAL()) { say('Records only count in Realistic mode. Switch Difficulty to Realistic to compete.'); return; }
+  const go = () => {
+    const a = recAccount();
+    if (!a) {
+      const p = say('Sign in with your arcade racer name and PIN to post this round.');
+      const b = document.createElement('button'); b.textContent = 'Sign in and post'; b.className = 'recbtn'; b.onclick = () => recSignUI(go); box.append(b); return;
+    }
+    const me = mine.length === 1 ? mine[0] : mine.find(p => p.name.trim().toLowerCase() === a.name.toLowerCase());
+    if (!me) { say('Signed in as ' + a.name + '. In pass-and-play rounds, name a player ' + a.name + ' to post their score.'); return; }
+    const strokes = me.scores.reduce((x, v) => x + (v || 0), 0);
+    say('Posting ' + strokes + ' for ' + a.name + '…');
+    recPost(ci, strokes).then(r => {
+      const top = r.list[0], p = say('');
+      if (r.improved && r.rank === 1) { p.textContent = 'New course record! ' + strokes + ' (' + toPar(strokes - coursePar(ci)) + ') by ' + a.name + '.'; p.className = 'recnew'; confetti(160); SFX.crowd(1); }
+      else if (r.improved) p.textContent = 'Posted ' + strokes + ' (' + toPar(strokes - coursePar(ci)) + '). You’re #' + r.rank + ' on ' + S.course.name + '. Record: ' + recLine(top) + '.';
+      else p.textContent = 'Your best here is still ' + r.prev.s + ' (#' + r.rank + '). Record: ' + recLine(top) + '.';
+    }).catch(e => { if (e.message === 'SIGNIN') { recSignOut(); go(); } else say('Couldn’t post right now. ' + (/403|401/.test(e.message) ? 'This racer can’t post.' : 'Check your connection.')); });
+  };
+  go();
+}
+function recSignUI(done) {
+  const o = $('signOv'); o.classList.remove('hide'); $('sgErr').textContent = ''; $('sgPin').value = '';
+  const a = recAccount(); $('sgName').value = a ? a.name : (S.cfg.players[0] && S.cfg.players[0].name) || '';
+  setTimeout(() => $('sgName').focus(), 50);
+  $('sgCancel').onclick = () => o.classList.add('hide');
+  $('sgForm').onsubmit = async e => {
+    e.preventDefault(); $('sgErr').textContent = 'Signing in…';
+    try { await recSignIn($('sgName').value, $('sgPin').value); o.classList.add('hide'); if (done) done(); }
+    catch (er) { $('sgErr').textContent = er.message; }
+  };
+}
+async function recBoard(ci) {
+  $('recOv').classList.remove('hide');
+  const tabs = $('recTabs'); tabs.replaceChildren();
+  COURSES.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.name; b.className = i === ci ? 'on' : ''; b.onclick = () => recBoard(i); tabs.append(b); });
+  const L = $('recList'); L.replaceChildren(); const msg = document.createElement('p'); msg.className = 'mut'; msg.textContent = 'Loading…'; L.append(msg);
+  const a = recAccount();
+  $('recWho').textContent = a ? 'Signed in as ' + a.name : 'Sign in with your arcade racer name to post rounds';
+  $('recSign').textContent = a ? 'Sign out' : 'Sign in';
+  $('recSign').onclick = () => { if (recAccount()) { recSignOut(); recBoard(ci); } else recSignUI(() => recBoard(ci)); };
+  try {
+    const list = await recLoad(ci, true); L.replaceChildren();
+    const par = coursePar(ci);
+    const head = document.createElement('p'); head.className = 'mut'; head.textContent = COURSES[ci].name + ' · par ' + par + ' · Realistic mode rounds'; L.append(head);
+    if (!list.length) { const p = document.createElement('p'); p.textContent = 'No rounds posted yet. Finish a round in Realistic mode to set the first record.'; L.append(p); return; }
+    const t = document.createElement('table'); t.className = 'sc rec';
+    list.slice(0, 20).forEach((r, i) => {
+      const row = t.insertRow(); if (a && r.id === a.id) row.className = 'me';
+      row.insertCell().textContent = i === 0 ? '★' : i + 1; row.insertCell().textContent = r.n;
+      row.insertCell().textContent = toPar(r.s - par); row.insertCell().textContent = r.s;
+      row.insertCell().textContent = r.d ? new Date(r.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+    });
+    L.append(t);
+  } catch (e) { msg.textContent = 'Couldn’t load records. Check your connection.'; }
 }
 function startRound() {
   ac();
@@ -905,9 +967,12 @@ function buildMenu() {
     const b = document.createElement('button'); b.className = 'cc' + (cfg.course === i ? ' on' : '');
     const t = document.createElement('b'); t.textContent = c.name;
     if (c.isNew) { const nw = document.createElement('span'); nw.className = 'newtag'; nw.textContent = 'New'; t.append(' ', nw); } const s = document.createElement('small'); s.textContent = c.sub + (best[c.name] != null ? ' · best ' + toPar(best[c.name]) : '');
-    b.append(t, s); b.onclick = () => { cfg.course = i; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); };
+    const rl = document.createElement('small'); rl.className = 'recl'; const ck = REC.cache[recKey(i)];
+    rl.textContent = ck ? (ck.list[0] ? '★ ' + recLine(ck.list[0]) : 'No record yet') : '';
+    b.append(t, s, rl); b.onclick = () => { cfg.course = i; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); };
     cl.append(b);
   });
+  if (!REC.menuLoad || Date.now() - REC.menuLoad > 60000) { REC.menuLoad = Date.now(); Promise.all(COURSES.map((c, i) => recLoad(i).catch(() => null))).then(() => { if (S.phase === 'menu') buildMenu(); }); }
   document.querySelectorAll('#modeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === (cfg.mode || 'real')); b.onclick = () => { cfg.mode = b.dataset.m; store.set('tracer-golf-cfg', cfg); buildMenu(); }; });
   document.querySelectorAll('#todSeg button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tod); b.onclick = () => { cfg.tod = b.dataset.t; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); }; });
 }
@@ -1302,6 +1367,82 @@ function lobbyUI(st, msg) {
 }
 function lobbyErr() { netClose(); lobbyUI('err'); }
 
+
+// ---------- course records: the arcade's shared leaderboard (lb/golf_<course>), racer name + PIN accounts ----------
+const REC = { acct: null, tok: null, exp: 0, busy: null, cache: {} };
+const recKey = ci => 'golf_' + COURSES[ci].name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+const coursePar = ci => COURSES[ci].holes.reduce((a, h) => a + HOLES[h].par, 0);
+const nameKey = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+function recAccount() {
+  if (REC.acct) return REC.acct;
+  const ok = a => a && a.id && a.rt && a.name && String(a.id).length >= 20;
+  let a = store.get('nk_arcade_account', null); if (ok(a)) return REC.acct = a;
+  if (store.get('nk_arcade_out', false)) return null;
+  const gf = store.get('gofastrally_save_v1', null); if (gf && ok(gf.account)) return REC.acct = { name: gf.account.name, id: gf.account.id, rt: gf.account.rt };
+  try { const cur = localStorage.getItem('rr_cur'), d = cur && store.get('rr_u_' + cur, null), p = d && d.player; if (ok(p)) return REC.acct = { name: p.name, id: p.id, rt: p.rt }; } catch (e) { }
+  return null;
+}
+async function recToken() {
+  const a = recAccount(); if (!a) return null;
+  if (REC.tok && Date.now() < REC.exp - 60000) return REC.tok;
+  if (!REC.busy) REC.busy = fbAuth('https://securetoken.googleapis.com/v1/token?key=' + FBR.key, { grant_type: 'refresh_token', refresh_token: a.rt })
+    .then(j => { REC.tok = j.id_token; REC.exp = Date.now() + (+j.expires_in || 3600) * 1000; if (j.refresh_token) { a.rt = j.refresh_token; store.set('nk_arcade_account', a); } return REC.tok; })
+    .catch(e => { if (/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.message)) recSignOut(); return null; })
+    .finally(() => { REC.busy = null; });
+  return REC.busy;
+}
+async function recApi(path, method, body, query) {
+  let q = query || '';
+  if (method && method !== 'GET') { const tk = await recToken(); if (!tk) throw new Error('SIGNIN'); q += (q ? '&' : '?') + 'auth=' + tk; }
+  const r = await fetch(`${FBR.db}/${path}.json${q}`, { method: method || 'GET', body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+}
+async function recSignIn(name, pin) {
+  name = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!/^[A-Za-z0-9 _-]{2,14}$/.test(name)) throw new Error('Name: 2 to 14 letters, numbers, spaces, - or _');
+  if (!/^\d{4}$/.test(pin)) throw new Error('PIN must be exactly 4 digits');
+  const key = nameKey(name), TAKEN = 'That name is taken, or the PIN is wrong.', IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  let owner; try { owner = await recApi('names/' + key); } catch (e) { throw new Error('Couldn’t reach the records server.'); }
+  if (owner && String(owner).length < 20) throw new Error('This is an old Riptide Run name. Sign in to Riptide Run once to upgrade it.');
+  let ak = key; try { const al = await recApi('alias/' + key); if (typeof al === 'string' && al) ak = al; } catch (e) { }
+  const cred = { email: ak + '@players.riptide-run.firebaseapp.com', password: 'riptide-' + pin + '-' + ak, returnSecureToken: true };
+  let j;
+  try { j = await fbAuth(IDT + 'signInWithPassword?key=' + FBR.key, cred); }
+  catch (e) {
+    if (/TOO_MANY_ATTEMPTS/.test(e.message)) throw new Error('Too many tries. Wait a few minutes.');
+    if (/USER_DISABLED/.test(e.message)) throw new Error('This racer has been banned.');
+    if (owner) throw new Error(TAKEN);
+    try { j = await fbAuth(IDT + 'signUp?key=' + FBR.key, cred); } catch (e2) { throw new Error(/EMAIL_EXISTS/.test(e2.message) ? TAKEN : 'Couldn’t sign in. Try again.'); }
+  }
+  REC.acct = { name, id: j.localId, rt: j.refreshToken }; REC.tok = j.idToken; REC.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
+  store.set('nk_arcade_account', REC.acct); store.set('nk_arcade_out', false);
+  if (owner !== j.localId) { try { await recApi('names/' + key, 'PUT', j.localId); } catch (e) { } }
+  return REC.acct;
+}
+function recSignOut() { REC.acct = null; REC.tok = null; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
+async function recLoad(ci, force) {
+  const k = recKey(ci), c = REC.cache[k];
+  if (c && !force && Date.now() - c.at < 60000) return c.list;
+  const d = await recApi('lb/' + k, 'GET', undefined, '?orderBy=%22t%22&limitToFirst=25') || {};
+  const list = Object.entries(d).filter(([, v]) => v && typeof v.s === 'number').map(([id, v]) => ({ id, n: String(v.n || '?').slice(0, 16), s: v.s, p: v.p, d: +v.d || 0, t: v.t }))
+    .sort((a, b) => a.t - b.t || a.d - b.d);
+  REC.cache[k] = { at: Date.now(), list }; return list;
+}
+// returns {improved, rank, list, prev}
+async function recPost(ci, strokes) {
+  const a = recAccount(); if (!a) throw new Error('SIGNIN');
+  const k = recKey(ci), t = 100000 + strokes * 100, par = coursePar(ci);
+  let prev = null; try { prev = await recApi(`lb/${k}/${a.id}`); } catch (e) { }
+  let improved = false;
+  if (!prev || typeof prev.t !== 'number' || t < prev.t) {
+    await recApi(`lb/${k}/${a.id}`, 'PUT', { n: a.name.slice(0, 16), t, s: strokes, p: strokes - par, d: Date.now(), g: 'golf' });
+    improved = true;
+  }
+  const list = await recLoad(ci, true), rank = list.findIndex(r => r.id === a.id) + 1;
+  return { improved, rank, list, prev };
+}
+function recLine(r) { return r ? `${r.s} (${toPar(r.p)}) · ${r.n}` : 'No record yet'; }
+
 // ---------- main loop ----------
 let lastT = 0;
 const PERF = { res: 1, acc: 0, n: 0 };
@@ -1433,6 +1574,8 @@ function boot() {
   setupInput();
   $('addP').onclick = () => { if (S.cfg.players.length < 4) { S.cfg.players.push({ name: ['You', 'Ace', 'Birdie', 'Chip'][S.cfg.players.length] || 'Player', type: 2 }); buildMenu(); } };
   $('goBtn').onclick = startRound;
+  $('recBtn').onclick = () => recBoard(S.cfg.course); $('recClose').onclick = () => $('recOv').classList.add('hide');
+  $('bRec') && ($('bRec').onclick = () => recBoard(COURSES.indexOf(S.course)));
   $('lkDone').onclick = closeLocker; $('lkRand').onclick = lockerRandom;
   $('hostBtn').onclick = () => { ac(); netHost(); };
   $('joinBtn').onclick = () => { ac(); lobbyUI('join'); };
@@ -1440,5 +1583,5 @@ function boot() {
   addEventListener('resize', resize);
   requestAnimationFrame(frame);
 }
-window.__golf = { NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
+window.__golf = { REC, recPost, recAccount, NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
 boot();
