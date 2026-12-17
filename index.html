@@ -3677,7 +3677,7 @@ function setOk(id) {
   if (A.lock && A.lock[id]) return false;
   return setReq(id, p).ok;
 }
-function tracerOk(k) { const t = TRACERS[k]; return !!t && (progLvl() >= t.lvl || GCFG.unlockAll || (PROG.adm && PROG.adm.all)); }
+function tracerOk(k) { const t = TRACERS[k], A = PROG.adm || {}; return !!t && (progLvl() >= t.lvl || GCFG.unlockAll || A.all || !!(A.tr && A.tr[k])); }
 function progSet() { const p = PROG.p; return p && setOk(p.set) ? p.set : 'std'; }
 function progTracer() { const p = PROG.p; return p && tracerOk(p.tr) ? p.tr : 'classic'; }
 function unlockedNow() { return SET_ORDER.filter(setOk).concat(Object.keys(TRACERS).filter(tracerOk).map(k => 'tr:' + k)); }
@@ -3691,7 +3691,7 @@ function progLoad() {
   if (a) progCloudPull();
 }
 async function progCloudPull() {
-  const a = PROG.acct; if (!a) return;
+  const a = PROG.acct; if (!a) return; PROG.pulled = Date.now();
   try {
     const [c, adm] = await Promise.all([fetch(`${FBR.db}/golf/${a.id}.json`).then(r => r.ok ? r.json() : null).catch(() => null), fetch(`${FBR.db}/golfadm/${a.id}.json`).then(r => r.ok ? r.json() : null).catch(() => null)]);
     if (PROG.acct !== a) return;
@@ -3702,6 +3702,8 @@ async function progCloudPull() {
     else if (c) p = progMerge(p, c);
     if (A.xpSet && A.xpSet.id && !p.xpIds[A.xpSet.id]) { p.xp = Math.max(0, +A.xpSet.v || 0); p.xpIds[A.xpSet.id] = 1; }
     if (A.xp && typeof A.xp === 'object') for (const [k, v] of Object.entries(A.xp)) if (!p.xpIds[k]) { p.xp = Math.max(0, p.xp + (+v || 0)); p.xpIds[k] = 1; if (+v > 0) progPop('🎁', 'Gift from the admin', '+' + v + ' XP'); }
+    if (A.ach && typeof A.ach === 'object') for (const [k, t] of Object.entries(A.ach)) { const a = ACH.find(x => x.id === k); if (a && !p.ach[k] && !p.xpIds['ach:' + k + ':' + t]) { p.ach[k] = Date.now(); p.xpIds['ach:' + k + ':' + t] = 1; progPop(a.i, 'The admin gave you: ' + a.n, a.d); } }
+    if (A.achTake && typeof A.achTake === 'object') for (const [k, t] of Object.entries(A.achTake)) if (p.ach[k] && p.ach[k] <= +t) delete p.ach[k];
     PROG.p = p; PROG.synced = true; store.set(PROG.key, p); progSeen(); progCloudPush(true);
     if (S.phase === 'menu') progMenu();
   } catch (e) { }
@@ -3825,6 +3827,7 @@ function progPop(icon, title, sub, ach, kind) {
 // ---- menu profile bar ----
 function progMenu() {
   if (!PROG.p) { progLoad(); return; }
+  if (PROG.acct && PROG.synced && Date.now() - (PROG.pulled || 0) > 30000) { PROG.pulled = Date.now(); progCloudPull(); }
   const el = $('profBar'); if (!el) return; el.replaceChildren();
   const L = levelOf(PROG.p.xp), a = PROG.acct;
   const badge = document.createElement('div'); badge.className = 'lvb'; badge.innerHTML = '<small>LEVEL</small><b></b>'; badge.lastChild.textContent = L.lvl;
