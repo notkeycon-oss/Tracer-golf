@@ -22,13 +22,20 @@ vec3 shade(vec3 b,vec3 n,vec3 wp){float d=max(dot(n,uSun),0.);vec3 a=mix(uGnd,uS
 `;
 const VS_T = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;uniform mat4 uVP;varying vec3 vP,vN;varying vec2 vT;
 void main(){vP=aP;vN=aN;vT=aT;gl_Position=uVP*vec4(aP,1.);}`;
-const FS_T = `uniform sampler2D uTex;varying vec3 vP,vN;varying vec2 vT;
-void main(){vec3 b=texture2D(uTex,vT).rgb;float dd=length(vP-uCam);float g=fract(sin(dot(floor(vP.xz*36.),vec2(12.9898,78.233)))*43758.5453);
-b*=1.+(g-.5)*.12*(1.-smoothstep(2.,14.,dd));gl_FragColor=vec4(shade(b,normalize(vN),vP),1.);}`;
+const FS_T = `uniform sampler2D uTex,uDet;varying vec3 vP,vN;varying vec2 vT;
+void main(){vec3 b=texture2D(uTex,vT).rgb;float dd=length(vP-uCam);
+vec4 d1=texture2D(uDet,vP.xz*.42),d2=texture2D(uDet,vP.xz*.065+.37),d3=texture2D(uDet,vP.xz*.012+.71);
+float sand=smoothstep(.03,.12,b.r-b.g),near=1.-smoothstep(12.,70.,dd);
+b*=1.+(d1.r-.5)*mix(.34,.16,sand)*near+(d2.g-.5)*.12+(d3.b-.5)*.1;
+b=mix(b,b*vec3(1.07,1.05,.86),clamp((d3.g-.45)*1.4,0.,1.)*.5*(1.-sand));
+vec3 n=normalize(vN+vec3(d1.g-.5,0.,d1.b-.5)*.35*near);
+gl_FragColor=vec4(shade(b,n,vP),1.);}`;
 const VS_M = `attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;
 void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`;
 const FS_M = `uniform vec3 uTint;uniform float uE;varying vec3 vP,vN,vC;
-void main(){vec3 b=vC*uTint;vec3 c=shade(b,normalize(vN),vP);gl_FragColor=vec4(mix(c,b,uE),1.);}`;
+void main(){vec3 b=vC*uTint;vec3 n=normalize(vN);vec3 c=shade(b,n,vP);float gs=step(1.5,length(vN));
+if(gs>.5){vec3 v=normalize(uCam-vP);vec3 h=normalize(uSun+v);float fr=pow(1.-max(dot(n,v),0.),4.);c=mix(c,uSky,fr*.35)+uSunC*pow(max(dot(n,h),0.),60.)*.9;}
+gl_FragColor=vec4(mix(c,b,uE),1.);}`;
 const VS_W = `attribute vec3 aP;uniform mat4 uVP;varying vec3 vP;void main(){vP=aP;gl_Position=uVP*vec4(aP,1.);}`;
 const FS_W = `uniform float uT;uniform vec3 uDeep;varying vec3 vP;
 void main(){vec2 q=vP.xz;vec3 n=normalize(vec3(sin(q.x*.9+uT*1.3)*.035+sin(q.y*.7-uT)*.03+sin((q.x+q.y)*2.3+uT*2.)*.02,1.,cos(q.y*1.1+uT*1.1)*.035+cos((q.x-q.y)*1.9-uT*1.7)*.02));
@@ -92,6 +99,31 @@ function drawMesh(m, mode) {
 function pushTri(o, a, b, c, col) {
   const n = nrm(cross(sub(b, a), sub(c, a)));
   for (const p of [a, b, c]) o.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2]);
+}
+// triangle with its own per-vertex normals and colours (smooth shading)
+function pushTriV(o, a, b, c, na, nb, nc, ca, cb, cc) {
+  o.push(a[0], a[1], a[2], na[0], na[1], na[2], ca[0], ca[1], ca[2], b[0], b[1], b[2], nb[0], nb[1], nb[2], cb[0], cb[1], cb[2], c[0], c[1], c[2], nc[0], nc[1], nc[2], cc[0], cc[1], cc[2]);
+}
+// soft leafy blob: lumpy sphere, smooth normals, darker underneath, speckled colour
+function leafBlob(o, cx, cy, cz, rx, ry, rz, col, seed) {
+  const J = p => 1 + (hash2(Math.round(p[0] * 50) + seed, Math.round(p[1] * 50) + Math.round(p[2] * 50) * 7, seed * 3) - .5) * .3;
+  const P = p => { const j = J(p); return [cx + p[0] * rx * j, cy + p[1] * ry * j, cz + p[2] * rz * j]; };
+  const N = p => nrm([p[0] + (hash2(Math.round(p[0] * 40), seed, Math.round(p[2] * 40)) - .5) * .5, p[1] * 1.1 + .15, p[2] + (hash2(seed, Math.round(p[1] * 40), Math.round(p[0] * 40)) - .5) * .5]);
+  const C = p => { const k = (.62 + .5 * (p[1] * .5 + .5)) * (.88 + .24 * hash2(Math.round(p[0] * 30) + seed, Math.round(p[2] * 30), Math.round(p[1] * 30))); return [col[0] * k, col[1] * k * (1 + (p[1] > .3 ? .05 : 0)), col[2] * k]; };
+  for (const t of ICO1) pushTriV(o, P(t[0]), P(t[1]), P(t[2]), N(t[0]), N(t[1]), N(t[2]), C(t[0]), C(t[1]), C(t[2]));
+}
+// smooth cone tier for conifers: dark inside, light tips, slightly drooping skirt
+function coneTier(o, x, y, z, r, y0, y1, seg, col, rot, droop) {
+  const sl = r / Math.max(.01, y1 - y0);
+  for (let i = 0; i < seg; i++) {
+    const a0 = rot + i / seg * 6.283, a1 = rot + (i + 1) / seg * 6.283, am = (a0 + a1) / 2, j0 = 1 + .12 * Math.sin(a0 * 3 + rot), j1 = 1 + .12 * Math.sin(a1 * 3 + rot);
+    const p0 = [x + Math.cos(a0) * r * j0, y + y0 - droop * j0, z + Math.sin(a0) * r * j0], p1 = [x + Math.cos(a1) * r * j1, y + y0 - droop * j1, z + Math.sin(a1) * r * j1], ap = [x, y + y1, z];
+    const n0 = nrm([Math.cos(a0), sl, Math.sin(a0)]), n1 = nrm([Math.cos(a1), sl, Math.sin(a1)]), na = nrm([Math.cos(am) * .4, 1, Math.sin(am) * .4]);
+    const cE = col.map(v => v * .82), cT = col.map(v => v * 1.22);
+    pushTriV(o, p0, ap, p1, n0, na, n1, cE, cT, cE);
+    const u = [x, y + y0 + (y1 - y0) * .12, z], dk = col.map(v => v * .45);
+    pushTriV(o, p0, p1, u, [0, -1, 0], [0, -1, 0], [0, -1, 0], dk, dk, dk);
+  }
 }
 function sphereGeo(sub_, col) {
   const t = (1 + Math.sqrt(5)) / 2;
@@ -158,22 +190,10 @@ function addPrism(o, c, ax, r, hl, seg, col) {
     pushTriOut(o, add(c, scl(ax, -hl)), pt(a1, -1), pt(a0, -1), col.map(v => v * 1.25), add(c, scl(ax, -hl * .5)));
   }
 }
-// a parked golf cart facing yaw
+// a parked golf cart facing yaw (uses the detailed model from cart.js)
 function addCart(o, x, y, z, yaw) {
-  const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
-  const white = [.93, .93, .9], seat = [.52, .36, .24], dark = [.1, .1, .11], roof = [.95, .95, .93];
-  addBox(o, L(0, .55, 0), .62, .18, 1.2, yaw, white);
-  addBox(o, L(0, .82, .78), .6, .12, .42, yaw, white);
-  addBox(o, L(0, .78, -.15), .55, .08, .32, yaw, seat);
-  addBox(o, L(0, 1.05, -.48), .55, .25, .06, yaw, seat);
-  addBox(o, L(0, .95, -.95), .55, .22, .25, yaw, white);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) addPrism(o, L(sx * .62, .25, sz * .78), [ca, 0, -sa], .25, .09, 8, dark);
-  for (const sx of [-1, 1]) { addBox(o, L(sx * .55, 1.45, .55), .025, .7, .025, yaw, dark); addBox(o, L(sx * .55, 1.45, -.75), .025, .7, .025, yaw, dark); }
-  addBox(o, L(0, 2.17, -.08), .7, .04, 1.05, yaw, roof);
-  addBox(o, L(0, 1.6, .58), .52, .32, .015, yaw, [.62, .74, .8]);
-  // bag on the back
-  addPrism(o, L(.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.12, .26, .5]);
-  addPrism(o, L(-.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.55, .12, .12]);
+  const ca = Math.cos(yaw), sa = Math.sin(yaw);
+  placeCart(o, { o: [x, y, z], s: [ca, 0, -sa], u: [0, 1, 0], f: [sa, 0, ca] }, { paint: CART_PAINT[0] });
 }
 function addClubhouse(o, x, y, z, yaw) {
   const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
@@ -197,6 +217,41 @@ function addClubhouse(o, x, y, z, yaw) {
   const f0 = L(-14, 9.8, 9), f1 = L(-14, 8.6, 9), f2 = L(-16.2, 9.4, 9);
   pushTri(o, f0, f1, f2, [.9, .2, .16]); pushTri(o, f0, f2, f1, [.9, .2, .16]);
 }
+// ---- tiled close-up detail: r = grass blades / grain, g = small clumps, b = large patches ----
+let DET_TEX = null;
+function detailTex() {
+  if (DET_TEX) return DET_TEX;
+  const N = 256, rnd = mulberry(777);
+  const blades = document.createElement('canvas'); blades.width = blades.height = N; const bx = blades.getContext('2d');
+  bx.fillStyle = 'rgb(128,128,128)'; bx.fillRect(0, 0, N, N); bx.lineCap = 'round';
+  for (let i = 0; i < 5200; i++) {
+    const x0 = rnd() * N, y0 = rnd() * N, a = rnd() * 6.283, L = 2 + rnd() * 6, v = Math.round(70 + rnd() * 120);
+    bx.strokeStyle = `rgba(${v},${v},${v},${.35 + rnd() * .5})`; bx.lineWidth = .6 + rnd() * .9;
+    for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { bx.beginPath(); bx.moveTo(x0 + ox, y0 + oy); bx.lineTo(x0 + ox + Math.cos(a) * L, y0 + oy + Math.sin(a) * L); bx.stroke(); }
+  }
+  const bd = bx.getImageData(0, 0, N, N).data;
+  // periodic value noise
+  const vn = (period, seed) => { const g = [], r2 = mulberry(seed); for (let i = 0; i < period * period; i++) g.push(r2()); const sm = t => t * t * (3 - 2 * t);
+    return (x, y) => { const fx = x / N * period, fy = y / N * period, ix = Math.floor(fx), iy = Math.floor(fy), tx = sm(fx - ix), ty = sm(fy - iy), G = (a, b) => g[((a % period) + period) % period + (((b % period) + period) % period) * period];
+      return (G(ix, iy) * (1 - tx) + G(ix + 1, iy) * tx) * (1 - ty) + (G(ix, iy + 1) * (1 - tx) + G(ix + 1, iy + 1) * tx) * ty; }; };
+  const n1 = vn(16, 11), n2 = vn(32, 12), n3 = vn(6, 13), n4 = vn(12, 14), n5 = vn(4, 15);
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
+    const i = (y * N + xx) * 4;
+    im.data[i] = bd[i];
+    im.data[i + 1] = Math.round((n1(xx, y) * .65 + n2(xx, y) * .35) * 255);
+    im.data[i + 2] = Math.round((n3(xx, y) * .6 + n4(xx, y) * .4) * 255);
+    im.data[i + 3] = 255;
+  }
+  // small/large mixes for the colour drift (stored back in g of the large tile is fine)
+  x.putImageData(im, 0, 0);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  if (RD.ext.aniso) gl.texParameterf(gl.TEXTURE_2D, RD.ext.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(RD.ext.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  DET_TEX = t; return t;
+}
 // ---- course painting ----
 let NOISE_TILE = null;
 function noiseTile() {
@@ -206,7 +261,7 @@ function noiseTile() {
   x.putImageData(d, 0, 0); NOISE_TILE = c; return c;
 }
 function paintCourse(H, sun) {
-  const TW = 1024, TH = 2048, c = document.createElement('canvas'); c.width = TW; c.height = TH;
+  const HI = (gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048) >= 4096 && !RD.lowTex, TW = HI ? 2048 : 1024, TH = HI ? 4096 : 2048, c = document.createElement('canvas'); c.width = TW; c.height = TH;
   const x = c.getContext('2d'), sx = TW / (H.maxX - H.minX), sz = TH / (H.maxZ - H.minZ);
   const world = ctx => ctx.setTransform(sx, 0, 0, sz, -H.minX * sx, -H.minZ * sz);
   world(x);
@@ -230,12 +285,17 @@ function paintCourse(H, sun) {
   for (const w of d.waste) { x.fillStyle = ST.waste || ST.sand; x.beginPath(); x.ellipse(w[0], w[1], w[2], w[3], w[4] || 0, 0, 6.29); x.fill();
     for (let i = 0; i < w[2] * w[3] * .25; i++) { const a = R() * 6.28, q = Math.sqrt(R()), px = w[0] + Math.cos(a) * w[2] * q * .95, pz = w[1] + Math.sin(a) * w[3] * q * .95; x.fillStyle = R() < .6 ? 'rgba(120,90,50,.35)' : 'rgba(90,110,50,.45)'; x.beginPath(); x.arc(px, pz, .4 + R() * .9, 0, 6.29); x.fill(); } }
   x.strokeStyle = ST.cut;
-  for (const s of H.segs) { x.lineWidth = s[4] + 6; x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); x.stroke(); }
+  for (const [w, a] of [[10, .3], [8.5, .5], [7, 1]]) { x.globalAlpha = a; for (const s of H.segs) { x.lineWidth = s[4] + w; x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); x.stroke(); } }
+  x.globalAlpha = 1;
+  // feathered fairway edge under the striped layer
+  x.strokeStyle = ST.fair;
+  for (const [w, a] of [[1.6, .35], [.8, .55]]) { x.globalAlpha = a; for (const s of H.segs) { x.lineWidth = s[4] + w; x.beginPath(); x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); x.stroke(); } }
+  x.globalAlpha = 1;
   // fairway layer with stripes
   const L = document.createElement('canvas'); L.width = TW; L.height = TH; const lx = L.getContext('2d'); world(lx);
   lx.lineCap = 'round'; lx.strokeStyle = ST.fair;
   for (const s of H.segs) { lx.lineWidth = s[4]; lx.beginPath(); lx.moveTo(s[0], s[1]); lx.lineTo(s[2], s[3]); lx.stroke(); }
-  lx.fillStyle = ST.tee; lx.fillRect(d.tee - 5, -4, 10, 8);
+  lx.fillStyle = ST.tee; lx.beginPath(); if (lx.roundRect) lx.roundRect(d.tee - 5, -4, 10, 8, 1.6); else lx.rect(d.tee - 5, -4, 10, 8); lx.fill();
   lx.globalCompositeOperation = 'source-atop';
   for (let z = H.minZ; z < H.maxZ; z += 24) { lx.fillStyle = 'rgba(255,255,220,.075)'; lx.fillRect(H.minX, z, H.maxX - H.minX, 12); lx.fillStyle = 'rgba(0,40,0,.05)'; lx.fillRect(H.minX, z + 12, H.maxX - H.minX, 12); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(L, 0, 0); world(x);
@@ -252,10 +312,12 @@ function paintCourse(H, sun) {
   for (const b of d.bunkers) {
     x.fillStyle = ST.sandRim; x.beginPath(); x.arc(b[0], b[1], b[2] + .35, 0, 6.29); x.fill();
     x.fillStyle = ST.sand; x.beginPath(); x.arc(b[0], b[1], b[2], 0, 6.29); x.fill();
-    x.fillStyle = 'rgba(255,250,230,.35)'; x.beginPath(); x.arc(b[0] - b[2] * .2, b[1] - b[2] * .2, b[2] * .55, 0, 6.29); x.fill();
+    const gr = x.createRadialGradient(b[0] - b[2] * .25, b[1] - b[2] * .25, b[2] * .1, b[0], b[1], b[2]);
+    gr.addColorStop(0, 'rgba(255,252,236,.45)'); gr.addColorStop(.7, 'rgba(255,250,230,.08)'); gr.addColorStop(1, 'rgba(90,70,40,.28)');
+    x.fillStyle = gr; x.beginPath(); x.arc(b[0], b[1], b[2], 0, 6.29); x.fill();
   }
   // fringe & green
-  x.fillStyle = ST.fringe; x.beginPath(); x.ellipse(g.x, g.z, g.rx + 1.5, g.rz + 1.5, g.rot, 0, 6.29); x.fill();
+  x.fillStyle = ST.fringe; for (const [w, a] of [[2.4, .35], [2, .6], [1.6, 1]]) { x.globalAlpha = a; x.beginPath(); x.ellipse(g.x, g.z, g.rx + w, g.rz + w, g.rot, 0, 6.29); x.fill(); } x.globalAlpha = 1;
   x.save(); x.beginPath(); x.ellipse(g.x, g.z, g.rx, g.rz, g.rot, 0, 6.29); x.clip();
   x.fillStyle = ST.green; x.fillRect(g.x - 30, g.z - 30, 60, 60);
   for (let i = -40; i < 40; i += 4) { x.fillStyle = 'rgba(255,255,230,.05)'; x.beginPath(); x.moveTo(g.x + i, g.z - 30); x.lineTo(g.x + i + 2, g.z - 30); x.lineTo(g.x + i + 32, g.z + 30); x.lineTo(g.x + i + 30, g.z + 30); x.fill(); }
@@ -267,10 +329,11 @@ function paintCourse(H, sun) {
     const cy = t.type === 1 ? t.h * .62 : t.type === 0 ? t.h * .45 : t.type === 2 ? t.h * .9 : t.type === 5 ? t.h * .72 : t.h * .5, rr = t.type === 3 ? .7 : t.type === 4 ? t.r * .9 : t.r * 1.05;
     let dx = ox * cy, dz = oz * cy; const dl = Math.hypot(dx, dz), mx = t.type === 5 ? 45 : 30; if (dl > mx) { dx *= mx / dl; dz *= mx / dl; }
     if (t.type === 5) { x.fillStyle = 'rgba(8,30,10,.22)'; x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr * 1.2, rr * 1.2, 0, 0, 6.29); x.fill(); x.fillStyle = 'rgba(8,35,8,.34)'; x.beginPath(); x.ellipse(t.x + ox * .6, t.z + oz * .6, t.rt * 1.4, t.rt * 1.4, 0, 0, 6.29); x.fill(); continue; }
-    x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr, rr, 0, 0, 6.29); x.fill();
+    x.fillStyle = 'rgba(8,35,8,.14)'; x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr * 1.18, rr * 1.18, 0, 0, 6.29); x.fill();
+    x.fillStyle = 'rgba(8,35,8,.26)'; x.beginPath(); x.ellipse(t.x + dx, t.z + dz, rr * .97, rr * .97, 0, 0, 6.29); x.fill();
   }
   x.setTransform(1, 0, 0, 1, 0, 0);
-  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .09;
+  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .04;
   x.fillStyle = x.createPattern(noiseTile(), 'repeat'); x.fillRect(0, 0, TW, TH);
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   return c;
@@ -307,18 +370,20 @@ function buildScene(H, T) {
     const sh = .75 + t.c * .4;
     if (t.type === 0) {
       addCyl(o, t.x, t.y, t.z, .24, t.h * .35, 5, [.33 * sh, .23 * sh, .15 * sh]);
-      const col = ST.autumn ? [.1 * sh, .26 * sh, .14 * sh] : [.11 * sh, .30 * sh, .15 * sh], col2 = [col[0] * 1.15, col[1] * 1.15, col[2] * 1.15], rot = R() * 6;
-      addCone(o, t.x, t.y, t.z, t.r, t.h * .22, t.h * .78, 7, col, rot);
-      addCone(o, t.x, t.y, t.z, t.r * .72, t.h * .52, t.h, 7, col2, rot + .4);
-      if (ST.snow) addCone(o, t.x, t.y, t.z, t.r * .34, t.h * .82, t.h * 1.01, 7, [.9, .93, .97], rot + .2);
+      const col = ST.autumn ? [.1 * sh, .26 * sh, .14 * sh] : [.11 * sh, .30 * sh, .15 * sh], rot = R() * 6;
+      const far = H.playDist(t.x, t.z) > 55, tiers = far ? 3 : 4, sg = far ? 7 : 9;
+      for (let k = 0; k < tiers; k++) {
+        const f = k / tiers, y0 = t.h * (.2 + f * .62), y1 = t.h * (.46 + f * .54 + (k === tiers - 1 ? .02 : 0)), rr = t.r * (1.05 - f * .72);
+        coneTier(o, t.x, t.y, t.z, rr, y0, y1, sg, col.map(v => v * (1 + f * .18)), rot + k * .9, rr * .18);
+      }
+      if (ST.snow) { coneTier(o, t.x, t.y, t.z, t.r * .3, t.h * .84, t.h * 1.02, 9, [.88, .91, .96], rot + .2, .05); for (let k = 0; k < 3; k++) { const f = k / 4; addCone(o, t.x, t.y, t.z, t.r * (1.05 - f * .72) * .45, t.h * (.46 + f * .54) - .02 - t.h * .07, t.h * (.46 + f * .54) - t.h * .03, 9, [.9, .93, .97], rot + k * .9); } }
     } else if (t.type === 1) {
       addCyl(o, t.x, t.y, t.z, .28, t.h * .5, 5, [.33 * sh, .23 * sh, .15 * sh]);
       const col = ST.autumn ? AUT[Math.floor(t.c * AUT.length) % AUT.length].map(v => v * (.85 + R() * .3)) : ST.mesa ? [.42 + .1 * t.c, .46 + .08 * t.c, .22] : [.2 + .12 * t.c, .40 + .12 * t.c, .14];
-      const cy = t.y + t.cy;
-      for (const tri of ICO1) {
-        const pts = tri.map(p => { const j = 1 + (hash2(Math.round(p[0] * 50), Math.round(p[1] * 50) + Math.round(p[2] * 50) * 7, Math.round(t.x)) - .5) * .25; return [t.x + p[0] * t.r * j, cy + p[1] * t.r * .85 * j, t.z + p[2] * t.r * j]; });
-        pushTri(o, pts[0], pts[1], pts[2], col);
-      }
+      const cy = t.y + t.cy, seed = Math.round(t.x * 7 + t.z * 13);
+      if (H.playDist(t.x, t.z) > 55) leafBlob(o, t.x, cy, t.z, t.r, t.r * .86, t.r, col, seed);
+      else { leafBlob(o, t.x, cy, t.z, t.r * .8, t.r * .7, t.r * .8, col, seed);
+        for (let k = 0; k < 2; k++) { const a = k * 3.1 + t.c * 4, d = t.r * .45; leafBlob(o, t.x + Math.cos(a) * d, cy + (k ? .18 : -.05) * t.r, t.z + Math.sin(a) * d, t.r * .6, t.r * .52, t.r * .6, col.map(v => v * (.94 + k * .1)), seed + k * 31 + 5); } }
     } else if (t.type === 2) {
       // palm: curved trunk + drooping fronds
       const lean = R() * 6.28, lx = Math.cos(lean), lz = Math.sin(lean), bark = [.45 * sh, .34 * sh, .22 * sh];
@@ -345,11 +410,10 @@ function buildScene(H, T) {
       }
     } else if (t.type === 6) {
       // gorse: dense dark bush flecked with yellow flowers
-      const cy = t.y + t.cy, base = [.2 * sh, .32 * sh, .12 * sh];
-      for (const tri of ICO1) {
-        const pts = tri.map(p => { const j = 1 + (hash2(Math.round(p[0] * 50), Math.round(p[1] * 50) + Math.round(p[2] * 50) * 7, Math.round(t.x * 5)) - .5) * .35; return [t.x + p[0] * t.r * j, cy + p[1] * t.r * .75 * j, t.z + p[2] * t.r * j]; });
-        pushTri(o, pts[0], pts[1], pts[2], R() < .22 ? [.95, .78, .14] : base);
-      }
+      const cy = t.y + t.cy, base = [.2 * sh, .32 * sh, .12 * sh], seed = Math.round(t.x * 11 + t.z * 5);
+      leafBlob(o, t.x, cy, t.z, t.r, t.r * .75, t.r, base, seed);
+      for (let k = 0; k < 22; k++) { const a = R() * 6.283, e = R() * 1.2 - .1, n = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], p = [t.x + n[0] * t.r * 1.03, cy + n[1] * t.r * .8, t.z + n[2] * t.r * 1.03], q = .18, fc = [.98, .8, .15];
+        pushTriV(o, [p[0] - q, p[1], p[2]], [p[0] + q * .5, p[1] + q, p[2] + q * .3], [p[0] + q * .5, p[1] - q * .4, p[2] - q], n, n, n, fc, fc, fc); }
     } else if (t.type === 5) {
       // coast redwood: flared, tapering red trunk with high, layered canopy
       const bark = [.47 * sh, .24 * sh, .15 * sh], lean = (t.c - .5) * .6;
@@ -558,6 +622,7 @@ function renderFrame(st) {
   const sc = st.sc; if (!sc) return;
   // terrain
   gl.useProgram(RD.pT.p); setCommon(RD.pT, T);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, detailTex()); gl.uniform1i(RD.pT.u.uDet, 1);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sc.tex); gl.uniform1i(RD.pT.u.uTex, 0);
   drawMesh(sc.terrain);
   // meshes
