@@ -23,6 +23,10 @@ Players the admin gives the putt line to can switch it on or off from the menu o
 
 Every course has a shared leaderboard. Finish a round in Realistic mode and sign in with your Notkeycon Arcade racer name and PIN (the same as Riptide Run and Go Fast Rally) to post it. Open **Course records** on the menu to see the top 20 for each course. Records live in the arcade's Firebase leaderboard (`lb/golf_<course>`), so bans apply and the admin panel can rename or delete entries.
 
+## Cart courses
+
+On the three cart courses you drive your own golf cart, in first person, to your ball after every shot. W/S or ↑/↓ to drive, A/D or ←/→ to steer, Shift to boost, and E (or the GET OUT button) once you're close to your ball. On touch screens use the on-screen pedals and steering buttons. Carts aren't allowed on greens, so park nearby and walk up. If you get stuck, Reset cart (R) puts you back near your ball. In online games everyone sees everyone's cart.
+
 ## Levels, club sets and achievements
 
 Every hole earns XP (more for birdies, eagles and aces; extra for Realistic mode, the two hard courses, the daily featured course and admin XP events). Level up and earn achievements to unlock:
@@ -59,6 +63,9 @@ Online play sends its messages through the Notkeycon Arcade database (the same F
 - **Redwood Grove** — 9 holes, giant redwoods, a ravine carry, a split fairway around an ancient tree, and a bluff green above the ocean
 - **Thornwick Highlands** (hard) — 9 holes of heather, gorse and stone walls, sharp doglegs both ways, a burn across the corner and fast, tiered greens
 - **Summit Ridge** (hard) — 9 holes in the mountains: big drops, glacier lakes, crevasse carries, narrow chutes and quick greens
+- **Paradise Palms Resort** (cart) — palms, lagoons and white sand
+- **Oak Hollow Country Club** (cart) — rolling hills, oaks and pines, mill ponds
+- **Red Rock Canyon** (cart) — desert washes, cacti and red mesas
 - **Quick Three** — 3 holes
 - **Island Challenge** — 1 hole
 

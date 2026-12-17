@@ -265,6 +265,25 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 #chBody h3{font:700 18px/1 'Barlow Condensed',sans-serif;margin:16px 0 6px}
 .sws button.lk{opacity:.45;font-size:12px;color:#fff}
 @media(max-width:520px){#profBar{flex-wrap:wrap}.chb{width:100%}.sbars div{grid-template-columns:80px 1fr 52px}}
+#hud.drive #bottom,#hud.drive #lie,#hud.drive #chips{display:none!important}
+#drv{position:fixed;inset:0;z-index:6;pointer-events:none;font-family:Barlow,sans-serif;color:#fff}
+#drvTop{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(8,30,22,.82);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 14px 8px 10px;max-width:calc(100% - 20px)}
+#drvTop b{display:block;font:800 22px/1.05 'Barlow Condensed',sans-serif}#drvTop small{color:#cfe0d6;font-size:12px}
+#drvArrow{width:38px;height:38px;flex:none;background:#ffd84a;border-radius:50%;padding:6px;transition:transform .08s}#drvArrow path{fill:#2a1c00}
+#drvBall{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:8px;font:800 14px/1 'Barlow Condensed',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
+#drvSpdBox{position:absolute;right:16px;bottom:118px;text-align:center;background:rgba(8,30,22,.78);border-radius:50%;width:86px;height:86px;display:grid;place-items:center;align-content:center;border:2px solid rgba(255,255,255,.25)}
+#drvSpdBox b{font:800 34px/1 'Barlow Condensed',sans-serif}#drvSpdBox small{font-size:11px;color:#cfe0d6}
+#cReset{position:absolute;top:96px;right:12px;pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#0d3a28;font-weight:700;padding:8px 12px}
+#drvPads{position:absolute;left:10px;right:10px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#drvPads .pg{display:flex;gap:10px}
+#drvPads button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;border:0;border-radius:18px;font:800 20px/1 'Barlow Condensed',sans-serif;color:#fff;background:rgba(8,30,22,.7);border:2px solid rgba(255,255,255,.3);width:78px;height:78px}
+#drvPads button.on{background:rgba(255,216,74,.85);color:#2a1c00}
+#cGas{background:rgba(40,140,70,.8)!important}#cGas.on{background:#7be07b!important;color:#0d3a28!important}#cBrake{background:rgba(160,50,40,.75)!important}#cBrake.on{background:#ff8a7a!important}
+#cOut{width:auto!important;padding:0 26px;height:64px!important;background:rgba(255,255,255,.25)!important;font-size:24px!important}
+#cOut.ready{background:#ffd84a!important;color:#2a1c00!important;animation:outp 1s infinite}
+@keyframes outp{50%{transform:scale(1.06)}}
+.newtag.cartt{background:#1e6fd9;color:#fff}
+@media(max-width:600px){#drvPads button{width:64px;height:64px}#drvTop small{display:none}#drvSpdBox{bottom:96px;width:70px;height:70px}}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
@@ -337,6 +356,17 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
   <div class="rowbtn"><button id="chSign">Sign in</button><button class="pri" id="chClose">Done</button></div>
 </div></div>
 <div id="pops" aria-live="polite"></div>
+<div id="drv" class="hide">
+  <div id="drvTop"><svg id="drvArrow" viewBox="0 0 24 24"><path d="M12 2l7 10h-4.5v10h-5V12H5z" fill="#fff"/></svg><div><b id="drvDist">—</b><small>W/S or ↑/↓ drive · A/D or ←/→ steer · Shift boost · E get out</small></div></div>
+  <div id="drvBall">⛳ your ball</div>
+  <button id="cReset" class="hide">Stuck? Reset cart (R)</button>
+  <div id="drvSpdBox"><b id="drvSpd">0</b><small>mph</small></div>
+  <div id="drvPads">
+    <div class="pg"><button id="cL" aria-label="Steer left">◀</button><button id="cR" aria-label="Steer right">▶</button></div>
+    <button id="cOut" class="hide">GET OUT (E)</button>
+    <div class="pg"><button id="cBrake" aria-label="Brake and reverse">BRAKE</button><button id="cGas" aria-label="Gas">GAS</button></div>
+  </div>
+</div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>

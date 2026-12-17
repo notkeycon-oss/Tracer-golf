@@ -412,7 +412,8 @@ function buildScene(H, T) {
     addBox(o, [tx - 7.5, sy + 1.25, -2.5], .75, .42, .05, Math.PI, [.12, .3, .2]);
   }
   // cart (on the path when there is one) and clubhouse on opening holes
-  if (H.cartPath && H.cartPath.length > 2) { const p = H.cartPath[1], q = H.cartPath[2], yw = Math.atan2(q[0] - p[0], q[1] - p[1]); addCart(o, p[0], H.height(p[0], p[1]), p[1], yw); }
+  if (H.noCart) { }
+  else if (H.cartPath && H.cartPath.length > 2) { const p = H.cartPath[1], q = H.cartPath[2], yw = Math.atan2(q[0] - p[0], q[1] - p[1]); addCart(o, p[0], H.height(p[0], p[1]), p[1], yw); }
   else if (!ST.ocean) addCart(o, H.tee.x - 13, H.height(H.tee.x - 13, -9), -9, .4);
   if (H.opener) { const cx0 = H.tee.x + 30, cz0 = -36; addClubhouse(o, cx0, H.height(cx0, cz0) - .3, cz0, -.25); }
   // yardage posts (red 100, white 150, blue 200 yds to the green)
