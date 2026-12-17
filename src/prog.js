@@ -25,21 +25,25 @@ const ACH = [
 const HARD = ['Thornwick Highlands', 'Summit Ridge'];
 const NINE = () => COURSES.filter(c => c.holes.length === 9).map(c => c.name);
 const SET_ORDER = ['std', 'range', 'spin', 'bomb', 'tour', 'redwood', 'glacier', 'gold'];
-// what unlocks each set: returns {ok, txt, have, need}
+// what unlocks each set: returns {ok, txt, have, need, parts:[{txt, have, need, ok}]}
 function setReq(id, p) {
-  const st = p.st, L = levelOf(p.xp).lvl;
-  const nineDone = NINE().filter(n => st.done[n]).length, bestR = Math.min(...Object.values(st.bestR || {}).concat(99));
-  switch (id) {
-    case 'std': return { ok: true, txt: 'Starter clubs' };
-    case 'range': return { ok: st.rounds >= 1, txt: 'Finish your first round', have: Math.min(1, st.rounds), need: 1 };
-    case 'spin': return { ok: st.birdies >= 10, txt: 'Make 10 birdies', have: Math.min(10, st.birdies), need: 10 };
-    case 'bomb': return { ok: L >= 5, txt: 'Reach level 5', have: Math.min(5, L), need: 5 };
-    case 'tour': return { ok: nineDone >= 5, txt: 'Finish 5 different 9-hole courses', have: Math.min(5, nineDone), need: 5 };
-    case 'redwood': return { ok: bestR <= 0, txt: 'Shoot even par or better on a 9-hole course in Realistic mode', have: bestR <= 0 ? 1 : 0, need: 1 };
-    case 'glacier': { const n = HARD.filter(h => st.done[h]).length; return { ok: n >= 2, txt: 'Finish Thornwick Highlands and Summit Ridge', have: n, need: 2 }; }
-    case 'gold': return { ok: L >= 20, txt: 'Reach level 20', have: Math.min(20, L), need: 20 };
-  }
-  return { ok: false, txt: '' };
+  const st = p.st, L = levelOf(p.xp).lvl, n9 = NINE(), bestR = st.bestR || {};
+  const nineDone = n9.filter(n => st.done[n]).length, bestAny = Math.min(...n9.map(n => bestR[n] != null ? bestR[n] : 99));
+  const lv = k => ({ txt: 'Reach level ' + k, have: Math.min(k, L), need: k });
+  const parts = {
+    std: [],
+    range: [{ txt: 'Finish your first round', have: Math.min(1, st.rounds), need: 1 }],
+    spin: [{ txt: 'Make 10 birdies', have: Math.min(10, st.birdies), need: 10 }],
+    bomb: [lv(5)],
+    tour: [lv(10), { txt: 'Finish 5 different 9-hole courses', have: Math.min(5, nineDone), need: 5 }],
+    redwood: [lv(18), { txt: 'Make 25 birdies', have: Math.min(25, st.birdies), need: 25 }, { txt: 'Shoot 2 under par or better on a 9-hole course (Realistic)', have: bestAny <= -2 ? 1 : 0, need: 1 }],
+    glacier: [lv(28), { txt: 'Make 3 eagles', have: Math.min(3, st.eagles), need: 3 }, { txt: 'Shoot par or better on both hard courses (Realistic)', have: HARD.filter(h => bestR[h] != null && bestR[h] <= 0).length, need: 2 }],
+    gold: [lv(40), { txt: 'Shoot under par on every 9-hole course (Realistic)', have: n9.filter(n => bestR[n] != null && bestR[n] < 0).length, need: n9.length }, { txt: 'Earn 18 achievements', have: Math.min(18, ACH.filter(a => p.ach[a.id]).length), need: 18 }],
+  }[id];
+  if (!parts) return { ok: false, txt: '', parts: [] };
+  parts.forEach(q => q.ok = q.have >= q.need);
+  const ok = parts.every(q => q.ok), left = parts.filter(q => !q.ok);
+  return { ok, parts, txt: id === 'std' ? 'Starter clubs' : parts.map(q => q.txt).join(' + '), have: parts.reduce((a, q) => a + Math.min(1, q.have / q.need), 0), need: parts.length, left };
 }
 const LK_LOCK = { '#d4af37': 5, '#b6ff3a': 8, '#5a2ca0': 11, '#0b0b12': 15 };
 LK.shirt.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12'); LK.accent.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12');
@@ -263,7 +267,11 @@ function clubhouse(tab) {
       const bars = document.createElement('div'); bars.className = 'sbars';
       for (const [lab, val, f] of statBars(id)) { const r = document.createElement('div'); r.innerHTML = '<span></span><i><u></u></i><em></em>'; r.children[0].textContent = lab; r.children[1].firstChild.style.width = Math.round(f * 100) + '%'; r.children[2].textContent = val; bars.append(r); }
       mid.append(bars);
-      if (!ok) { const q = document.createElement('div'); q.className = 'req'; q.textContent = '🔒 ' + rq.txt + (rq.need > 1 ? ' (' + rq.have + '/' + rq.need + ')' : ''); mid.append(q); if (rq.need) { const pb = document.createElement('div'); pb.className = 'xpbar sm'; const fi = document.createElement('i'); fi.style.width = Math.round((rq.have || 0) / rq.need * 100) + '%'; pb.append(fi); mid.append(pb); } }
+      if (!ok) {
+        const q = document.createElement('div'); q.className = 'req'; q.textContent = '🔒 To unlock:'; mid.append(q);
+        for (const part of rq.parts) { const r = document.createElement('div'); r.className = 'reqp' + (part.ok ? ' ok' : ''); r.textContent = (part.ok ? '✓ ' : '○ ') + part.txt + (part.need > 1 ? ' (' + part.have + '/' + part.need + ')' : ''); mid.append(r); }
+        const pb = document.createElement('div'); pb.className = 'xpbar sm'; const fi = document.createElement('i'); fi.style.width = Math.round(rq.have / rq.need * 100) + '%'; pb.append(fi); mid.append(pb);
+      }
       const b = document.createElement('button'); b.className = 'eq'; b.textContent = on ? 'Equipped' : ok ? 'Equip' : 'Locked'; b.disabled = on || !ok;
       b.onclick = () => { p.set = id; progSave(); SFX.click(); clubhouse('bag'); progMenu(); };
       card.append(sw, mid, b); body.append(card);

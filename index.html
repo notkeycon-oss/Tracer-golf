@@ -24,6 +24,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #plShow{position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(20,18,6,.82);color:#ffe066;border:1px solid #ffd84a;border-radius:999px;padding:5px 12px;font:700 12px system-ui,sans-serif;cursor:pointer}
 #gMsg{background:linear-gradient(90deg,#ffd84a,#ffb347);color:#2a2200;border-radius:10px;padding:8px 12px;font-weight:700;margin:4px 0 10px}
 #acctRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid #ffd84a88;border-radius:12px;background:rgba(255,216,74,.1);font-size:14px;font-weight:600}
+#acctRow .plt{background:rgba(255,255,255,.12)!important;color:#fff!important}#acctRow .plt.on{background:#7be07b!important;color:#0d3a28!important}
 #acctRow button{background:#ffd84a!important;color:#2a2200!important;border:0!important;border-radius:999px;padding:6px 14px!important;font-weight:800;margin:0!important;cursor:pointer}
 </style>
 </head>
@@ -256,7 +257,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 .setm{flex:1;min-width:0}.setm b{font:700 19px/1.1 'Barlow Condensed',sans-serif}.setm>small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .sbars{display:grid;gap:3px;margin-top:7px}.sbars div{display:grid;grid-template-columns:92px 1fr 58px;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
 .sbars i{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.sbars u{display:block;height:100%;background:#7be07b;border-radius:6px}.sbars em{font-style:normal;color:#fff;text-align:right;font-weight:600}
-.req{margin-top:6px;font-size:13px;color:#ffcf9a;font-weight:600}
+.req{margin-top:6px;font-size:13px;color:#ffcf9a;font-weight:600}.reqp{font-size:13px;color:#d9c7b0;margin-top:2px}.reqp.ok{color:#9ff59f}
 .eq{height:40px;min-width:82px;border-radius:11px;border:0;background:#fff;color:#0d3a28;font-weight:700;flex:none}.eq:disabled{background:rgba(255,255,255,.12);color:var(--mut)}.setc.on .eq{background:#ffd84a;color:#2a1c00}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .achc{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:.6}.achc.got{opacity:1;border-color:rgba(255,216,74,.5);background:rgba(255,216,74,.08)}
@@ -268,8 +269,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
 
-<button id="plShow" style="display:none" title="Show putt line">⛳ Line</button>
-<div id="plTag" style="display:none"><span></span><button id="plUse">Line me up</button><button id="plHide">Hide</button></div>
+<div id="plTag" style="display:none"><span></span><button id="plUse">Line me up</button><button id="plHide">Turn off</button></div>
 <div id="menu" class="ov hide">
   <div class="sheet">
     <a class="allg" href="https://notkeycon-oss.github.io/">◀ All games · chat with friends</a>
@@ -2644,7 +2644,7 @@ function setupInput() {
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
   $('sndWave').style.display = AU.on ? '' : 'none';
   $('bCard').onclick = () => { if (S.course) showCard('Scorecard', [['Back to the course', () => { }, true]]); };
-  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu], ['Resume', () => { }, true]]);
+  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu]].concat(puttLineOn(true) ? [['⛳ Putt line: ' + (PL.hide ? 'OFF' : 'ON'), () => { puttLineSet(PL.hide); setTimeout(() => $('bMenu').onclick(), 0); }]] : []).concat([['Resume', () => { }, true]]));
   $('passGo').onclick = () => { $('pass').classList.add('hide'); S.phase = 'aim'; ac(); };
   addEventListener('keydown', e => {
     if (S.phase !== 'aim' || e.target.tagName === 'INPUT') return;
@@ -3295,14 +3295,16 @@ async function recAdminCheck() {
   REC.admin = false; const tk = await recToken(); if (!tk) return;
   try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
 }
-const PL = { key: '', path: null, info: null, hide: false };
+const PL = { key: '', path: null, info: null, hide: !!store.get('tracer-golf-pl-off', false) };
+function puttLineSet(on) { PL.hide = !on; store.set('tracer-golf-pl-off', !on); PL.key = ''; if (S.phase === 'menu') acctRow(); }
 const plChosen = a => !!(a && GCFG.putt === 'chosen' && GCFG.pl && (GCFG.pl[a.id] || Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === a.name.trim().toLowerCase())));
 const puttLineOn = (any) => { if ((PL.hide && !any) || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
 function acctRow() {
   const el = $('acctRow'); if (!el) return; el.replaceChildren();
   const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
   
-  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn(true) ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
+  if (a) { t.textContent = 'Signed in as ' + a.name; b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); };
+    if (puttLineOn(true)) { const pb = document.createElement('button'); pb.className = 'plt' + (PL.hide ? '' : ' on'); pb.textContent = '⛳ Putt line: ' + (PL.hide ? 'OFF' : 'ON'); pb.onclick = () => { SFX.click(); puttLineSet(PL.hide); }; el.append(t, pb, b); return; } }
   else {
     const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
     t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in (racer name + PIN)';
@@ -3315,7 +3317,6 @@ function acctRow() {
 function puttLineTick() {
   const P = curP(), tag = $('plTag');
   const can = P && puttLineOn(true) && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P)), want = can && !PL.hide;
-  const sb = $('plShow'); if (sb) sb.style.display = can && PL.hide ? '' : 'none';
   if (!want) { PL.path = null; if (tag) tag.style.display = 'none'; return; }
   const key = S.hi + '|' + S.cur + '|' + P.ball.map(v => v.toFixed(3)).join(',');
   if (key !== PL.key) {
@@ -3336,7 +3337,7 @@ function puttLineUse() {
   if (a.puttMax) { a.autoPow = false; a.power = clamp(PL.info.v0 / a.puttMax, .02, 1); }
   powUI();
 }
-setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; $('plShow').onclick = () => { PL.hide = false; }; }, 300);
+setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { puttLineSet(false); toast('Putt line off', 'Turn it back on from ☰ or the main menu', 2200); }; }, 300);
 
 // ---------- main loop ----------
 let lastT = 0;
@@ -3630,21 +3631,25 @@ const ACH = [
 const HARD = ['Thornwick Highlands', 'Summit Ridge'];
 const NINE = () => COURSES.filter(c => c.holes.length === 9).map(c => c.name);
 const SET_ORDER = ['std', 'range', 'spin', 'bomb', 'tour', 'redwood', 'glacier', 'gold'];
-// what unlocks each set: returns {ok, txt, have, need}
+// what unlocks each set: returns {ok, txt, have, need, parts:[{txt, have, need, ok}]}
 function setReq(id, p) {
-  const st = p.st, L = levelOf(p.xp).lvl;
-  const nineDone = NINE().filter(n => st.done[n]).length, bestR = Math.min(...Object.values(st.bestR || {}).concat(99));
-  switch (id) {
-    case 'std': return { ok: true, txt: 'Starter clubs' };
-    case 'range': return { ok: st.rounds >= 1, txt: 'Finish your first round', have: Math.min(1, st.rounds), need: 1 };
-    case 'spin': return { ok: st.birdies >= 10, txt: 'Make 10 birdies', have: Math.min(10, st.birdies), need: 10 };
-    case 'bomb': return { ok: L >= 5, txt: 'Reach level 5', have: Math.min(5, L), need: 5 };
-    case 'tour': return { ok: nineDone >= 5, txt: 'Finish 5 different 9-hole courses', have: Math.min(5, nineDone), need: 5 };
-    case 'redwood': return { ok: bestR <= 0, txt: 'Shoot even par or better on a 9-hole course in Realistic mode', have: bestR <= 0 ? 1 : 0, need: 1 };
-    case 'glacier': { const n = HARD.filter(h => st.done[h]).length; return { ok: n >= 2, txt: 'Finish Thornwick Highlands and Summit Ridge', have: n, need: 2 }; }
-    case 'gold': return { ok: L >= 20, txt: 'Reach level 20', have: Math.min(20, L), need: 20 };
-  }
-  return { ok: false, txt: '' };
+  const st = p.st, L = levelOf(p.xp).lvl, n9 = NINE(), bestR = st.bestR || {};
+  const nineDone = n9.filter(n => st.done[n]).length, bestAny = Math.min(...n9.map(n => bestR[n] != null ? bestR[n] : 99));
+  const lv = k => ({ txt: 'Reach level ' + k, have: Math.min(k, L), need: k });
+  const parts = {
+    std: [],
+    range: [{ txt: 'Finish your first round', have: Math.min(1, st.rounds), need: 1 }],
+    spin: [{ txt: 'Make 10 birdies', have: Math.min(10, st.birdies), need: 10 }],
+    bomb: [lv(5)],
+    tour: [lv(10), { txt: 'Finish 5 different 9-hole courses', have: Math.min(5, nineDone), need: 5 }],
+    redwood: [lv(18), { txt: 'Make 25 birdies', have: Math.min(25, st.birdies), need: 25 }, { txt: 'Shoot 2 under par or better on a 9-hole course (Realistic)', have: bestAny <= -2 ? 1 : 0, need: 1 }],
+    glacier: [lv(28), { txt: 'Make 3 eagles', have: Math.min(3, st.eagles), need: 3 }, { txt: 'Shoot par or better on both hard courses (Realistic)', have: HARD.filter(h => bestR[h] != null && bestR[h] <= 0).length, need: 2 }],
+    gold: [lv(40), { txt: 'Shoot under par on every 9-hole course (Realistic)', have: n9.filter(n => bestR[n] != null && bestR[n] < 0).length, need: n9.length }, { txt: 'Earn 18 achievements', have: Math.min(18, ACH.filter(a => p.ach[a.id]).length), need: 18 }],
+  }[id];
+  if (!parts) return { ok: false, txt: '', parts: [] };
+  parts.forEach(q => q.ok = q.have >= q.need);
+  const ok = parts.every(q => q.ok), left = parts.filter(q => !q.ok);
+  return { ok, parts, txt: id === 'std' ? 'Starter clubs' : parts.map(q => q.txt).join(' + '), have: parts.reduce((a, q) => a + Math.min(1, q.have / q.need), 0), need: parts.length, left };
 }
 const LK_LOCK = { '#d4af37': 5, '#b6ff3a': 8, '#5a2ca0': 11, '#0b0b12': 15 };
 LK.shirt.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12'); LK.accent.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12');
@@ -3868,7 +3873,11 @@ function clubhouse(tab) {
       const bars = document.createElement('div'); bars.className = 'sbars';
       for (const [lab, val, f] of statBars(id)) { const r = document.createElement('div'); r.innerHTML = '<span></span><i><u></u></i><em></em>'; r.children[0].textContent = lab; r.children[1].firstChild.style.width = Math.round(f * 100) + '%'; r.children[2].textContent = val; bars.append(r); }
       mid.append(bars);
-      if (!ok) { const q = document.createElement('div'); q.className = 'req'; q.textContent = '🔒 ' + rq.txt + (rq.need > 1 ? ' (' + rq.have + '/' + rq.need + ')' : ''); mid.append(q); if (rq.need) { const pb = document.createElement('div'); pb.className = 'xpbar sm'; const fi = document.createElement('i'); fi.style.width = Math.round((rq.have || 0) / rq.need * 100) + '%'; pb.append(fi); mid.append(pb); } }
+      if (!ok) {
+        const q = document.createElement('div'); q.className = 'req'; q.textContent = '🔒 To unlock:'; mid.append(q);
+        for (const part of rq.parts) { const r = document.createElement('div'); r.className = 'reqp' + (part.ok ? ' ok' : ''); r.textContent = (part.ok ? '✓ ' : '○ ') + part.txt + (part.need > 1 ? ' (' + part.have + '/' + part.need + ')' : ''); mid.append(r); }
+        const pb = document.createElement('div'); pb.className = 'xpbar sm'; const fi = document.createElement('i'); fi.style.width = Math.round(rq.have / rq.need * 100) + '%'; pb.append(fi); mid.append(pb);
+      }
       const b = document.createElement('button'); b.className = 'eq'; b.textContent = on ? 'Equipped' : ok ? 'Equip' : 'Locked'; b.disabled = on || !ok;
       b.onclick = () => { p.set = id; progSave(); SFX.click(); clubhouse('bag'); progMenu(); };
       card.append(sw, mid, b); body.append(card);

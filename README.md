@@ -19,6 +19,8 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 
 ## Course records
 
+Players the admin gives the putt line to can switch it on or off from the menu or the ☰ pause menu, and it stays that way.
+
 Every course has a shared leaderboard. Finish a round in Realistic mode and sign in with your Notkeycon Arcade racer name and PIN (the same as Riptide Run and Go Fast Rally) to post it. Open **Course records** on the menu to see the top 20 for each course. Records live in the arcade's Firebase leaderboard (`lb/golf_<course>`), so bans apply and the admin panel can rename or delete entries.
 
 ## Levels, club sets and achievements
@@ -26,6 +28,11 @@ Every course has a shared leaderboard. Finish a round in Realistic mode and sign
 Every hole earns XP (more for birdies, eagles and aces; extra for Realistic mode, the two hard courses, the daily featured course and admin XP events). Level up and earn achievements to unlock:
 
 - **Club sets**, each with its own distance, spin, forgiveness and putting help: Starter Set, Range Rats, Spin Doctor, Big Stick, Tour Forged, Redwood Heritage, Glacier Titanium and Golden Legend. Equip them in the **Clubhouse** on the menu. Your clubs and golf bag take on the set's colors.
+  - Range Rats: finish a round · Spin Doctor: 10 birdies · Big Stick: level 5
+  - Tour Forged: level 10 and 5 different 9-hole courses finished
+  - Redwood Heritage: level 18, 25 birdies and 2 under par on a 9-hole course (Realistic)
+  - Glacier Titanium: level 28, 3 eagles and par or better on both hard courses (Realistic)
+  - Golden Legend: level 40, under par on every 9-hole course (Realistic) and 18 achievements
 - **Tracer colors** (Ice, Lime, Violet, Gold, Rainbow) that friends see in online games.
 - **Locker room colors** at levels 5, 8, 11 and 15.
 

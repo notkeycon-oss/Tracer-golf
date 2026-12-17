@@ -831,7 +831,7 @@ function setupInput() {
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
   $('sndWave').style.display = AU.on ? '' : 'none';
   $('bCard').onclick = () => { if (S.course) showCard('Scorecard', [['Back to the course', () => { }, true]]); };
-  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu], ['Resume', () => { }, true]]);
+  $('bMenu').onclick = () => showCard('Paused', [['All games', () => { location.href = 'https://notkeycon-oss.github.io/'; }], ['Quit to menu', toMenu]].concat(puttLineOn(true) ? [['⛳ Putt line: ' + (PL.hide ? 'OFF' : 'ON'), () => { puttLineSet(PL.hide); setTimeout(() => $('bMenu').onclick(), 0); }]] : []).concat([['Resume', () => { }, true]]));
   $('passGo').onclick = () => { $('pass').classList.add('hide'); S.phase = 'aim'; ac(); };
   addEventListener('keydown', e => {
     if (S.phase !== 'aim' || e.target.tagName === 'INPUT') return;
@@ -1482,14 +1482,16 @@ async function recAdminCheck() {
   REC.admin = false; const tk = await recToken(); if (!tk) return;
   try { const r = await fetch(`${FBR.db}/.json?shallow=true&auth=${tk}`); REC.admin = r.ok; } catch (e) { }
 }
-const PL = { key: '', path: null, info: null, hide: false };
+const PL = { key: '', path: null, info: null, hide: !!store.get('tracer-golf-pl-off', false) };
+function puttLineSet(on) { PL.hide = !on; store.set('tracer-golf-pl-off', !on); PL.key = ''; if (S.phase === 'menu') acctRow(); }
 const plChosen = a => !!(a && GCFG.putt === 'chosen' && GCFG.pl && (GCFG.pl[a.id] || Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === a.name.trim().toLowerCase())));
 const puttLineOn = (any) => { if ((PL.hide && !any) || GCFG.putt === 'off') return false; if (GCFG.putt === 'all' || REC.admin) return true; return plChosen(recAccount()); };
 function acctRow() {
   const el = $('acctRow'); if (!el) return; el.replaceChildren();
   const a = recAccount(), t = document.createElement('span'), b = document.createElement('button');
   
-  if (a) { t.textContent = 'Signed in as ' + a.name + (puttLineOn(true) ? ' · ⛳ putt line on' : ''); b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); }; }
+  if (a) { t.textContent = 'Signed in as ' + a.name; b.textContent = 'Sign out'; b.onclick = () => { recSignOut(); acctRow(); };
+    if (puttLineOn(true)) { const pb = document.createElement('button'); pb.className = 'plt' + (PL.hide ? '' : ' on'); pb.textContent = '⛳ Putt line: ' + (PL.hide ? 'OFF' : 'ON'); pb.onclick = () => { SFX.click(); puttLineSet(PL.hide); }; el.append(t, pb, b); return; } }
   else {
     const want = GCFG.putt === 'chosen' && GCFG.pl && S.cfg.players.find(p => p.type === 0 && Object.values(GCFG.pl).some(n => String(n).trim().toLowerCase() === String(p.name || '').trim().toLowerCase()));
     t.textContent = want ? 'Sign in as ' + want.name + ' to get your putt line' : 'Not signed in (racer name + PIN)';
@@ -1502,7 +1504,6 @@ function acctRow() {
 function puttLineTick() {
   const P = curP(), tag = $('plTag');
   const can = P && puttLineOn(true) && S.phase === 'aim' && CLUBS[S.aim.club].putt && P.type === 0 && (NET.mode === 'off' || isMine(P)), want = can && !PL.hide;
-  const sb = $('plShow'); if (sb) sb.style.display = can && PL.hide ? '' : 'none';
   if (!want) { PL.path = null; if (tag) tag.style.display = 'none'; return; }
   const key = S.hi + '|' + S.cur + '|' + P.ball.map(v => v.toFixed(3)).join(',');
   if (key !== PL.key) {
@@ -1523,7 +1524,7 @@ function puttLineUse() {
   if (a.puttMax) { a.autoPow = false; a.power = clamp(PL.info.v0 / a.puttMax, .02, 1); }
   powUI();
 }
-setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { PL.hide = true; }; $('plShow').onclick = () => { PL.hide = false; }; }, 300);
+setTimeout(() => { golfCfgLoad(); recAdminCheck(); $('plUse').onclick = puttLineUse; $('plHide').onclick = () => { puttLineSet(false); toast('Putt line off', 'Turn it back on from ☰ or the main menu', 2200); }; }, 300);
 
 // ---------- main loop ----------
 let lastT = 0;
