@@ -21,6 +21,16 @@ Open `index.html` in a browser, or play it on GitHub Pages once it's turned on f
 
 Every course has a shared leaderboard. Finish a round in Realistic mode and sign in with your Notkeycon Arcade racer name and PIN (the same as Riptide Run and Go Fast Rally) to post it. Open **Course records** on the menu to see the top 20 for each course. Records live in the arcade's Firebase leaderboard (`lb/golf_<course>`), so bans apply and the admin panel can rename or delete entries.
 
+## Levels, club sets and achievements
+
+Every hole earns XP (more for birdies, eagles and aces; extra for Realistic mode, the two hard courses, the daily featured course and admin XP events). Level up and earn achievements to unlock:
+
+- **Club sets**, each with its own distance, spin, forgiveness and putting help: Starter Set, Range Rats, Spin Doctor, Big Stick, Tour Forged, Redwood Heritage, Glacier Titanium and Golden Legend. Equip them in the **Clubhouse** on the menu. Your clubs and golf bag take on the set's colors.
+- **Tracer colors** (Ice, Lime, Violet, Gold, Rainbow) that friends see in online games.
+- **Locker room colors** at levels 5, 8, 11 and 15.
+
+There are 21 achievements, and the Clubhouse also has your stats and a **Top golfers** board. Progress saves on the device; sign in with your arcade racer name and PIN to keep it on your account (`golf/<uid>` in the arcade database). Admins can give XP, grant or take away sets, run XP events and reset progress from the Riptide Run admin panel (`golfadm/<uid>`, `cfg/golf`).
+
 ## Customize your golfer
 
 Click the shirt next to a player's name on the menu to open the locker room: pick a polo, long sleeve or sweater vest, pants or shorts, a cap, visor, bucket hat or beanie, sunglasses, and colors for everything. Friends see your outfit in online games.
@@ -40,6 +50,8 @@ Online play sends its messages through the Notkeycon Arcade database (the same F
 - **Desert Canyon** — 9 holes, cacti, waste sand and an oasis
 - **Autumn Lakes** — 9 holes, lakes, creeks and fall colors
 - **Redwood Grove** — 9 holes, giant redwoods, a ravine carry, a split fairway around an ancient tree, and a bluff green above the ocean
+- **Thornwick Highlands** (hard) — 9 holes of heather, gorse and stone walls, sharp doglegs both ways, a burn across the corner and fast, tiered greens
+- **Summit Ridge** (hard) — 9 holes in the mountains: big drops, glacier lakes, crevasse carries, narrow chutes and quick greens
 - **Quick Three** — 3 holes
 - **Island Challenge** — 1 hole
 

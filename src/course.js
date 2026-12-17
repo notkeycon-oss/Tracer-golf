@@ -27,6 +27,10 @@ const STYLES = {
     trees: [[3, .5], [4, .25], [2, .15], [1, .1]], max: 300, dens: .7, bunkerD: .7, mesa: true, mtn: [.72, .38, .24], far: [.66, .48, .32], deep: [.06, .28, .3] },
   redwood: { rough: '#3c6a2a', cut: '#487c32', fair: '#5a9c3b', tee: '#5ea43f', fringe: '#519e39', green: '#56ac43', sand: '#e0cfa0', sandRim: '#b8a271', mud: '#3a3c28', duff: '#4b3b25', mot: ['rgba(80,50,22,.26)', 'rgba(25,65,22,.2)'],
     trees: [[5, .82], [0, .18]], max: 400, dens: 1.05, bunkerD: .8, redwood: true, ferns: 650, fogMul: 1.8, fogTint: [.56, .65, .6], windMul: .45, mtn: [.28, .4, .36], far: [.16, .28, .15], deep: [.05, .18, .18] },
+  highland: { rough: '#6f6a44', cut: '#6f8a3c', fair: '#5f9c3a', tee: '#64a43e', fringe: '#579c38', green: '#55aa42', sand: '#e2d3a4', sandRim: '#a8946a', mud: '#3f4430', mot: ['rgba(122,72,118,.30)', 'rgba(60,78,34,.22)'],
+    trees: [[0, .3], [6, .45], [4, .25]], max: 320, dens: .85, bunkerD: 1.1, heather: true, walls: true, fogMul: 1.35, fogTint: [.7, .72, .76], windMul: 1.3, mtn: [.34, .36, .4], far: [.34, .3, .26], deep: [.05, .14, .18], tuft: [[.42, .3, .38], [.5, .48, .26]] },
+  alpine: { rough: '#4d7833', cut: '#56873a', fair: '#62a83f', tee: '#66ad42', fringe: '#5aa63b', green: '#58b246', sand: '#e6dcc0', sandRim: '#b3a685', mud: '#3c4a3a', mot: ['rgba(30,70,30,.2)', 'rgba(140,150,90,.12)'],
+    trees: [[0, .8], [4, .2]], max: 520, dens: 1.15, bunkerD: .85, snow: true, fogMul: .75, fogTint: [.78, .84, .92], windMul: 1.1, mtn: [.4, .44, .5], far: [.28, .36, .26], deep: [.08, .34, .42], tuft: [[.3, .45, .2], [.36, .5, .22]] },
   autumn: { rough: '#4c7a2c', cut: '#57893a', fair: '#62a63c', tee: '#66ab40', fringe: '#5aa23a', green: '#5db244', sand: '#ead8a6', sandRim: '#c7b07e', mud: '#4a4f30', mot: ['rgba(140,90,30,.16)', 'rgba(30,70,20,.14)'],
     trees: [[1, .68], [0, .32]], max: 560, dens: 1.15, bunkerD: .75, autumn: true, mtn: [.46, .44, .56], far: [.4, .38, .22], deep: [.06, .2, .26] },
 };
@@ -221,13 +225,95 @@ const HOLES = [
     fw: [[0, 55, 30], [4, 180, 32], [0, 300, 28], [-2, 382, 24]],
     green: { x: -2, z: 412, rx: 14, rz: 13, rot: -.1, sx: -.01, sz: -.018, bump: .22 }, pin: [0, 416],
     bunkers: [[-18, 398, 4], [16, 424, 4]], ponds: [[0, 572, 320, 110]] },
+
+  // ---- Thornwick Highlands (hard) ----
+  { st: 'highland', name: 'Heather Gate', par: 4, tee: 0, teeH: 3, greenH: 7, hills: 3, tight: true, gfast: .86,
+    fw: [[0, 55, 24], [2, 170, 24], [20, 235, 22], [60, 285, 20], [90, 318, 18]],
+    green: { x: 108, z: 340, rx: 11, rz: 12, rot: -.6, sx: .014, sz: -.012, bump: .2, und: .06, tier: [-.6, .42] }, pin: [113, 342.5],
+    bunkers: [[-14, 242, 5], [95, 354, 3.5], [123, 330, 3.5]], ponds: [], walls: [[[-60, 120], [-58, 230], [-30, 300], [30, 370]]] },
+  { st: 'highland', name: 'The Burn', par: 4, tee: 0, teeH: 4, greenH: 5, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-2, 190, 24], [-25, 250, 22], [-70, 295, 20], [-95, 322, 18]],
+    green: { x: -110, z: 345, rx: 11, rz: 11, rot: .7, sx: -.014, sz: .014, bump: .22, und: .06 }, pin: [-113, 342],
+    bunkers: [[22, 215, 5], [-96, 360, 3.5], [-126, 331, 3.5]], ponds: [], creeks: [{ w: 6, pts: [[-160, 274], [-60, 264], [0, 236], [60, 222], [160, 214]] }] },
+  { st: 'highland', name: 'Cairn', par: 3, tee: 0, teeH: 14, greenH: 6, hills: 2.5, gfast: .86,
+    fw: [[2, 142, 16], [3, 150, 18]],
+    green: { x: 4, z: 168, rx: 10, rz: 10, rot: .3, sx: .012, sz: -.014, bump: .18, und: .05, tier: [1.2, .45] }, pin: [2.5, 172],
+    bunkers: [[-10, 176, 3.2], [17, 160, 3]], ponds: [],
+    ravines: [{ w: 30, d: 10, pts: [[-160, 95], [-40, 105], [40, 100], [160, 110]] }], creeks: [{ w: 6, pts: [[-160, 95], [-40, 105], [40, 100], [160, 110]] }] },
+  { st: 'highland', name: 'Long Moor', par: 5, tee: 0, teeH: 3, greenH: 6, hills: 3.5, gfast: .86,
+    fw: [[0, 55, 26], [10, 190, 26], [40, 260, 24], [45, 330, 22], [20, 400, 22], [-10, 460, 20], [-14, 490, 18]],
+    green: { x: -16, z: 518, rx: 12, rz: 13, rot: .15, sx: .012, sz: -.016, bump: .22, und: .06 }, pin: [-18, 523],
+    bunkers: [[-12, 252, 5], [26, 446, 4], [-32, 510, 3.5], [0, 536, 3.5]], ponds: [[82, 300, 20, 40, .2]], walls: [[[-70, 300], [-60, 380], [-80, 450]]] },
+  { st: 'highland', name: 'Crow\u2019s Nest', par: 4, tee: 0, teeH: 2, greenH: 15, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [0, 170, 24], [-18, 225, 20], [-45, 262, 18]],
+    green: { x: -60, z: 288, rx: 10, rz: 11, rot: .6, sx: -.012, sz: .02, bump: .2, und: .05 }, pin: [-62, 292],
+    bunkers: [[18, 200, 4.5], [-47, 301, 3], [-75, 279, 3], [-67, 305, 2.8]], ponds: [] },
+  { st: 'highland', name: 'Gorse Hollow', par: 3, tee: 0, teeH: 6, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[0, 150, 18], [0, 172, 20]],
+    green: { x: 0, z: 192, rx: 12, rz: 11, rot: -.2, sx: .012, sz: .012, bump: .22, und: .06 }, pin: [-3, 196],
+    bunkers: [[-17.8, 188.8, 4], [16, 198, 3.5], [2, 210, 3]], ponds: [[-28, 112, 16, 13]] },
+  { st: 'highland', name: 'Kingfisher', par: 4, tee: 0, teeH: 3, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[0, 55, 24], [0, 180, 24], [20, 240, 22], [55, 280, 20], [80, 305, 18]],
+    green: { x: 96, z: 328, rx: 11, rz: 11, rot: -.6, sx: .012, sz: -.014, bump: .2, und: .06, tier: [2.2, .45] }, pin: [102.5, 330],
+    bunkers: [[-15, 232, 5], [83, 341, 3.5], [111, 317, 3.5]], ponds: [[52, 205, 22, 30, .4]] },
+  { st: 'highland', name: 'Wild Ridge', par: 5, tee: 0, teeH: 5, greenH: 8, hills: 3, gfast: .86,
+    fw: [[0, 55, 26], [-4, 200, 26], [-20, 290, 24], null, [-55, 372, 22], [-90, 430, 20], [-110, 465, 18]],
+    green: { x: -122, z: 490, rx: 12, rz: 12, rot: .6, sx: -.012, sz: .014, bump: .22, und: .06 }, pin: [-125, 494],
+    bunkers: [[-42, 292, 4.5], [-110, 506, 3.5], [-137, 478, 3.5]], ponds: [],
+    ravines: [{ w: 30, d: 12, pts: [[-170, 330], [-60, 336], [20, 322], [170, 330]] }], creeks: [{ w: 6, pts: [[-170, 330], [-60, 336], [20, 322], [170, 330]] }] },
+  { st: 'highland', name: 'Laird\u2019s Return', par: 4, tee: 0, teeH: 2, greenH: 10, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [6, 190, 24], [30, 260, 22], [60, 310, 20], [72, 340, 18]],
+    green: { x: 80, z: 365, rx: 12, rz: 12, rot: -.4, sx: .012, sz: .018, bump: .22, und: .06, tier: [-.4, .45] }, pin: [84, 367.5],
+    bunkers: [[-14, 252, 5], [64.5, 373.8, 3.5], [95, 356, 3.5], [81, 385, 3]], ponds: [], walls: [[[-50, 150], [-40, 260], [0, 330]]] },
+  // ---- Summit Ridge (hard) ----
+  { st: 'alpine', name: 'Base Camp', par: 4, tee: 0, teeH: 20, greenH: 4, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-2, 180, 24], [-25, 240, 22], [-65, 280, 20], [-92, 305, 18]],
+    green: { x: -108, z: 328, rx: 11, rz: 11, rot: .7, sx: -.014, sz: .012, bump: .22, und: .06 }, pin: [-110, 325],
+    bunkers: [[20, 225, 5], [-95, 341, 3.5], [-121, 314, 3.5]], ponds: [[-64, 218, 16, 20, .3]] },
+  { st: 'alpine', name: 'Switchback', par: 5, tee: 0, teeH: 2, greenH: 18, hills: 3.5, gfast: .86,
+    fw: [[0, 55, 26], [-10, 190, 26], [-40, 255, 24], [-44, 330, 22], null, [-20, 395, 22], [12, 440, 20], [20, 470, 18]],
+    green: { x: 22, z: 498, rx: 12, rz: 12, rot: -.2, sx: .012, sz: .02, bump: .22, und: .06, tier: [1.6, .45] }, pin: [24, 503],
+    bunkers: [[16, 252, 5], [-62, 322, 4], [8, 512, 3.5], [37, 489, 3.5]], ponds: [],
+    ravines: [{ w: 26, d: 10, pts: [[-170, 358], [-60, 364], [40, 352], [170, 360]] }], creeks: [{ w: 6, pts: [[-170, 358], [-60, 364], [40, 352], [170, 360]] }] },
+  { st: 'alpine', name: 'Glacier Lake', par: 3, tee: 0, teeH: 26, greenH: 3, hills: 2, gfast: .86,
+    fw: [[2, 140, 16], [3, 148, 18]],
+    green: { x: 4, z: 162, rx: 11, rz: 9.5, rot: .2, sx: .012, sz: -.012, bump: .18, und: .05 }, pin: [6, 164],
+    bunkers: [[-10, 172, 3], [19, 155, 3]], ponds: [[0, 96, 30, 30]] },
+  { st: 'alpine', name: 'Avalanche', par: 4, tee: 0, teeH: 6, greenH: 9, hills: 4, gfast: .86,
+    fw: [[0, 55, 24], [2, 175, 24], [22, 235, 22], [60, 275, 20], [85, 300, 18]],
+    green: { x: 100, z: 322, rx: 11, rz: 11, rot: -.7, sx: .014, sz: -.012, bump: .22, und: .06, tier: [2.4, .45] }, pin: [101.5, 329.5],
+    bunkers: [[-16, 226, 5], [87, 337, 3.5], [115, 311, 3.5]], ponds: [] },
+  { st: 'alpine', name: 'The Chute', par: 4, tee: 0, teeH: 18, greenH: 2, hills: 2.5, tight: true, gfast: .86,
+    fw: [[0, 55, 20], [0, 180, 20], [2, 280, 18], [4, 320, 16]],
+    green: { x: 4, z: 345, rx: 10, rz: 11, rot: 0, sx: .012, sz: -.018, bump: .2, und: .06 }, pin: [6, 349],
+    bunkers: [[-9, 336, 3], [18.6, 340.6, 3], [4, 361, 3]], ponds: [] },
+  { st: 'alpine', name: 'Eagle\u2019s Perch', par: 3, tee: 0, teeH: 38, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[-4, 170, 20], [-5, 190, 22]],
+    green: { x: -6, z: 212, rx: 12, rz: 11, rot: .3, sx: -.012, sz: .012, bump: .22, und: .06, tier: [.3, .45] }, pin: [-10, 216],
+    bunkers: [[-24, 205, 4], [11, 221, 3.5]], ponds: [],
+    ravines: [{ w: 40, d: 14, pts: [[-170, 110], [-40, 120], [40, 112], [170, 122]] }], creeks: [{ w: 6, pts: [[-170, 110], [-40, 120], [40, 112], [170, 122]] }] },
+  { st: 'alpine', name: 'Crevasse', par: 5, tee: 0, teeH: 6, greenH: 8, hills: 3, gfast: .86,
+    fw: [[0, 55, 26], [0, 200, 26], [-15, 280, 24], null, [-50, 362, 22], [-85, 420, 20], [-100, 455, 18]],
+    green: { x: -112, z: 482, rx: 12, rz: 12, rot: .6, sx: -.012, sz: .014, bump: .22, und: .06 }, pin: [-115, 486],
+    bunkers: [[22, 232, 5], [-98, 497, 3.5], [-128, 471, 3.5]], ponds: [],
+    ravines: [{ w: 30, d: 14, pts: [[-170, 320], [-60, 326], [30, 312], [170, 322]] }], creeks: [{ w: 6, pts: [[-170, 320], [-60, 326], [30, 312], [170, 322]] }] },
+  { st: 'alpine', name: 'Tree Line', par: 4, tee: 0, teeH: 2, greenH: 12, hills: 3, tight: true, gfast: .86,
+    fw: [[0, 55, 22], [0, 180, 22], [18, 245, 20], [50, 290, 18], [70, 318, 16]],
+    green: { x: 84, z: 340, rx: 11, rz: 11, rot: -.6, sx: .012, sz: .018, bump: .2, und: .06 }, pin: [86, 344],
+    bunkers: [[-12, 232, 4.5], [71, 353, 3.5], [99, 329, 3.5]], ponds: [] },
+  { st: 'alpine', name: 'Summit', par: 4, tee: 0, teeH: 4, greenH: 20, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-4, 185, 24], [-28, 250, 22], [-62, 292, 20], [-80, 318, 18]],
+    green: { x: -94, z: 342, rx: 11, rz: 12, rot: .6, sx: -.012, sz: .016, bump: .22, und: .06, tier: [-2.2, .45] }, pin: [-96, 347.5],
+    bunkers: [[18, 232, 5], [-81, 357, 3.5], [-109, 331, 3.5], [-101, 363, 3]], ponds: [[-34, 318, 14, 12]] },
 ];
 const COURSES = [
   { name: 'Pinewood Classic', sub: '9 holes · par 35', holes: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
   { name: 'Coastal Links', sub: '9 holes · ocean, dunes, pot bunkers', holes: [9, 10, 11, 12, 13, 14, 15, 16, 17] },
   { name: 'Desert Canyon', sub: '9 holes · cacti, waste sand, oasis', holes: [18, 19, 20, 21, 22, 23, 24, 25, 26] },
   { name: 'Autumn Lakes', sub: '9 holes · lakes, creeks, fall colors', holes: [27, 28, 29, 30, 31, 32, 33, 34, 35] },
-  { name: 'Redwood Grove', sub: '9 holes · giant redwoods, ravines, ocean bluff', holes: [36, 37, 38, 39, 40, 41, 42, 43, 44], isNew: true },
+  { name: 'Redwood Grove', sub: '9 holes · giant redwoods, ravines, ocean bluff', holes: [36, 37, 38, 39, 40, 41, 42, 43, 44] },
+  { name: 'Thornwick Highlands', sub: '9 holes · doglegs, gorse, fast greens', holes: [45, 46, 47, 48, 49, 50, 51, 52, 53], isNew: true, hard: true },
+  { name: 'Summit Ridge', sub: '9 holes · cliffs, glacier lakes, big drops', holes: [54, 55, 56, 57, 58, 59, 60, 61, 62], isNew: true, hard: true },
   { name: 'Quick Three', sub: '3 holes · par 12', holes: [1, 6, 8] },
   { name: 'Island Challenge', sub: '1 hole · par 3', holes: [4] },
 ];
@@ -236,7 +322,7 @@ function pondQ(p, x, z) { const r = p[4] || 0, c = Math.cos(r), s = Math.sin(r),
 function buildHole(idx, windSeed) {
   const def = HOLES[idx], hs = idx * 101 + 5;
   const H = { idx, def, par: def.par, name: def.name, style: STYLES[def.st || 'classic'] };
-  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.ravines = def.ravines || []; def.giants = def.giants || []; def.creeks = def.creeks || []; def.props = def.props || [];
+  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.ravines = def.ravines || []; def.giants = def.giants || []; def.creeks = def.creeks || []; def.props = def.props || []; def.walls = def.walls || [];
   const g = def.green, gx = g.x, gz = g.z, cr = Math.cos(g.rot), sr = Math.sin(g.rot);
   const tee = { x: def.tee, z: 0 };
   H.tee = tee; H.pin = { x: def.pin[0], z: def.pin[1] }; H.green = g;
@@ -257,7 +343,7 @@ function buildHole(idx, windSeed) {
   function greenQ(x, z, pad) { const dx = x - gx, dz = z - gz; const u = dx * cr + dz * sr, v = -dx * sr + dz * cr; const a = g.rx + pad, b = g.rz + pad; return u * u / (a * a) + v * v / (b * b); }
   const gBase = def.greenH + 0.4 * def.hills + 0.35;
   const tc = g.tier ? Math.cos(g.tier[0]) : 0, ts = g.tier ? Math.sin(g.tier[0]) : 0;
-  function greenH(x, z) { const dx = x - gx, dz = z - gz; let h = gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); if (g.tier) h += g.tier[1] * (sstep(-2.2, 2.2, dx * tc + dz * ts) - .5); return h; }
+  function greenH(x, z) { const dx = x - gx, dz = z - gz; let h = gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); if (g.und) h += g.und * Math.sin(dx * .42 + ph2) * Math.cos(dz * .38 + ph1); if (g.tier) h += g.tier[1] * (sstep(-2.2, 2.2, dx * tc + dz * ts) - .5); return h; }
   const gFall = 11 / Math.min(g.rx, g.rz);
   function height(x, z) {
     let h = def.teeH + (def.greenH - def.teeH) * sstep(gz * 0.15, gz * 0.92, z);
@@ -291,7 +377,20 @@ function buildHole(idx, windSeed) {
     const l = Math.hypot(hx, 2 * e, hz); return [hx / l, 2 * e / l, hz / l];
   }
   H.height = height; H.surface = surface; H.normal = normal; H.centerX = centerX; H.greenQ = greenQ;
+  const gf = def.gfast || 1; H.gfast = gf; H.roll = s => (s === S_GREEN || s === S_FRINGE) ? SP[s].roll * gf : SP[s].roll;
+  H.opener = typeof COURSES !== 'undefined' && COURSES.some(c => c.holes.length === 9 && c.holes[0] === idx);
+  if (!ST.ocean && !ST.walls && def.fw.length > 1) {
+    const cp = [[tee.x - 10, 7]], fl = def.fw.filter(Boolean);
+    for (let i = 0; i < fl.length; i++) {
+      const a = fl[Math.max(0, i - 1)], b = fl[Math.min(fl.length - 1, i + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, rx = -(b[1] - a[1]) / dl, rz = (b[0] - a[0]) / dl, off = fl[i][2] / 2 + 6;
+      cp.push([fl[i][0] + rx * off, fl[i][1] + rz * off]);
+    }
+    const last = fl[fl.length - 1], dg = Math.hypot(g.x - last[0], g.z - last[1]) || 1, ux = (g.x - last[0]) / dg, uz = (g.z - last[1]) / dg, R2 = Math.max(g.rx, g.rz) + 9;
+    cp.push([g.x - uz * R2 - ux * 6, g.z + ux * R2 - uz * 6]);
+    H.cartPath = cp.filter(q => Math.abs(q[0]) < 165 && q[1] > -45);
+  }
   H.pin.y = height(H.pin.x, H.pin.z);
+
   H.tee.y = height(tee.x, 0);
   // fairway clearance
   H.fairDist = (x, z) => { let m = 1e9; for (const s of segs) m = Math.min(m, segDist(x, z, s[0], s[1], s[2], s[3]) - s[4] / 2); return m; };
@@ -317,6 +416,7 @@ function buildHole(idx, windSeed) {
     else if (type === 1) { const h = 7 + R() * 7; t = { h, r: 2.6 + R() * 2.4, th: h * .42, tr: .28, ck: 1, cy: h * .62 }; }
     else if (type === 2) { const h = 8 + R() * 6; t = { h, r: 2.6, th: h, tr: .22, ck: 1, cy: h - .4 }; }
     else if (type === 3) { const h = 3.5 + R() * 3.5; t = { h, r: 1, th: h, tr: .38, ck: 2 }; }
+    else if (type === 6) { const r = 1.1 + R() * 1.4; t = { h: r * 1.5, r, th: 0, tr: 0, ck: 1, cy: r * .75 }; }
     else { const r = 1 + R() * 2.6; t = { h: r * 1.3, r, th: r * 1.2, tr: r * .9, ck: 2 }; }
     trees.push(Object.assign(t, { x, z, y, type, c: cc }));
   }

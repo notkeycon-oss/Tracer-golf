@@ -234,6 +234,36 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 .recnew{font:800 22px/1.15 'Barlow Condensed',sans-serif;color:var(--y)}
 .recbtn{margin-top:10px;height:44px;border-radius:12px;border:0;background:var(--y);color:#0d3a28;font-weight:700;padding:0 16px}
 .fl{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.fi{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:600 16px Barlow,sans-serif}
+#profBar{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.lvb{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#ffd84a,#ff9a2e);color:#2a1c00;display:grid;place-items:center;align-content:center;flex:none;box-shadow:0 4px 14px rgba(255,180,40,.35)}
+.lvb small{font:800 9px/1 Barlow,sans-serif;letter-spacing:1px}.lvb b{font:800 28px/1 'Barlow Condensed',sans-serif}
+.pbm{flex:1;min-width:0}.pbn{font:700 17px/1.15 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbm small{color:var(--mut);font-size:12px}
+.xpbar{height:9px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:5px 0 3px}.xpbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7be07b,#ffd84a);transition:width .6s}.xpbar.sm{height:6px;margin-top:6px}
+.chb{height:46px;border-radius:12px;border:0;background:#ffd84a;color:#2a1c00;font:800 18px/1 'Barlow Condensed',sans-serif;padding:0 14px;flex:none;box-shadow:0 4px 14px rgba(255,216,74,.3)}
+#evLine{color:var(--y);font:600 14px/1.3 Barlow,sans-serif;margin:0 0 6px;min-height:18px}
+.newtag.hard{background:#1b1f2a;border:1px solid #ff8a7a;color:#ffb4a8}.newtag.feat{background:#ffd84a;color:#2a1c00}
+.cc.on .newtag.hard{background:#1b1f2a}
+#pops{position:fixed;top:12px;right:12px;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;max-width:calc(100% - 24px)}
+.pop{display:flex;gap:10px;align-items:center;background:rgba(10,38,27,.94);border:1px solid rgba(255,216,74,.55);border-radius:14px;padding:9px 14px 9px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateX(120%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);max-width:360px}
+.pop.in{transform:none}.pop .pi{font-size:28px;line-height:1}.pop b{display:block;font:800 18px/1.1 'Barlow Condensed',sans-serif;color:var(--y)}.pop small{color:#d8e6dd;font-size:13px}
+.pop.lvl{background:linear-gradient(135deg,#ffd84a,#ff9a2e);border-color:#fff}.pop.lvl b,.pop.lvl small{color:#2a1c00}.pop.set{border-color:#7be07b}.pop.set b{color:#9ff59f}
+.progbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(123,224,123,.1);border:1px solid rgba(123,224,123,.4)}
+.pbh{display:flex;justify-content:space-between;align-items:baseline}.pbh b{font:800 28px/1 'Barlow Condensed',sans-serif;color:#9ff59f}.pbh span{font:700 17px/1 'Barlow Condensed',sans-serif}
+.pbl{display:grid;gap:4px;margin-top:8px;font:600 15px/1.2 Barlow,sans-serif}.pbl .un{color:var(--y)}
+.setc{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:8px}
+.setc.on{border-color:#ffd84a;background:rgba(255,216,74,.1)}.setc.lock{opacity:.8}.setc.lock .setsw{filter:grayscale(.7) brightness(.7)}
+.setsw{width:54px;height:54px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.setm{flex:1;min-width:0}.setm b{font:700 19px/1.1 'Barlow Condensed',sans-serif}.setm>small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.sbars{display:grid;gap:3px;margin-top:7px}.sbars div{display:grid;grid-template-columns:92px 1fr 58px;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.sbars i{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.sbars u{display:block;height:100%;background:#7be07b;border-radius:6px}.sbars em{font-style:normal;color:#fff;text-align:right;font-weight:600}
+.req{margin-top:6px;font-size:13px;color:#ffcf9a;font-weight:600}
+.eq{height:40px;min-width:82px;border-radius:11px;border:0;background:#fff;color:#0d3a28;font-weight:700;flex:none}.eq:disabled{background:rgba(255,255,255,.12);color:var(--mut)}.setc.on .eq{background:#ffd84a;color:#2a1c00}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.achc{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:.6}.achc.got{opacity:1;border-color:rgba(255,216,74,.5);background:rgba(255,216,74,.08)}
+.achc>span{font-size:24px}.achc b{display:block;font:700 16px/1.1 'Barlow Condensed',sans-serif}.achc small{color:var(--mut);font-size:12px}
+#chBody h3{font:700 18px/1 'Barlow Condensed',sans-serif;margin:16px 0 6px}
+.sws button.lk{opacity:.45;font-size:12px;color:#fff}
+@media(max-width:520px){#profBar{flex-wrap:wrap}.chb{width:100%}.sbars div{grid-template-columns:80px 1fr 52px}}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
@@ -246,6 +276,8 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
     <h1>Tracer <em>Golf</em></h1>
     <div id="gMsg" style="display:none"></div>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
+    <div id="profBar"></div>
+    <div id="evLine"></div>
     <div class="cols"><div class="colL">
     <h2>Players</h2>
     <div id="acctRow"></div>
@@ -258,6 +290,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
       <div><b>Launch:</b> click the ball for a high, spinning shot or a low punch under the wind.</div>
       <div><b>Style:</b> click the shirt next to a name to pick clothes, hats and colors.</div>
       <div><b>Greens:</b> the grid and flowing dots show which way the putt breaks.</div>
+      <div><b>Progress:</b> every hole earns XP. Level up and hit achievements to unlock new club sets and tracer colors in the Clubhouse.</div>
     </div>
     </div><div class="colR">
     <h2>Course</h2>
@@ -296,6 +329,14 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
   <p class="err" id="sgErr"></p>
   <div class="rowbtn"><button type="button" id="sgCancel">Cancel</button><button class="pri">Sign in</button></div>
 </form></div>
+<div id="clubOv" class="ov hide" role="dialog" aria-labelledby="chT"><div class="sheet" style="width:min(640px,100%)">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><h2 id="chT" style="margin:0">Clubhouse</h2><span id="chLvl" class="best"></span></div>
+  <div class="opts rectabs" id="chTabs"></div>
+  <div id="chBody"></div>
+  <p class="mut" id="chFoot" style="margin:12px 0 0;font-size:13px"></p>
+  <div class="rowbtn"><button id="chSign">Sign in</button><button class="pri" id="chClose">Done</button></div>
+</div></div>
+<div id="pops" aria-live="polite"></div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>
@@ -331,6 +372,10 @@ const STYLES = {
     trees: [[3, .5], [4, .25], [2, .15], [1, .1]], max: 300, dens: .7, bunkerD: .7, mesa: true, mtn: [.72, .38, .24], far: [.66, .48, .32], deep: [.06, .28, .3] },
   redwood: { rough: '#3c6a2a', cut: '#487c32', fair: '#5a9c3b', tee: '#5ea43f', fringe: '#519e39', green: '#56ac43', sand: '#e0cfa0', sandRim: '#b8a271', mud: '#3a3c28', duff: '#4b3b25', mot: ['rgba(80,50,22,.26)', 'rgba(25,65,22,.2)'],
     trees: [[5, .82], [0, .18]], max: 400, dens: 1.05, bunkerD: .8, redwood: true, ferns: 650, fogMul: 1.8, fogTint: [.56, .65, .6], windMul: .45, mtn: [.28, .4, .36], far: [.16, .28, .15], deep: [.05, .18, .18] },
+  highland: { rough: '#6f6a44', cut: '#6f8a3c', fair: '#5f9c3a', tee: '#64a43e', fringe: '#579c38', green: '#55aa42', sand: '#e2d3a4', sandRim: '#a8946a', mud: '#3f4430', mot: ['rgba(122,72,118,.30)', 'rgba(60,78,34,.22)'],
+    trees: [[0, .3], [6, .45], [4, .25]], max: 320, dens: .85, bunkerD: 1.1, heather: true, walls: true, fogMul: 1.35, fogTint: [.7, .72, .76], windMul: 1.3, mtn: [.34, .36, .4], far: [.34, .3, .26], deep: [.05, .14, .18], tuft: [[.42, .3, .38], [.5, .48, .26]] },
+  alpine: { rough: '#4d7833', cut: '#56873a', fair: '#62a83f', tee: '#66ad42', fringe: '#5aa63b', green: '#58b246', sand: '#e6dcc0', sandRim: '#b3a685', mud: '#3c4a3a', mot: ['rgba(30,70,30,.2)', 'rgba(140,150,90,.12)'],
+    trees: [[0, .8], [4, .2]], max: 520, dens: 1.15, bunkerD: .85, snow: true, fogMul: .75, fogTint: [.78, .84, .92], windMul: 1.1, mtn: [.4, .44, .5], far: [.28, .36, .26], deep: [.08, .34, .42], tuft: [[.3, .45, .2], [.36, .5, .22]] },
   autumn: { rough: '#4c7a2c', cut: '#57893a', fair: '#62a63c', tee: '#66ab40', fringe: '#5aa23a', green: '#5db244', sand: '#ead8a6', sandRim: '#c7b07e', mud: '#4a4f30', mot: ['rgba(140,90,30,.16)', 'rgba(30,70,20,.14)'],
     trees: [[1, .68], [0, .32]], max: 560, dens: 1.15, bunkerD: .75, autumn: true, mtn: [.46, .44, .56], far: [.4, .38, .22], deep: [.06, .2, .26] },
 };
@@ -525,13 +570,95 @@ const HOLES = [
     fw: [[0, 55, 30], [4, 180, 32], [0, 300, 28], [-2, 382, 24]],
     green: { x: -2, z: 412, rx: 14, rz: 13, rot: -.1, sx: -.01, sz: -.018, bump: .22 }, pin: [0, 416],
     bunkers: [[-18, 398, 4], [16, 424, 4]], ponds: [[0, 572, 320, 110]] },
+
+  // ---- Thornwick Highlands (hard) ----
+  { st: 'highland', name: 'Heather Gate', par: 4, tee: 0, teeH: 3, greenH: 7, hills: 3, tight: true, gfast: .86,
+    fw: [[0, 55, 24], [2, 170, 24], [20, 235, 22], [60, 285, 20], [90, 318, 18]],
+    green: { x: 108, z: 340, rx: 11, rz: 12, rot: -.6, sx: .014, sz: -.012, bump: .2, und: .06, tier: [-.6, .42] }, pin: [113, 342.5],
+    bunkers: [[-14, 242, 5], [95, 354, 3.5], [123, 330, 3.5]], ponds: [], walls: [[[-60, 120], [-58, 230], [-30, 300], [30, 370]]] },
+  { st: 'highland', name: 'The Burn', par: 4, tee: 0, teeH: 4, greenH: 5, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-2, 190, 24], [-25, 250, 22], [-70, 295, 20], [-95, 322, 18]],
+    green: { x: -110, z: 345, rx: 11, rz: 11, rot: .7, sx: -.014, sz: .014, bump: .22, und: .06 }, pin: [-113, 342],
+    bunkers: [[22, 215, 5], [-96, 360, 3.5], [-126, 331, 3.5]], ponds: [], creeks: [{ w: 6, pts: [[-160, 274], [-60, 264], [0, 236], [60, 222], [160, 214]] }] },
+  { st: 'highland', name: 'Cairn', par: 3, tee: 0, teeH: 14, greenH: 6, hills: 2.5, gfast: .86,
+    fw: [[2, 142, 16], [3, 150, 18]],
+    green: { x: 4, z: 168, rx: 10, rz: 10, rot: .3, sx: .012, sz: -.014, bump: .18, und: .05, tier: [1.2, .45] }, pin: [2.5, 172],
+    bunkers: [[-10, 176, 3.2], [17, 160, 3]], ponds: [],
+    ravines: [{ w: 30, d: 10, pts: [[-160, 95], [-40, 105], [40, 100], [160, 110]] }], creeks: [{ w: 6, pts: [[-160, 95], [-40, 105], [40, 100], [160, 110]] }] },
+  { st: 'highland', name: 'Long Moor', par: 5, tee: 0, teeH: 3, greenH: 6, hills: 3.5, gfast: .86,
+    fw: [[0, 55, 26], [10, 190, 26], [40, 260, 24], [45, 330, 22], [20, 400, 22], [-10, 460, 20], [-14, 490, 18]],
+    green: { x: -16, z: 518, rx: 12, rz: 13, rot: .15, sx: .012, sz: -.016, bump: .22, und: .06 }, pin: [-18, 523],
+    bunkers: [[-12, 252, 5], [26, 446, 4], [-32, 510, 3.5], [0, 536, 3.5]], ponds: [[82, 300, 20, 40, .2]], walls: [[[-70, 300], [-60, 380], [-80, 450]]] },
+  { st: 'highland', name: 'Crow\u2019s Nest', par: 4, tee: 0, teeH: 2, greenH: 15, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [0, 170, 24], [-18, 225, 20], [-45, 262, 18]],
+    green: { x: -60, z: 288, rx: 10, rz: 11, rot: .6, sx: -.012, sz: .02, bump: .2, und: .05 }, pin: [-62, 292],
+    bunkers: [[18, 200, 4.5], [-47, 301, 3], [-75, 279, 3], [-67, 305, 2.8]], ponds: [] },
+  { st: 'highland', name: 'Gorse Hollow', par: 3, tee: 0, teeH: 6, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[0, 150, 18], [0, 172, 20]],
+    green: { x: 0, z: 192, rx: 12, rz: 11, rot: -.2, sx: .012, sz: .012, bump: .22, und: .06 }, pin: [-3, 196],
+    bunkers: [[-17.8, 188.8, 4], [16, 198, 3.5], [2, 210, 3]], ponds: [[-28, 112, 16, 13]] },
+  { st: 'highland', name: 'Kingfisher', par: 4, tee: 0, teeH: 3, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[0, 55, 24], [0, 180, 24], [20, 240, 22], [55, 280, 20], [80, 305, 18]],
+    green: { x: 96, z: 328, rx: 11, rz: 11, rot: -.6, sx: .012, sz: -.014, bump: .2, und: .06, tier: [2.2, .45] }, pin: [102.5, 330],
+    bunkers: [[-15, 232, 5], [83, 341, 3.5], [111, 317, 3.5]], ponds: [[52, 205, 22, 30, .4]] },
+  { st: 'highland', name: 'Wild Ridge', par: 5, tee: 0, teeH: 5, greenH: 8, hills: 3, gfast: .86,
+    fw: [[0, 55, 26], [-4, 200, 26], [-20, 290, 24], null, [-55, 372, 22], [-90, 430, 20], [-110, 465, 18]],
+    green: { x: -122, z: 490, rx: 12, rz: 12, rot: .6, sx: -.012, sz: .014, bump: .22, und: .06 }, pin: [-125, 494],
+    bunkers: [[-42, 292, 4.5], [-110, 506, 3.5], [-137, 478, 3.5]], ponds: [],
+    ravines: [{ w: 30, d: 12, pts: [[-170, 330], [-60, 336], [20, 322], [170, 330]] }], creeks: [{ w: 6, pts: [[-170, 330], [-60, 336], [20, 322], [170, 330]] }] },
+  { st: 'highland', name: 'Laird\u2019s Return', par: 4, tee: 0, teeH: 2, greenH: 10, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [6, 190, 24], [30, 260, 22], [60, 310, 20], [72, 340, 18]],
+    green: { x: 80, z: 365, rx: 12, rz: 12, rot: -.4, sx: .012, sz: .018, bump: .22, und: .06, tier: [-.4, .45] }, pin: [84, 367.5],
+    bunkers: [[-14, 252, 5], [64.5, 373.8, 3.5], [95, 356, 3.5], [81, 385, 3]], ponds: [], walls: [[[-50, 150], [-40, 260], [0, 330]]] },
+  // ---- Summit Ridge (hard) ----
+  { st: 'alpine', name: 'Base Camp', par: 4, tee: 0, teeH: 20, greenH: 4, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-2, 180, 24], [-25, 240, 22], [-65, 280, 20], [-92, 305, 18]],
+    green: { x: -108, z: 328, rx: 11, rz: 11, rot: .7, sx: -.014, sz: .012, bump: .22, und: .06 }, pin: [-110, 325],
+    bunkers: [[20, 225, 5], [-95, 341, 3.5], [-121, 314, 3.5]], ponds: [[-64, 218, 16, 20, .3]] },
+  { st: 'alpine', name: 'Switchback', par: 5, tee: 0, teeH: 2, greenH: 18, hills: 3.5, gfast: .86,
+    fw: [[0, 55, 26], [-10, 190, 26], [-40, 255, 24], [-44, 330, 22], null, [-20, 395, 22], [12, 440, 20], [20, 470, 18]],
+    green: { x: 22, z: 498, rx: 12, rz: 12, rot: -.2, sx: .012, sz: .02, bump: .22, und: .06, tier: [1.6, .45] }, pin: [24, 503],
+    bunkers: [[16, 252, 5], [-62, 322, 4], [8, 512, 3.5], [37, 489, 3.5]], ponds: [],
+    ravines: [{ w: 26, d: 10, pts: [[-170, 358], [-60, 364], [40, 352], [170, 360]] }], creeks: [{ w: 6, pts: [[-170, 358], [-60, 364], [40, 352], [170, 360]] }] },
+  { st: 'alpine', name: 'Glacier Lake', par: 3, tee: 0, teeH: 26, greenH: 3, hills: 2, gfast: .86,
+    fw: [[2, 140, 16], [3, 148, 18]],
+    green: { x: 4, z: 162, rx: 11, rz: 9.5, rot: .2, sx: .012, sz: -.012, bump: .18, und: .05 }, pin: [6, 164],
+    bunkers: [[-10, 172, 3], [19, 155, 3]], ponds: [[0, 96, 30, 30]] },
+  { st: 'alpine', name: 'Avalanche', par: 4, tee: 0, teeH: 6, greenH: 9, hills: 4, gfast: .86,
+    fw: [[0, 55, 24], [2, 175, 24], [22, 235, 22], [60, 275, 20], [85, 300, 18]],
+    green: { x: 100, z: 322, rx: 11, rz: 11, rot: -.7, sx: .014, sz: -.012, bump: .22, und: .06, tier: [2.4, .45] }, pin: [101.5, 329.5],
+    bunkers: [[-16, 226, 5], [87, 337, 3.5], [115, 311, 3.5]], ponds: [] },
+  { st: 'alpine', name: 'The Chute', par: 4, tee: 0, teeH: 18, greenH: 2, hills: 2.5, tight: true, gfast: .86,
+    fw: [[0, 55, 20], [0, 180, 20], [2, 280, 18], [4, 320, 16]],
+    green: { x: 4, z: 345, rx: 10, rz: 11, rot: 0, sx: .012, sz: -.018, bump: .2, und: .06 }, pin: [6, 349],
+    bunkers: [[-9, 336, 3], [18.6, 340.6, 3], [4, 361, 3]], ponds: [] },
+  { st: 'alpine', name: 'Eagle\u2019s Perch', par: 3, tee: 0, teeH: 38, greenH: 4, hills: 2.5, gfast: .86,
+    fw: [[-4, 170, 20], [-5, 190, 22]],
+    green: { x: -6, z: 212, rx: 12, rz: 11, rot: .3, sx: -.012, sz: .012, bump: .22, und: .06, tier: [.3, .45] }, pin: [-10, 216],
+    bunkers: [[-24, 205, 4], [11, 221, 3.5]], ponds: [],
+    ravines: [{ w: 40, d: 14, pts: [[-170, 110], [-40, 120], [40, 112], [170, 122]] }], creeks: [{ w: 6, pts: [[-170, 110], [-40, 120], [40, 112], [170, 122]] }] },
+  { st: 'alpine', name: 'Crevasse', par: 5, tee: 0, teeH: 6, greenH: 8, hills: 3, gfast: .86,
+    fw: [[0, 55, 26], [0, 200, 26], [-15, 280, 24], null, [-50, 362, 22], [-85, 420, 20], [-100, 455, 18]],
+    green: { x: -112, z: 482, rx: 12, rz: 12, rot: .6, sx: -.012, sz: .014, bump: .22, und: .06 }, pin: [-115, 486],
+    bunkers: [[22, 232, 5], [-98, 497, 3.5], [-128, 471, 3.5]], ponds: [],
+    ravines: [{ w: 30, d: 14, pts: [[-170, 320], [-60, 326], [30, 312], [170, 322]] }], creeks: [{ w: 6, pts: [[-170, 320], [-60, 326], [30, 312], [170, 322]] }] },
+  { st: 'alpine', name: 'Tree Line', par: 4, tee: 0, teeH: 2, greenH: 12, hills: 3, tight: true, gfast: .86,
+    fw: [[0, 55, 22], [0, 180, 22], [18, 245, 20], [50, 290, 18], [70, 318, 16]],
+    green: { x: 84, z: 340, rx: 11, rz: 11, rot: -.6, sx: .012, sz: .018, bump: .2, und: .06 }, pin: [86, 344],
+    bunkers: [[-12, 232, 4.5], [71, 353, 3.5], [99, 329, 3.5]], ponds: [] },
+  { st: 'alpine', name: 'Summit', par: 4, tee: 0, teeH: 4, greenH: 20, hills: 3, gfast: .86,
+    fw: [[0, 55, 24], [-4, 185, 24], [-28, 250, 22], [-62, 292, 20], [-80, 318, 18]],
+    green: { x: -94, z: 342, rx: 11, rz: 12, rot: .6, sx: -.012, sz: .016, bump: .22, und: .06, tier: [-2.2, .45] }, pin: [-96, 347.5],
+    bunkers: [[18, 232, 5], [-81, 357, 3.5], [-109, 331, 3.5], [-101, 363, 3]], ponds: [[-34, 318, 14, 12]] },
 ];
 const COURSES = [
   { name: 'Pinewood Classic', sub: '9 holes · par 35', holes: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
   { name: 'Coastal Links', sub: '9 holes · ocean, dunes, pot bunkers', holes: [9, 10, 11, 12, 13, 14, 15, 16, 17] },
   { name: 'Desert Canyon', sub: '9 holes · cacti, waste sand, oasis', holes: [18, 19, 20, 21, 22, 23, 24, 25, 26] },
   { name: 'Autumn Lakes', sub: '9 holes · lakes, creeks, fall colors', holes: [27, 28, 29, 30, 31, 32, 33, 34, 35] },
-  { name: 'Redwood Grove', sub: '9 holes · giant redwoods, ravines, ocean bluff', holes: [36, 37, 38, 39, 40, 41, 42, 43, 44], isNew: true },
+  { name: 'Redwood Grove', sub: '9 holes · giant redwoods, ravines, ocean bluff', holes: [36, 37, 38, 39, 40, 41, 42, 43, 44] },
+  { name: 'Thornwick Highlands', sub: '9 holes · doglegs, gorse, fast greens', holes: [45, 46, 47, 48, 49, 50, 51, 52, 53], isNew: true, hard: true },
+  { name: 'Summit Ridge', sub: '9 holes · cliffs, glacier lakes, big drops', holes: [54, 55, 56, 57, 58, 59, 60, 61, 62], isNew: true, hard: true },
   { name: 'Quick Three', sub: '3 holes · par 12', holes: [1, 6, 8] },
   { name: 'Island Challenge', sub: '1 hole · par 3', holes: [4] },
 ];
@@ -540,7 +667,7 @@ function pondQ(p, x, z) { const r = p[4] || 0, c = Math.cos(r), s = Math.sin(r),
 function buildHole(idx, windSeed) {
   const def = HOLES[idx], hs = idx * 101 + 5;
   const H = { idx, def, par: def.par, name: def.name, style: STYLES[def.st || 'classic'] };
-  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.ravines = def.ravines || []; def.giants = def.giants || []; def.creeks = def.creeks || []; def.props = def.props || [];
+  const ST = H.style; def.ponds = def.ponds || []; def.waste = def.waste || []; def.ravines = def.ravines || []; def.giants = def.giants || []; def.creeks = def.creeks || []; def.props = def.props || []; def.walls = def.walls || [];
   const g = def.green, gx = g.x, gz = g.z, cr = Math.cos(g.rot), sr = Math.sin(g.rot);
   const tee = { x: def.tee, z: 0 };
   H.tee = tee; H.pin = { x: def.pin[0], z: def.pin[1] }; H.green = g;
@@ -561,7 +688,7 @@ function buildHole(idx, windSeed) {
   function greenQ(x, z, pad) { const dx = x - gx, dz = z - gz; const u = dx * cr + dz * sr, v = -dx * sr + dz * cr; const a = g.rx + pad, b = g.rz + pad; return u * u / (a * a) + v * v / (b * b); }
   const gBase = def.greenH + 0.4 * def.hills + 0.35;
   const tc = g.tier ? Math.cos(g.tier[0]) : 0, ts = g.tier ? Math.sin(g.tier[0]) : 0;
-  function greenH(x, z) { const dx = x - gx, dz = z - gz; let h = gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); if (g.tier) h += g.tier[1] * (sstep(-2.2, 2.2, dx * tc + dz * ts) - .5); return h; }
+  function greenH(x, z) { const dx = x - gx, dz = z - gz; let h = gBase + g.sx * dx + g.sz * dz + g.bump * Math.sin(dx * 0.21 + ph1) * Math.cos(dz * 0.18 + ph2); if (g.und) h += g.und * Math.sin(dx * .42 + ph2) * Math.cos(dz * .38 + ph1); if (g.tier) h += g.tier[1] * (sstep(-2.2, 2.2, dx * tc + dz * ts) - .5); return h; }
   const gFall = 11 / Math.min(g.rx, g.rz);
   function height(x, z) {
     let h = def.teeH + (def.greenH - def.teeH) * sstep(gz * 0.15, gz * 0.92, z);
@@ -595,7 +722,20 @@ function buildHole(idx, windSeed) {
     const l = Math.hypot(hx, 2 * e, hz); return [hx / l, 2 * e / l, hz / l];
   }
   H.height = height; H.surface = surface; H.normal = normal; H.centerX = centerX; H.greenQ = greenQ;
+  const gf = def.gfast || 1; H.gfast = gf; H.roll = s => (s === S_GREEN || s === S_FRINGE) ? SP[s].roll * gf : SP[s].roll;
+  H.opener = typeof COURSES !== 'undefined' && COURSES.some(c => c.holes.length === 9 && c.holes[0] === idx);
+  if (!ST.ocean && !ST.walls && def.fw.length > 1) {
+    const cp = [[tee.x - 10, 7]], fl = def.fw.filter(Boolean);
+    for (let i = 0; i < fl.length; i++) {
+      const a = fl[Math.max(0, i - 1)], b = fl[Math.min(fl.length - 1, i + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, rx = -(b[1] - a[1]) / dl, rz = (b[0] - a[0]) / dl, off = fl[i][2] / 2 + 6;
+      cp.push([fl[i][0] + rx * off, fl[i][1] + rz * off]);
+    }
+    const last = fl[fl.length - 1], dg = Math.hypot(g.x - last[0], g.z - last[1]) || 1, ux = (g.x - last[0]) / dg, uz = (g.z - last[1]) / dg, R2 = Math.max(g.rx, g.rz) + 9;
+    cp.push([g.x - uz * R2 - ux * 6, g.z + ux * R2 - uz * 6]);
+    H.cartPath = cp.filter(q => Math.abs(q[0]) < 165 && q[1] > -45);
+  }
   H.pin.y = height(H.pin.x, H.pin.z);
+
   H.tee.y = height(tee.x, 0);
   // fairway clearance
   H.fairDist = (x, z) => { let m = 1e9; for (const s of segs) m = Math.min(m, segDist(x, z, s[0], s[1], s[2], s[3]) - s[4] / 2); return m; };
@@ -621,6 +761,7 @@ function buildHole(idx, windSeed) {
     else if (type === 1) { const h = 7 + R() * 7; t = { h, r: 2.6 + R() * 2.4, th: h * .42, tr: .28, ck: 1, cy: h * .62 }; }
     else if (type === 2) { const h = 8 + R() * 6; t = { h, r: 2.6, th: h, tr: .22, ck: 1, cy: h - .4 }; }
     else if (type === 3) { const h = 3.5 + R() * 3.5; t = { h, r: 1, th: h, tr: .38, ck: 2 }; }
+    else if (type === 6) { const r = 1.1 + R() * 1.4; t = { h: r * 1.5, r, th: 0, tr: 0, ck: 1, cy: r * .75 }; }
     else { const r = 1 + R() * 2.6; t = { h: r * 1.3, r, th: r * 1.2, tr: r * .9, ck: 2 }; }
     trees.push(Object.assign(t, { x, z, y, type, c: cc }));
   }
@@ -671,6 +812,17 @@ const CLUBS = [
   { n: 'Putter', s: 'PT', putt: true },
 ];
 const PUTTER = CLUBS.length - 1;
+// club sets: ball speed (v), spin (sp), launch tweak (la), forgiveness on full swings (fg) and putts (pf)
+const CSETS = {
+  std: { n: 'Starter Set', d: 'The clubs you started with. Honest and plain.', v: 1, sp: 1, la: 0, fg: 0, pf: 0, col: [.62, .64, .68], acc: [.85, .86, .88] },
+  range: { n: 'Range Rats', d: 'Cavity backs that hide your misses a little.', v: 1.012, sp: 1, la: 0, fg: .12, pf: .1, col: [.2, .55, .9], acc: [.9, .93, .97] },
+  spin: { n: 'Spin Doctor', d: 'Grooves that grab. Wedges check up hard on the greens.', v: 1, sp: 1.2, la: .4, fg: .05, pf: .1, col: [.8, .16, .2], acc: [.95, .9, .9] },
+  bomb: { n: 'Big Stick', d: 'Hot faces for big distance. Less spin, so it runs out.', v: 1.06, sp: .92, la: 0, fg: .08, pf: 0, col: [.12, .12, .14], acc: [1, .55, .1] },
+  tour: { n: 'Tour Forged', d: 'What the pros carry: long, spinny and forgiving.', v: 1.03, sp: 1.1, la: 0, fg: .22, pf: .2, col: [.1, .2, .42], acc: [.85, .88, .95] },
+  redwood: { n: 'Redwood Heritage', d: 'Hand-finished heads with redwood inlays.', v: 1.045, sp: 1.12, la: 0, fg: .26, pf: .25, col: [.55, .24, .14], acc: [.92, .8, .55] },
+  glacier: { n: 'Glacier Titanium', d: 'Ice-blue titanium. Huge, stable and spinny.', v: 1.065, sp: 1.12, la: 0, fg: .32, pf: .3, col: [.55, .82, .95], acc: [.95, .98, 1] },
+  gold: { n: 'Golden Legend', d: 'The best clubs in the game. Earn them.', v: 1.08, sp: 1.15, la: 0, fg: .4, pf: .4, col: [.95, .74, .18], acc: [1, .95, .7] },
+};
 // lie effects on the next shot: ball speed, spin, extra launch
 const LIES = {
   [S_TEE]: { v: 1, sp: 1, la: 0 }, [S_FAIR]: { v: 1, sp: 1, la: 0 }, [S_FRINGE]: { v: .97, sp: .9, la: 0 },
@@ -706,7 +858,7 @@ function aero(v, w, wind, ws, out) {
 // Build the launch state of a shot.
 // p: {club, power, yaw (rad, 0 = +z, positive turns left), curve (-1 draw .. 1 fade), strike (-1 low on ball/high launch .. 1 top), face (deg, + = open/right), lie}
 function makeShot(pos, p) {
-  const c = CLUBS[p.club], lie = LIES[p.lie] || LIES[S_FAIR];
+  const c = CLUBS[p.club], lie = LIES[p.lie] || LIES[S_FAIR], cs = CSETS[p.cs] || CSETS.std;
   const D = Math.PI / 180;
   if (c.putt) {
     const yaw = p.yaw - (p.face * 0.35 + (p.start || 0)) * D;
@@ -715,9 +867,9 @@ function makeShot(pos, p) {
   }
   let lv = lie.v; if (p.lie === S_SAND && p.club >= 8) lv = .88; if (p.lie === S_SAND && p.club < 3) lv = .6; if (p.lie === S_ROUGH && p.club === 0) lv = .78;
   const pw = p.power;
-  const v0 = c.v * pw * lv * (1 - 0.03 * Math.abs(p.strike)) * (pw > 1 ? 1 - (pw - 1) * 0.6 : 1);
-  const la = (c.la + lie.la - p.strike * 2.5 + (pw < 0.7 ? (pw - 0.7) * 4 : 0)) * D;
-  const spin = c.sp * lie.sp * (1 - p.strike * 0.25) * (0.55 + 0.45 * Math.min(pw, 1)) * RPM;
+  const v0 = c.v * cs.v * pw * lv * (1 - 0.03 * Math.abs(p.strike)) * (pw > 1 ? 1 - (pw - 1) * 0.6 : 1);
+  const la = (c.la + cs.la + lie.la - p.strike * 2.5 + (pw < 0.7 ? (pw - 0.7) * 4 : 0)) * D;
+  const spin = c.sp * (1 + (cs.sp - 1) * (.3 + .7 * p.club / 11)) * lie.sp * (1 - p.strike * 0.25) * (0.55 + 0.45 * Math.min(pw, 1)) * RPM;
   const yaw = p.yaw + (p.curve * 3 - p.face * 0.8 - (p.start || 0)) * D;
   const tilt = -(p.curve * 11 + p.face * 2.4 + (p.bend || 0) * 11) * D;
   const dir = [Math.sin(yaw), 0, Math.cos(yaw)], right = [-Math.cos(yaw), 0, Math.sin(yaw)];
@@ -839,7 +991,7 @@ function simulate(H, st, o) {
       if (s === S_OB) { outcome = 'ob'; ev.push({ t, k: 'ob' }); break; }
       if (gh < WATER) { outcome = 'water'; ev.push({ t, k: 'splash', x: p[0], z: p[2] }); p[1] = WATER; break; }
       lastDry[0] = p[0]; lastDry[1] = p[2];
-      const n = H.normal(p[0], p[2]), sp = SP[s];
+      const n = H.normal(p[0], p[2]), sp = SP[s], rl = H.roll ? H.roll(s) : sp.roll;
       const vn = dot(v, n); v[0] -= vn * n[0]; v[1] -= vn * n[1]; v[2] -= vn * n[2];
       const gt = [G * n[1] * n[0], -G + G * n[1] * n[1], G * n[1] * n[2]];
       const spd = v3len(v), gtl = v3len(gt) * 5 / 7;
@@ -855,11 +1007,11 @@ function simulate(H, st, o) {
           ev.push({ t, k: 'lip' });
         }
       } else if (dc < CUP_R + BR * 0.6 && spd < 0.3) { outcome = 'holed'; ev.push({ t, k: 'cup' }); p[0] = pin.x; p[2] = pin.z; p[1] = pin.y - 0.06; if (rec) path.push(p[0], p[1], p[2]); break; }
-      if (spd < 0.03 && gtl < sp.roll * 1.15) break;
-      const inv = spd > 1e-6 ? sp.roll / spd : 0;
+      if (spd < 0.03 && gtl < rl * 1.15) break;
+      const inv = spd > 1e-6 ? rl / spd : 0;
       const ax = gt[0] * 5 / 7 - v[0] * inv, ay = gt[1] * 5 / 7 - v[1] * inv, az = gt[2] * 5 / 7 - v[2] * inv;
       const nx = v[0] + ax * dt, ny = v[1] + ay * dt, nz = v[2] + az * dt;
-      if (spd > 1e-6 && nx * v[0] + ny * v[1] + nz * v[2] < 0 && gtl < sp.roll * 1.15) break;
+      if (spd > 1e-6 && nx * v[0] + ny * v[1] + nz * v[2] < 0 && gtl < rl * 1.15) break;
       v[0] = nx; v[1] = ny; v[2] = nz;
       p[0] += v[0] * dt; p[2] += v[2] * dt; p[1] = H.height(p[0], p[2]) + BR;
     }
@@ -1008,6 +1160,69 @@ function addCyl(o, x, y, z, r, h, seg, col) {
   }
 }
 
+// oriented box: centre c, half sizes, yaw about y; outward normals
+function hexC(h, k) { return [parseInt(h.slice(1, 3), 16) / 255 * k, parseInt(h.slice(3, 5), 16) / 255 * k, parseInt(h.slice(5, 7), 16) / 255 * k]; }
+function addBox(o, c, hx, hy, hz, yaw, col, colTop) {
+  const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+  const P = (x, y, z) => [c[0] + x * ca + z * sa, c[1] + y, c[2] - x * sa + z * ca];
+  const v = [P(-hx, -hy, -hz), P(hx, -hy, -hz), P(hx, hy, -hz), P(-hx, hy, -hz), P(-hx, -hy, hz), P(hx, -hy, hz), P(hx, hy, hz), P(-hx, hy, hz)];
+  const F = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3], [1, 2, 6, 5], [3, 7, 6, 2], [0, 1, 5, 4]];
+  F.forEach((f, i) => { const cc = i === 4 && colTop ? colTop : col; pushTriOut(o, v[f[0]], v[f[1]], v[f[2]], cc, c); pushTriOut(o, v[f[0]], v[f[2]], v[f[3]], cc, c); });
+}
+function pushTriOut(o, a, b, c, col, ctr) {
+  const n = cross(sub(b, a), sub(c, a));
+  if (dot(n, sub(a, ctr)) < 0) pushTri(o, a, c, b, col); else pushTri(o, a, b, c, col);
+}
+// prism along a local axis (wheels, posts lying down): centre c, axis unit vector ax, radius, half length
+function addPrism(o, c, ax, r, hl, seg, col) {
+  const up = Math.abs(ax[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = nrm(cross(ax, up)), w = cross(ax, u);
+  const pt = (a, s) => add(add(c, scl(ax, s * hl)), add(scl(u, Math.cos(a) * r), scl(w, Math.sin(a) * r)));
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
+    pushTriOut(o, pt(a0, -1), pt(a1, -1), pt(a1, 1), col, c); pushTriOut(o, pt(a0, -1), pt(a1, 1), pt(a0, 1), col, c);
+    pushTriOut(o, add(c, scl(ax, hl)), pt(a0, 1), pt(a1, 1), col.map(v => v * 1.25), add(c, scl(ax, hl * .5)));
+    pushTriOut(o, add(c, scl(ax, -hl)), pt(a1, -1), pt(a0, -1), col.map(v => v * 1.25), add(c, scl(ax, -hl * .5)));
+  }
+}
+// a parked golf cart facing yaw
+function addCart(o, x, y, z, yaw) {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const white = [.93, .93, .9], seat = [.52, .36, .24], dark = [.1, .1, .11], roof = [.95, .95, .93];
+  addBox(o, L(0, .55, 0), .62, .18, 1.2, yaw, white);
+  addBox(o, L(0, .82, .78), .6, .12, .42, yaw, white);
+  addBox(o, L(0, .78, -.15), .55, .08, .32, yaw, seat);
+  addBox(o, L(0, 1.05, -.48), .55, .25, .06, yaw, seat);
+  addBox(o, L(0, .95, -.95), .55, .22, .25, yaw, white);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) addPrism(o, L(sx * .62, .25, sz * .78), [ca, 0, -sa], .25, .09, 8, dark);
+  for (const sx of [-1, 1]) { addBox(o, L(sx * .55, 1.45, .55), .025, .7, .025, yaw, dark); addBox(o, L(sx * .55, 1.45, -.75), .025, .7, .025, yaw, dark); }
+  addBox(o, L(0, 2.17, -.08), .7, .04, 1.05, yaw, roof);
+  addBox(o, L(0, 1.6, .58), .52, .32, .015, yaw, [.62, .74, .8]);
+  // bag on the back
+  addPrism(o, L(.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.12, .26, .5]);
+  addPrism(o, L(-.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.55, .12, .12]);
+}
+function addClubhouse(o, x, y, z, yaw) {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const wall = [.9, .86, .76], trim = [.97, .96, .93], roofC = [.32, .2, .16], glass = [.16, .24, .32], stone = [.55, .52, .48];
+  addBox(o, L(0, .4, 0), 13.4, .6, 6.6, yaw, stone);
+  addBox(o, L(0, 3.6, 0), 12, 2.6, 5.4, yaw, wall);
+  // gable roof
+  const r0 = L(-12.8, 6.2, -6.2), r1 = L(12.8, 6.2, -6.2), r2 = L(12.8, 6.2, 6.2), r3 = L(-12.8, 6.2, 6.2), rt0 = L(-12.8, 9.6, 0), rt1 = L(12.8, 9.6, 0), ctr = L(0, 7, 0);
+  pushTriOut(o, r0, r1, rt1, roofC, ctr); pushTriOut(o, r0, rt1, rt0, roofC, ctr); pushTriOut(o, r3, r2, rt1, roofC.map(v => v * 1.15), ctr); pushTriOut(o, r3, rt1, rt0, roofC.map(v => v * 1.15), ctr);
+  pushTriOut(o, L(-12, 6.2, -5.4), L(-12, 6.2, 5.4), L(-12, 9.1, 0), wall, ctr); pushTriOut(o, L(12, 6.2, -5.4), L(12, 6.2, 5.4), L(12, 9.1, 0), wall, ctr);
+  addBox(o, L(7, 9.6, -1.5), .7, 1.6, .7, yaw, stone);
+  // windows and door on the front (+z local)
+  for (let i = -4; i <= 4; i++) { if (i === 0) continue; addBox(o, L(i * 2.6, 3.9, 5.45), .8, 1, .06, yaw, glass); addBox(o, L(i * 2.6, 2.8, 5.5), .95, .08, .1, yaw, trim); }
+  addBox(o, L(0, 2.6, 5.45), 1, 1.6, .06, yaw, [.36, .22, .14]);
+  // porch with columns
+  addBox(o, L(0, 1.1, 7.6), 8, .12, 2, yaw, trim);
+  addBox(o, L(0, 4.6, 7.6), 8.4, .14, 2.2, yaw, trim);
+  for (let i = -3; i <= 3; i++) addPrism(o, L(i * 2.6, 2.85, 9.2), [0, 1, 0], .16, 1.7, 8, trim);
+  // flagpole
+  addPrism(o, L(-14, 5, 9), [0, 1, 0], .07, 5, 6, [.85, .85, .85]);
+  const f0 = L(-14, 9.8, 9), f1 = L(-14, 8.6, 9), f2 = L(-16.2, 9.4, 9);
+  pushTri(o, f0, f1, f2, [.9, .2, .16]); pushTri(o, f0, f2, f1, [.9, .2, .16]);
+}
 // ---- course painting ----
 let NOISE_TILE = null;
 function noiseTile() {
@@ -1050,6 +1265,12 @@ function paintCourse(H, sun) {
   lx.globalCompositeOperation = 'source-atop';
   for (let z = H.minZ; z < H.maxZ; z += 24) { lx.fillStyle = 'rgba(255,255,220,.075)'; lx.fillRect(H.minX, z, H.maxX - H.minX, 12); lx.fillStyle = 'rgba(0,40,0,.05)'; lx.fillRect(H.minX, z + 12, H.maxX - H.minX, 12); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(L, 0, 0); world(x);
+  if (H.cartPath) {
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(40,40,30,.35)'; x.lineWidth = 3.4; x.beginPath(); H.cartPath.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+    x.strokeStyle = ST.mesa ? '#cdbf9f' : '#b4afa2'; x.lineWidth = 2.6; x.stroke();
+  }
+  if (ST.snow) for (let i = 0; i < 90; i++) { const px = H.minX + R() * (H.maxX - H.minX), pz = H.minZ + R() * (H.maxZ - H.minZ); if (H.playDist(px, pz) < 75) continue; x.fillStyle = 'rgba(240,245,250,.85)'; x.beginPath(); x.ellipse(px, pz, 4 + R() * 12, 3 + R() * 8, R() * 3, 0, 6.29); x.fill(); }
   for (const p of d.ponds) { x.fillStyle = ST.mud; x.beginPath(); x.ellipse(p[0], p[1], p[2] * .85, p[3] * .85, p[4] || 0, 0, 6.29); x.fill(); }
   for (const k of d.creeks) { x.strokeStyle = ST.mud; x.lineWidth = k.w * .6; x.beginPath(); k.pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); }
   if (d.ponds.length) { const gf = 1 + 11 / Math.min(g.rx, g.rz); x.fillStyle = ST.rough; x.beginPath(); x.ellipse(g.x, g.z, (g.rx + 1.5) * gf, (g.rz + 1.5) * gf, g.rot, 0, 6.29); x.fill(); }
@@ -1115,6 +1336,7 @@ function buildScene(H, T) {
       const col = ST.autumn ? [.1 * sh, .26 * sh, .14 * sh] : [.11 * sh, .30 * sh, .15 * sh], col2 = [col[0] * 1.15, col[1] * 1.15, col[2] * 1.15], rot = R() * 6;
       addCone(o, t.x, t.y, t.z, t.r, t.h * .22, t.h * .78, 7, col, rot);
       addCone(o, t.x, t.y, t.z, t.r * .72, t.h * .52, t.h, 7, col2, rot + .4);
+      if (ST.snow) addCone(o, t.x, t.y, t.z, t.r * .34, t.h * .82, t.h * 1.01, 7, [.9, .93, .97], rot + .2);
     } else if (t.type === 1) {
       addCyl(o, t.x, t.y, t.z, .28, t.h * .5, 5, [.33 * sh, .23 * sh, .15 * sh]);
       const col = ST.autumn ? AUT[Math.floor(t.c * AUT.length) % AUT.length].map(v => v * (.85 + R() * .3)) : ST.mesa ? [.42 + .1 * t.c, .46 + .08 * t.c, .22] : [.2 + .12 * t.c, .40 + .12 * t.c, .14];
@@ -1146,6 +1368,13 @@ function buildScene(H, T) {
         addCyl(o, t.x + ca * .35, ay, t.z + sa * .35, .26, .25, 6, cc);
         for (let s = 0; s < 4; s++) addCyl(o, t.x + ca * (.4 + s * .17), ay + s * .05, t.z + sa * (.4 + s * .17), .26, .3, 6, cc);
         addCyl(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, 6, cc); addCone(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, ah + .25, 6, cc, 0);
+      }
+    } else if (t.type === 6) {
+      // gorse: dense dark bush flecked with yellow flowers
+      const cy = t.y + t.cy, base = [.2 * sh, .32 * sh, .12 * sh];
+      for (const tri of ICO1) {
+        const pts = tri.map(p => { const j = 1 + (hash2(Math.round(p[0] * 50), Math.round(p[1] * 50) + Math.round(p[2] * 50) * 7, Math.round(t.x * 5)) - .5) * .35; return [t.x + p[0] * t.r * j, cy + p[1] * t.r * .75 * j, t.z + p[2] * t.r * j]; });
+        pushTri(o, pts[0], pts[1], pts[2], R() < .22 ? [.95, .78, .14] : base);
       }
     } else if (t.type === 5) {
       // coast redwood: flared, tapering red trunk with high, layered canopy
@@ -1187,18 +1416,69 @@ function buildScene(H, T) {
       addCyl(o, pr.x, y - .5, pr.z, 4, .8, 12, [.6, .6, .58]);
     }
   }
+  // dry-stone walls
+  for (const wl of H.def.walls) for (let i = 1; i < wl.length; i++) {
+    const a = wl[i - 1], b = wl[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    for (let d = 0; d < L; d += 1.15) {
+      const px = a[0] + (b[0] - a[0]) * d / L, pz = a[1] + (b[1] - a[1]) * d / L, gy = H.height(px, pz);
+      if (gy < WATER + .2) continue;
+      for (let k = 0; k < 2; k++) { const sh = .8 + R() * .3; addBox(o, [px + (R() - .5) * .1, gy + .22 + k * .42, pz], .34 + R() * .08, .2 + R() * .03, .55, yaw + (R() - .5) * .2, [.5 * sh, .49 * sh, .45 * sh]); }
+    }
+  }
+  // tee furniture: markers, bench, ball washer, hole sign
+  { const tx = H.tee.x, ty = H.tee.y, tc = ST.teeCol || [.15, .35, .85];
+    for (const sx of [-1, 1]) { addBox(o, [tx + sx * 3.6, ty + .12, 3.4], .14, .12, .14, .3, tc); }
+    const by = H.height(tx - 9, -5);
+    addBox(o, [tx - 9, by + .45, -5], 1, .05, .22, 0, [.5, .33, .2]); addBox(o, [tx - 9, by + .75, -5.2], 1, .2, .04, 0, [.5, .33, .2]);
+    for (const sx of [-1, 1]) addBox(o, [tx - 9 + sx * .85, by + .22, -5], .05, .22, .2, 0, [.15, .15, .16]);
+    const wy = H.height(tx + 8, -2.5);
+    addPrism(o, [tx + 8, wy + .5, -2.5], [0, 1, 0], .045, .5, 6, [.18, .3, .2]); addBox(o, [tx + 8, wy + 1.08, -2.5], .14, .12, .1, 0, tc);
+    const sy = H.height(tx - 7.5, -2.5);
+    for (const sx of [-1, 1]) addPrism(o, [tx - 7.5 + sx * .55, sy + .55, -2.5], [0, 1, 0], .04, .55, 6, [.3, .22, .14]);
+    addBox(o, [tx - 7.5, sy + 1.25, -2.5], .75, .42, .05, Math.PI, [.12, .3, .2]);
+  }
+  // cart (on the path when there is one) and clubhouse on opening holes
+  if (H.cartPath && H.cartPath.length > 2) { const p = H.cartPath[1], q = H.cartPath[2], yw = Math.atan2(q[0] - p[0], q[1] - p[1]); addCart(o, p[0], H.height(p[0], p[1]), p[1], yw); }
+  else if (!ST.ocean) addCart(o, H.tee.x - 13, H.height(H.tee.x - 13, -9), -9, .4);
+  if (H.opener) { const cx0 = H.tee.x + 30, cz0 = -36; addClubhouse(o, cx0, H.height(cx0, cz0) - .3, cz0, -.25); }
+  // yardage posts (red 100, white 150, blue 200 yds to the green)
+  for (const [yd, col] of [[100, [.85, .15, .12]], [150, [.95, .95, .95]], [200, [.15, .3, .85]]]) {
+    const dd = H.length - yd / M2Y; if (dd < 60) continue;
+    const pa = (() => { const pl = H.play; let acc = 0; for (let i = 1; i < pl.length; i++) { const a = pl[i - 1], b = pl[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc + l >= dd) { const t = (dd - acc) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])]; } acc += l; } return null; })();
+    if (!pa) continue;
+    let off = 0; for (let k = 0; k < 40 && H.fairDist(pa[0] - Math.cos(pa[2]) * off, pa[1] + Math.sin(pa[2]) * off) < 1.5; k++) off += 1;
+    const px = pa[0] - Math.cos(pa[2]) * (off + 1.5), pz = pa[1] + Math.sin(pa[2]) * (off + 1.5), py = H.height(px, pz);
+    if (py < WATER + .2) continue;
+    addPrism(o, [px, py + .35, pz], [0, 1, 0], .06, .35, 6, [.95, .95, .95]); addPrism(o, [px, py + .78, pz], [0, 1, 0], .075, .08, 6, col);
+  }
+  // grass tufts along the edges of play
+  { const TR = mulberry(H.idx * 31 + 7), base = ST.tuft || [hexC(ST.rough, 1.15), hexC(ST.rough, .85)], tall = ST.ocean ? 2 : ST.mesa ? 1.2 : 1, n = ST.redwood ? 0 : 1600;
+    for (let i = 0, made = 0; i < n * 5 && made < n; i++) {
+      const px = H.minX + 14 + TR() * (H.maxX - H.minX - 28), pz = H.minZ + 12 + TR() * (H.maxZ - H.minZ - 24), fd = H.fairDist(px, pz);
+      if (fd < .8 || fd > 30 || TR() > 1 - fd / 40) continue;
+      if (H.surface(px, pz) !== S_ROUGH || Math.sqrt(H.greenQ(px, pz, 1.5)) < 1.15) continue;
+      const py = H.height(px, pz); if (py < WATER + .2) continue;
+      made++; const col = base[made % 2], hgt = (.28 + TR() * .4) * tall;
+      for (let k = 0; k < 3; k++) { const a = TR() * 6.28, ca = Math.cos(a) * .09, sa = Math.sin(a) * .09, lx = Math.cos(a + 1.6) * hgt * .35, lz = Math.sin(a + 1.6) * hgt * .35;
+        pushTri(o, [px - ca, py, pz - sa], [px + ca, py, pz + sa], [px + lx, py + hgt, pz + lz], col.map(v => v * (.9 + k * .08))); }
+    }
+  }
   // mountains ring
   const cx = (H.minX + H.maxX) / 2, cz = H.maxZ * .45, seg = 120;
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
     const hgt = ST.mesa ? (a => { const n = 0.5 + 0.5 * vnoise(Math.cos(a) * 4 + 10, Math.sin(a) * 4 + 10, 4); return 40 + 150 * sstep(.42, .5, n) + 15 * vnoise(a * 30, 2, 5); })
+      : ST.snow ? (a => 120 + 280 * (0.5 + 0.5 * vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 60 * Math.abs(vnoise(a * 14, 1, 5)))
       : ST.ocean ? (a => 20 + 90 * Math.max(0, vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 15 * vnoise(a * 9, 1, 5))
       : (a => 70 + 160 * (0.5 + 0.5 * vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 40 * vnoise(a * 9, 1, 5));
     const r0 = 760, r1 = 1100;
     const b0 = [cx + Math.cos(a0) * r0, -3, cz + Math.sin(a0) * r0], b1 = [cx + Math.cos(a1) * r0, -3, cz + Math.sin(a1) * r0];
     const t0 = [cx + Math.cos(a0) * r1, hgt(a0), cz + Math.sin(a0) * r1], t1 = [cx + Math.cos(a1) * r1, hgt(a1), cz + Math.sin(a1) * r1];
     const col = ST.mtn.map((v, i) => v * .6 + T.mtn[i] * .4);
-    pushTri(o, b0, b1, t0, col); pushTri(o, b1, t1, t0, col);
+    if (ST.snow) {
+      const m0 = lerp3(b0, t0, .6), m1 = lerp3(b1, t1, .6), sc_ = [.9, .93, .97].map((v, i) => v * .8 + T.fog[i] * .2);
+      pushTri(o, b0, b1, m0, col); pushTri(o, b1, m1, m0, col); pushTri(o, m0, m1, t0, sc_); pushTri(o, m1, t1, t0, sc_);
+    } else { pushTri(o, b0, b1, t0, col); pushTri(o, b1, t1, t0, col); }
   }
   // ground frame beyond the course
   const gy = -3, F = 1600, gc = ST.far.map((v, i) => v * .6 + T.far[i] * .4);
@@ -1495,11 +1775,24 @@ function buildGolfer(o, g) {
   // club
   const tip = add(hand, scl(cdir, L));
   tube(o, sub(hand, scl(cdir, .05)), add(hand, scl(cdir, .24)), .014, .012, [.1, .1, .1], false);
-  tube(o, add(hand, scl(cdir, .24)), tip, .008, .006, [.78, .79, .82], false);
+  const CSx = g.cs && g.cs !== 'std' && typeof CSETS !== 'undefined' ? CSETS[g.cs] : null;
+  tube(o, add(hand, scl(cdir, .24)), tip, .008, .006, CSx ? CSx.acc : [.78, .79, .82], false);
   const hd0 = nrm(sub(d, scl(cdir, dot(d, cdir)))), hs = cross(cdir, hd0);
-  if (putt) ellip(o, tip, hd0, cdir, hs, .055, .015, .022, [.25, .25, .28]);
-  else if (g.club < 3) ellip(o, add(tip, scl(hs, -.02)), hd0, cdir, hs, .05, .03, .055, [.14, .14, .16]);
-  else ellip(o, tip, hd0, cdir, hs, .038, .022, .01, [.82, .83, .86]);
+  if (putt) ellip(o, tip, hd0, cdir, hs, .055, .015, .022, CSx ? CSx.col.map(v => v * .7) : [.25, .25, .28]);
+  else if (g.club < 3) ellip(o, add(tip, scl(hs, -.02)), hd0, cdir, hs, .05, .03, .055, CSx ? CSx.col : [.14, .14, .16]);
+  else ellip(o, tip, hd0, cdir, hs, .038, .022, .01, CSx ? CSx.col.map(v => .45 + v * .55) : [.82, .83, .86]);
+  // golf bag on its stand, behind the golfer
+  if (g.bag) {
+    const bc = CSx ? CSx.col : [.14, .2, .36], ba = CSx ? CSx.acc : [.95, .95, .95];
+    const b0 = [G[0] - F[0] * .9 - d[0] * 1.1, g.bagY != null ? g.bagY : g.gy, G[2] - F[2] * .9 - d[2] * 1.1];
+    const lean = sub(scl(d, .28), scl(F, .05)), top = add(add(b0, [0, .92, 0]), lean);
+    tube(o, add(b0, [0, .05, 0]), top, .13, .14, bc, true);
+    tube(o, lerp3(b0, top, .12), lerp3(b0, top, .2), .145, .145, ba, false);
+    tube(o, lerp3(b0, top, .78), lerp3(b0, top, .86), .15, .15, ba, false);
+    for (const sx of [-1, 1]) tube(o, lerp3(b0, top, .62), add(add(b0, scl(d, -.38)), scl(F, sx * .2)), .012, .012, [.15, .15, .15], false);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, off = add(scl(d, Math.cos(a) * .07), scl(F, Math.sin(a) * .07)), sb = add(top, off), st = add(add(sb, [0, .16 + (k % 3) * .05, 0]), scl(lean, .2));
+      tube(o, sb, st, .007, .007, [.1, .1, .1], false); ball9(o, st, k < 2 ? .045 : .03, k < 2 ? (CSx ? CSx.col : [.12, .12, .14]) : [.9, .9, .92]); }
+  }
   // neck, head, face, cap
   const neckTop = add(add(C, scl(sp, .12)), scl(sfw, .03));
   tube(o, sub(C, scl(sp, .02)), neckTop, .05, .045, col.skin);
@@ -1560,20 +1853,28 @@ const S = {
 };
 const REAL = () => (S.cfg.mode || 'real') === 'real';
 let CARRY = [];
+const CARRYS = {};
+function carryTab(cs) {
+  cs = CSETS[cs] ? cs : 'std';
+  if (!CARRYS[cs]) { const t = []; for (let i = 0; i < 12; i++) { const r = simulate(FLAT, makeShot([0, 0, 0], { club: i, power: 1, yaw: 0, curve: 0, strike: 0, face: 0, lie: S_FAIR, cs }), { rec: false, toLand: true }); t[i] = r.carry; } CARRYS[cs] = t; }
+  return CARRYS[cs];
+}
+const pcs = P => (P && CSETS[P.cs]) ? P.cs : 'std';
 const powerCache = new Map();
-function solvePower(club, dist, lie, strike) {
-  const key = club + '|' + Math.round(dist * 2) + '|' + lie + '|' + strike.toFixed(2);
+function solvePower(club, dist, lie, strike, cs) {
+  cs = cs || pcs(curP());
+  const key = cs + '|' + club + '|' + Math.round(dist * 2) + '|' + lie + '|' + strike.toFixed(2);
   if (powerCache.has(key)) return powerCache.get(key);
   let lo = .08, hi = 1;
   for (let i = 0; i < 14; i++) {
-    const m = (lo + hi) / 2, st = makeShot([0, 0, 0], { club, power: m, yaw: 0, curve: 0, strike, face: 0, lie });
+    const m = (lo + hi) / 2, st = makeShot([0, 0, 0], { club, power: m, yaw: 0, curve: 0, strike, face: 0, lie, cs });
     const r = simulate(FLAT, st, { rec: false, toLand: true });
     if ((r.carry || 0) < dist) lo = m; else hi = m;
   }
   const v = (lo + hi) / 2; powerCache.set(key, v); return v;
 }
 function lieV(lie, club) { const L = LIES[lie] || LIES[S_FAIR]; let v = L.v; if (lie === S_SAND && club >= 8) v = .88; if (lie === S_SAND && club < 3) v = .6; if (lie === S_ROUGH && club === 0) v = .78; return v; }
-function carryOf(club, lie) { return CARRY[club] * Math.pow(lieV(lie, club), 1.6); }
+function carryOf(club, lie, cs) { return carryTab(cs || pcs(curP()))[club] * Math.pow(lieV(lie, club), 1.6); }
 function curP() { return S.players[S.cur]; }
 function themeFor(tod, ci) {
   const T = THEMES[tod] || THEMES.gold, c = COURSES[ci] || COURSES[0], st = STYLES[HOLES[c.holes[0]].st || 'classic'];
@@ -1628,7 +1929,7 @@ function updatePlan() {
   const dh = H.height(tx, tz) - b[1];
   a.preview = null; a.land = null;
   if (CLUBS[a.club].putt) {
-    const dec = SP[P.lie].roll;
+    const dec = H.roll(P.lie);
     const plays = Math.max(.1, a.dist + dh * (G * 5 / 7) / dec);
     const range = puttRange(plays);
     a.puttMax = Math.sqrt(2 * dec * range); a.range = range; a.plays = plays;
@@ -1643,14 +1944,14 @@ function updatePlan() {
     a.plan = plays >= full ? 1 : solvePower(a.club, plays, P.lie, a.strike);
     if (a.autoPow !== false) a.power = a.plan;
     if (REAL()) {
-      const fr = simulate(FLAT, makeShot([0, 0, 0], { club: a.club, power: a.power, yaw: 0, curve: 0, strike: a.strike, face: 0, lie: P.lie }), { rec: false, toLand: true });
+      const fr = simulate(FLAT, makeShot([0, 0, 0], { club: a.club, power: a.power, yaw: 0, curve: 0, strike: a.strike, face: 0, lie: P.lie, cs: pcs(P) }), { rec: false, toLand: true });
       a.carry = fr.carry || 0; a.land = [tx, H.height(tx, tz), tz]; a.tgtLabel = yds(a.dist) + ' to target';
       const pts = [], n = Math.max(2, Math.ceil(a.dist / 2));
       for (let i = 1; i <= n; i++) { const dd = a.dist * i / n, x = b[0] + Math.sin(a.yaw) * dd, z = b[2] + Math.cos(a.yaw) * dd; pts.push(x, Math.max(H.height(x, z), WATER) + .05, z); }
       a.preview = pts; S.planDirty = false; hud(); return;
     }
     a.tgtLabel = null;
-    const st = makeShot(b, { club: a.club, power: a.power, yaw: a.yaw, curve: a.curve, strike: a.strike, face: 0, lie: P.lie });
+    const st = makeShot(b, { club: a.club, power: a.power, yaw: a.yaw, curve: a.curve, strike: a.strike, face: 0, lie: P.lie, cs: pcs(P) });
     const r = simulate(H, st, { rec: true, toLand: true, maxT: 15 });
     a.preview = r.path; a.land = r.land ? [r.land[0], r.land[1], r.land[2]] : null; a.carry = r.carry;
   }
@@ -1696,6 +1997,9 @@ const SFX = {
     });
   },
   groan() { this.run((c, t) => nz(c, t, 1.3, 'lowpass', 900, 220, .18, .6)); },
+  pop() { this.run((c, t) => { nz(c, t, .5, 'lowpass', 1800, 120, .35, .4); tone(c, t, .2, 'sine', 160, 60, .2); }); },
+  ach() { this.run((c, t) => { [660, 880, 1320].forEach((f, i) => tone(c, t + i * .09, .18, 'triangle', f, f, .12)); }); },
+  level() { this.run((c, t) => { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(c, t + i * .1, .3, 'triangle', f, f, .13); tone(c, t + i * .1, .3, 'sine', f * 2, f * 2, .04); }); }); },
 };
 function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
 
@@ -1862,7 +2166,9 @@ function ballPos() {
 function hit(power, face, shape) {
   const P = curP(), a = S.aim, putt = !!CLUBS[a.club].putt;
   if (power > 1) face *= 1 + (power - 1) * 5;
-  const prm = { club: a.club, power, yaw: a.yaw, curve: putt ? 0 : a.curve, strike: putt ? 0 : a.strike, face, lie: P.lie, puttMax: a.puttMax, start: shape ? shape.start : 0, bend: shape ? shape.bend : 0, name: shape ? shape.name : '', th0: S.animTh < -.3 ? S.animTh : swingTop(putt, power) };
+  const cs = CSETS[pcs(P)], fg = putt ? cs.pf : cs.fg;
+  face *= 1 - fg;
+  const prm = { club: a.club, power, yaw: a.yaw, curve: putt ? 0 : a.curve, strike: putt ? 0 : a.strike, face, lie: P.lie, puttMax: a.puttMax, start: shape ? shape.start * (1 - fg) : 0, bend: shape ? shape.bend * (1 - fg * .8) : 0, name: shape ? shape.name : '', th0: S.animTh < -.3 ? S.animTh : swingTop(putt, power), cs: pcs(P) };
   P.pow = a.power;
   if (NET.mode === 'client') { netSend({ t: 'shot', pi: S.cur, p: prm }); S.phase = 'sent'; hud(); return; }
   const seed = (Math.random() * 1e9) | 0, out = fireShot(prm, seed);
@@ -1875,7 +2181,7 @@ function fireShot(prm, seed, out) {
   const res = simulate(H, st, { wind: putt ? [0, 0, 0] : H.wind, seed });
   if (out) { res.outcome = out.outcome; res.end = out.end; res.lastDry = out.lastDry; }
   P.prev = P.ball.slice(); P.prevLie = P.lie; P.strokes++;
-  const sh = { P, res, st, t: putt ? -.34 : -.28, putt, club: prm.club, power: prm.power, face: prm.face, shape: prm.name || '', evi: 0, hold: 0, fast: false, eye0: CS.eye.slice(), th0: prm.th0 || swingTop(putt, prm.power), yaw: prm.yaw, ball0: P.prev.slice(), hitDone: false };
+  const sh = { lie0: P.prevLie, P, res, st, t: putt ? -.34 : -.28, putt, club: prm.club, power: prm.power, face: prm.face, shape: prm.name || '', evi: 0, hold: 0, fast: false, eye0: CS.eye.slice(), th0: prm.th0 || swingTop(putt, prm.power), yaw: prm.yaw, ball0: P.prev.slice(), hitDone: false };
   if (!putt && res.land && res.carry > 70) {
     const l = res.land, d = nrm([l[0] - st.p[0], 0, l[2] - st.p[2]]), rt = [-d[2], 0, d[0]];
     const clear = q => { if (q[0] < H.minX + 15 || q[0] > H.maxX - 15 || q[2] < H.minZ + 15 || q[2] > H.maxZ - 15) return false; for (const t of H.treesAt(q[0], q[2])) if (hyp(t.x - q[0], t.z - q[2]) < t.r + 4) return false; for (const t of H.treesAt((q[0] + l[0]) / 2, (q[2] + l[2]) / 2)) if (hyp(t.x - (q[0] + l[0]) / 2, t.z - (q[2] + l[2]) / 2) < t.r + 2) return false; return true; };
@@ -1906,8 +2212,8 @@ function updateFlight(dt) {
   const drama = r.outcome === 'holed' || r.minCup < .5;
   if (!sh.fast && drama && dc < 2.5 && onG) ts = .35;
   sh.t = Math.min(sh.t + dt * ts, r.t);
-  if (!sh.hitDone && sh.t >= 0) { sh.hitDone = true; SFX.hit(Math.min(1, sh.power), sh.putt); buzz(sh.putt ? 10 : 25); }
-  while (sh.evi < r.ev.length && r.ev[sh.evi].t <= sh.t) onEvent(r.ev[sh.evi++]);
+  if (!sh.hitDone && sh.t >= 0) { sh.hitDone = true; SFX.hit(Math.min(1, sh.power), sh.putt); buzz(sh.putt ? 10 : 25); fxImpact(sh); }
+  while (sh.evi < r.ev.length && r.ev[sh.evi].t <= sh.t) { const e = r.ev[sh.evi++]; onEvent(e); fxEvent(e, ballPos()); }
   b = ballPos();
   // camera
   const k = 1 - Math.exp(-dt * 3.2), bk = 1 - Math.exp(-dt * 9);
@@ -1949,7 +2255,7 @@ function finishShot() {
   if (S.phase !== 'flight') return;
   S.phase = 'result'; $('skip').classList.add('hide');
   // keep tracer
-  if (!sh.putt) { const n = Math.floor(((r.land ? r.land[3] : r.t)) * 60); S.lastTracer = r.path.slice(0, Math.max(6, (n + 1) * 3)); S.tracerFade = 1; }
+  if (!sh.putt) { const n = Math.floor(((r.land ? r.land[3] : r.t)) * 60); S.lastTracer = r.path.slice(0, Math.max(6, (n + 1) * 3)); S.tracerFade = 1; S.lastTracerTr = P.tr; }
   let wait = 1900;
   if (r.outcome === 'holed') {
     P.done = true; P.ball = [pin.x, pin.y, pin.z];
@@ -1982,11 +2288,13 @@ function finishShot() {
     const st = sh.st, lat = r.land ? (() => { const d = [Math.sin(S.aim.yaw), Math.cos(S.aim.yaw)], v = [r.land[0] - st.p[0], r.land[2] - st.p[2]]; return -(v[0] * d[1] - v[1] * d[0]); })() : 0;
     showStats([['Ball speed', Math.round(st.v0 * 2.237) + ' mph'], ['Launch', (st.la / D2R).toFixed(1) + '°'], ['Spin', Math.round(st.spin / RPM).toLocaleString() + ' rpm'], ['Apex', yds(r.apex) + ' yds'], ['Carry', r.carry ? yds(r.carry) + ' yds' : '—'], ['Total', yds(r.total) + ' yds'], ['Offline', Math.abs(lat) < .5 ? 'on line' : yds(Math.abs(lat)) + (lat > 0 ? ' R' : ' L')]].concat(sh.shape ? [['Shape', sh.shape]] : []));
   }
+  progShot(sh, r, P);
+  if (r.outcome === 'holed' && P.strokes - H.par <= -1) fireworks(pin, P.strokes === 1 ? 9 : P.strokes - H.par <= -2 ? 6 : 3);
   if (!P.done && P.strokes >= H.par + 5) { P.done = true; P.picked = true; setTimeout(() => toast('Picked up', P.name + ' takes ' + P.strokes, 1600), wait - 200); wait += 1600; }
   S.lastSwing = { P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club };
   S.shot = null;
   hud();
-  setTimeout(() => { if (NET.mode === 'client') NET.resultDone = true; else nextTurn(); }, wait);
+  setTimeout(() => { if (NET.mode === 'client') NET.resultDone = true; else nextTurn(); }, wait / (S.dbg || 1));
 }
 
 // ---------- turns & holes ----------
@@ -2014,7 +2322,8 @@ function startHole() {
   if (S.sc) freeScene(S.sc);
   S.H = buildHole(idx, S.seed); S.sc = buildScene(S.H, S.T);
   const H = S.H;
-  for (const p of S.players) { p.ball = [H.tee.x, H.tee.y, 0]; p.lie = S_TEE; p.strokes = 0; p.done = false; p.picked = false; }
+  for (const p of S.players) { p.ball = [H.tee.x, H.tee.y, 0]; p.lie = S_TEE; p.strokes = 0; p.done = false; p.picked = false; p.sandAt = null; }
+  fxClear();
   if (S.hi === 0) S.order = S.players.map((_, i) => i);
   else { const prev = S.hi - 1; S.order = S.order.slice().sort((a, b) => S.players[a].scores[prev] - S.players[b].scores[prev]); }
   S.cur = S.order[0]; S.lastTracer = null; S.lastHuman = -1;
@@ -2057,6 +2366,7 @@ function showCard(title, btns) {
 }
 function endHole() {
   for (const p of S.players) p.scores[S.hi] = p.strokes;
+  progHole();
   const last = S.hi === S.course.holes.length - 1;
   if (NET.mode === 'host') netSend({ t: last ? 'final' : 'holeEnd', ps: netPS() });
   if (!last) showCard(`After hole ${S.hi + 1}`, [['Next hole', () => { S.hi++; if (NET.mode === 'host') netSend({ t: 'hole', hi: S.hi }); startHole(); }, true]]);
@@ -2075,6 +2385,7 @@ function finalResults() {
   const bk = S.course.name; for (const p of S.players) if (isMine(p)) { const v = totalPar(p); if (best[bk] == null || v < best[bk]) { best[bk] = v; nb = true; } }
   store.set('tracer-golf-best', best);
   if (nb) { const n = document.createElement('p'); n.className = 'best'; n.textContent = 'New personal best on ' + S.course.name + ': ' + toPar(best[bk]); body.append(n); }
+  progRoundEnd(body);
   recFinal(body);
   const bx = $('cardBtns'); bx.replaceChildren();
   const b1 = document.createElement('button'); b1.textContent = 'Main menu'; b1.onclick = () => { $('card').classList.add('hide'); toMenu(); };
@@ -2149,16 +2460,17 @@ function startRound() {
   ac();
   const cfg = S.cfg; store.set('tracer-golf-cfg', cfg);
   S.T = themeFor(cfg.tod, cfg.course); S.course = COURSES[cfg.course]; S.seed = (Math.random() * 1e6) | 0;
-  const roster = NET.mode === 'host' ? netRoster() : cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i) }));
-  S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
-  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, mode: cfg.mode || 'real', seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner, look: p.look })) }); }
+  const roster = NET.mode === 'host' ? netRoster() : cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic' }));
+  S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic' }));
+  progRoundStart();
+  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, mode: cfg.mode || 'real', seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner, look: p.look, cs: p.cs, tr: p.tr })) }); }
   S.hi = 0; $('menu').classList.add('hide'); $('hud').classList.remove('hide');
   startHole();
 }
 function toMenu() {
   if (NET.mode !== 'off') netClose();
   S.phase = 'menu'; S.shot = null; $('hud').classList.add('hide'); $('menu').classList.remove('hide'); $('card').classList.add('hide'); $('pass').classList.add('hide'); $('intro').classList.add('hide');
-  previewScene(); buildMenu();
+  previewScene(); buildMenu(); progMenu();
 }
 function previewScene() {
   S.T = themeFor(S.cfg.tod, S.cfg.course);
@@ -2169,7 +2481,7 @@ function previewScene() {
 // ---------- CPU ----------
 function puttSolve(P) {
   const H = S.H, b = P.ball, pin = H.pin, dPin = hyp(pin.x - b[0], pin.z - b[2]);
-    const dec = SP[P.lie].roll, dh = pin.y - b[1], plays = Math.max(.1, dPin + dh * (G * 5 / 7) / dec), range = puttRange(plays), vmax = Math.sqrt(2 * dec * range);
+    const dec = H.roll(P.lie), dh = pin.y - b[1], plays = Math.max(.1, dPin + dh * (G * 5 / 7) / dec), range = puttRange(plays), vmax = Math.sqrt(2 * dec * range);
     const want = dPin + .35, yaw0 = Math.atan2(pin.x - b[0], pin.z - b[2]);
     let yaw = yaw0, pw = clamp(Math.sqrt((plays + .35) / range), .05, 1), bestE = 1e9, best = [yaw, pw];
     for (let i = 0; i < 10; i++) {
@@ -2213,14 +2525,14 @@ function cpuPlan(P) {
       let yaw = tyaw, pw = reach >= td + tdh ? solvePower(c, td + tdh, P.lie, 0) : 1;
       if (tgs.length > 1 && pw > .999 && tg !== tgs[0]) continue;
       for (let it = 0; it < 3; it++) {
-        const r = simulate(H, makeShot(b, { club: c, power: pw, yaw, curve: 0, strike: 0, face: 0, lie: P.lie }), { wind: H.wind, rec: false, toLand: true });
+        const r = simulate(H, makeShot(b, { club: c, power: pw, yaw, curve: 0, strike: 0, face: 0, lie: P.lie, cs: pcs(P) }), { wind: H.wind, rec: false, toLand: true });
         if (!r.land) break;
         yaw = angN(yaw - angN(Math.atan2(r.land[0] - b[0], r.land[2] - b[2]) - tyaw));
         if (pw < 1) { const got = hyp(r.land[0] - b[0], r.land[2] - b[2]); pw = clamp(pw * Math.pow(td / Math.max(1, got), .8), .08, 1); }
       }
       let sc = 0;
       for (const [fp, fy] of [[1, 0], [1.025, .45], [.975, -.45]]) {
-        const r = simulate(H, makeShot(b, { club: c, power: Math.min(1.05, pw * fp), yaw: yaw + fy * D2R, curve: 0, strike: 0, face: 0, lie: P.lie }), { wind: H.wind, rec: false });
+        const r = simulate(H, makeShot(b, { club: c, power: Math.min(1.05, pw * fp), yaw: yaw + fy * D2R, curve: 0, strike: 0, face: 0, lie: P.lie, cs: pcs(P) }), { wind: H.wind, rec: false });
         sc += (r.outcome === 'holed' ? -20 : hyp(r.end[0] - pin.x, r.end[2] - pin.z) + (r.outcome === 'rest' ? pen[H.surface(r.end[0], r.end[2])] || 0 : 260)) / 3;
       }
       if (S.cdbg) S.cdbg.push([c, +td.toFixed(0), +pw.toFixed(2), +sc.toFixed(1)]);
@@ -2309,7 +2621,7 @@ function setupInput() {
         sw = null; S.swing = false;
         const fin = shapeOf(pts, CLUBS[S.aim.club].putt);
         $('padShape').textContent = fin.name; $('padHint').textContent = fin.slow ? 'Slow swing: a little short' : 'Drag down, then swing up';
-        hit(S.aim.power * (fin.slow ? .93 : 1) * (1 - (fin.mishit || 0)), 0, fin);
+        hit(S.aim.power * (fin.slow ? .93 : 1) * (1 - (fin.mishit || 0) * (1 - CSETS[pcs(curP())].fg)), 0, fin);
       }
     }
     drawPad();
@@ -2438,7 +2750,7 @@ function lockerUI() {
   body.replaceChildren();
   const sec = (title, el) => { const h = document.createElement('h3'); h.textContent = title; body.append(h, el); };
   const opts = (key, list) => { const d = document.createElement('div'); d.className = 'opts'; for (const [v, label] of list) { const b = document.createElement('button'); b.textContent = label; b.className = l[key] === v ? 'on' : ''; b.setAttribute('aria-pressed', l[key] === v); b.onclick = () => { l[key] = v; SFX.click(); lockerUI(); }; d.append(b); } return d; };
-  const sws = (key, list) => { const d = document.createElement('div'); d.className = 'sws'; for (const c of list) { const b = document.createElement('button'); b.style.background = c; b.className = l[key].toLowerCase() === c ? 'on' : ''; b.setAttribute('aria-label', key + ' ' + c); b.onclick = () => { l[key] = c; SFX.click(); lockerUI(); }; d.append(b); } return d; };
+  const sws = (key, list) => { const d = document.createElement('div'); d.className = 'sws'; for (const c of list) { const b = document.createElement('button'); b.style.background = c; b.className = l[key].toLowerCase() === c ? 'on' : ''; b.setAttribute('aria-label', key + ' ' + c); const lk = LK_LOCK[c] && progLvl() < LK_LOCK[c]; if (lk) { b.classList.add('lk'); b.title = 'Unlocks at level ' + LK_LOCK[c]; b.textContent = '🔒'; b.onclick = () => toast('Level ' + LK_LOCK[c], 'Reach level ' + LK_LOCK[c] + ' to wear this color', 1600); } else b.onclick = () => { l[key] = c; SFX.click(); lockerUI(); }; d.append(b); } return d; };
   sec('Top', opts('top', LK.tops)); sec('Bottoms', opts('bottom', LK.bottoms)); sec('Headwear', opts('hat', LK.hats));
   sec('Shirt color', sws('shirt', LK.shirt)); sec(l.top === 'vest' ? 'Vest and hat color' : 'Hat color', sws('accent', LK.accent));
   sec(l.bottom === 'shorts' ? 'Shorts color' : 'Pants color', sws('pants', LK.pants)); sec('Shoes', sws('shoes', LK.shoes));
@@ -2447,7 +2759,7 @@ function lockerUI() {
   store.set('tracer-golf-cfg', S.cfg);
 }
 function lockerRandom() {
-  const i = S.lockerIdx, p = S.cfg.players[i], pick = a => a[Math.floor(Math.random() * a.length)];
+  const i = S.lockerIdx, p = S.cfg.players[i], pick = a => { a = a.filter(c => typeof c !== 'string' || !LK_LOCK[c] || progLvl() >= LK_LOCK[c]); return a[Math.floor(Math.random() * a.length)]; };
   p.look = fixLook({ top: pick(LK.tops)[0], bottom: pick(LK.bottoms)[0], hat: pick(LK.hats)[0], shirt: pick(LK.shirt), accent: pick(LK.accent), pants: pick(LK.pants), shoes: pick(LK.shoes), skin: p.look.skin, hair: p.look.hair, shades: Math.random() < .3 }, i);
   SFX.click(); lockerUI();
 }
@@ -2466,7 +2778,7 @@ function lockerGolfer() {
   if (t > 1 && t <= 2) th = -2.2 * e(t - 1); else if (t > 2 && t <= 2.28) th = -2.2 * (1 - ((t - 2) / .28) ** 2);
   else if (t > 2.28 && t <= 2.75) th = 2.55 * e((t - 2.28) / .47); else if (t > 2.75 && t <= 3.6) th = 2.55; else if (t > 3.6) th = 2.55 * (1 - e(Math.min(1, (t - 3.6) / .6)));
   const p = H.play[1], yaw = Math.atan2(p[0] - H.tee.x, p[1]);
-  return { p: { look: l }, ball: [H.tee.x, H.tee.y, 1.5], yaw, th, putt: false, club: 0 };
+  return { p: { look: l }, ball: [H.tee.x, H.tee.y, 1.5], yaw, th, putt: false, club: 0, cs: i === 0 ? progSet() : 'std', bag: true };
 }
 function buildMenu() {
   const cfg = S.cfg, pl = $('plist'); pl.replaceChildren(); setTimeout(acctRow, 0);
@@ -2492,7 +2804,9 @@ function buildMenu() {
   COURSES.forEach((c, i) => {
     const b = document.createElement('button'); b.className = 'cc' + (cfg.course === i ? ' on' : '');
     const t = document.createElement('b'); t.textContent = c.name;
-    if (c.isNew) { const nw = document.createElement('span'); nw.className = 'newtag'; nw.textContent = 'New'; t.append(' ', nw); } const s = document.createElement('small'); s.textContent = c.sub + (best[c.name] != null ? ' · best ' + toPar(best[c.name]) : '');
+    if (c.isNew) { const nw = document.createElement('span'); nw.className = 'newtag'; nw.textContent = 'New'; t.append(' ', nw); }
+    if (c.hard) { const hd = document.createElement('span'); hd.className = 'newtag hard'; hd.textContent = 'Hard'; t.append(' ', hd); }
+    if (c.name === featured()) { const ft = document.createElement('span'); ft.className = 'newtag feat'; ft.textContent = '+50% XP'; t.append(' ', ft); } const s = document.createElement('small'); s.textContent = c.sub + (best[c.name] != null ? ' · best ' + toPar(best[c.name]) : '');
     const rl = document.createElement('small'); rl.className = 'recl'; const ck = REC.cache[recKey(i)];
     rl.textContent = ck ? (ck.list[0] ? '★ ' + recLine(ck.list[0]) : 'No record yet') : '';
     b.append(t, s, rl); b.onclick = () => { cfg.course = i; store.set('tracer-golf-cfg', cfg); buildMenu(); previewScene(); };
@@ -2513,7 +2827,7 @@ function netSend(m) {
   if (NET.mode === 'host') { for (const c of NET.conns.values()) try { c.send(m); } catch (e) { } }
   else if (NET.mode === 'client' && NET.host) try { NET.host.send(m); } catch (e) { }
 }
-function netRoster() { return S.cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i) })).concat(NET.remote.map(r => ({ name: r.name, type: 0, owner: r.id, look: r.look }))).slice(0, 4); }
+function netRoster() { return S.cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic' })).concat(NET.remote.map(r => ({ name: r.name, type: 0, owner: r.id, look: r.look, cs: r.cs, tr: r.tr }))).slice(0, 4); }
 class FakeEm { constructor() { this.h = {}; } on(k, f) { (this.h[k] = this.h[k] || []).push(f); return this; } emit(k, ...a) { (this.h[k] || []).forEach(f => f(...a)); } }
 class FakeConn extends FakeEm { constructor(p, id) { super(); this.p = p; this.peer = id; } send(d) { this.p.bc.postMessage({ k: 'data', from: this.p.id, to: this.peer, d: JSON.parse(JSON.stringify(d)) }); } close() { this.p.bc.postMessage({ k: 'close', from: this.p.id, to: this.peer }); } }
 class FakePeer extends FakeEm {
@@ -2739,7 +3053,7 @@ function netHostMsg(c, m) {
   if (m.t === 'hello') {
     if (NET.started) { c.send({ t: 'full', why: 'That game has already started.' }); return; }
     if (netRoster().length >= 4) { c.send({ t: 'full', why: 'That game is full (4 players).' }); return; }
-    NET.conns.set(c.peer, c); NET.remote.push({ id: c.peer, name: String(m.name || 'Friend').slice(0, 14), look: m.look && typeof m.look === 'object' ? m.look : null });
+    NET.conns.set(c.peer, c); NET.remote.push({ id: c.peer, name: String(m.name || 'Friend').slice(0, 14), look: m.look && typeof m.look === 'object' ? m.look : null, cs: CSETS[m.cs] ? m.cs : 'std', tr: TRACERS[m.tr] ? m.tr : 'classic' });
     SFX.click(); lobbyUI('host'); netLobby();
   } else if (m.t === 'shot') {
     const P = curP(); if (!P || P.owner !== c.peer || S.phase !== 'remote' || m.pi !== S.cur) return;
@@ -2775,7 +3089,7 @@ async function netJoin(code, name, kind, noRoom) {
     Object.assign(NET, { peer, me: id, mode: 'client', code, q: [] });
     const c = peer.connect('tracergolf-' + code.toLowerCase(), { reliable: true });
     NET.host = c;
-    c.on('open', () => c.send({ t: 'hello', name, look: fixLook(S.cfg.players[0] && S.cfg.players[0].look, 0) }));
+    c.on('open', () => c.send({ t: 'hello', name, look: fixLook(S.cfg.players[0] && S.cfg.players[0].look, 0), cs: progSet(), tr: progTracer() }));
     c.on('data', m => { if (m && m.t === 'lobby') { NET.joined = true; clearTimeout(fail); } netClientMsg(m); });
     c.on('close', () => { if (NET.mode === 'client') { netClose(); toMenu(); toast('Disconnected', 'The host left the game', 3200); } });
   });
@@ -2818,8 +3132,8 @@ function netTick() {
       else if (m.t === 'turn') netTurn(m);
       else if (m.t === 'roster') { netApplyPS(m.ps); hud(); }
       else if (m.t === 'shot') { if (m.pi === S.cur) fireShot(m.p, m.seed, m.out); }
-      else if (m.t === 'holeEnd') { netApplyPS(m.ps); S.phase = 'wait'; showCard(`After hole ${S.hi + 1}`, [['Waiting for the host…', () => $('card').classList.remove('hide')]]); }
-      else if (m.t === 'final') { netApplyPS(m.ps); finalResults(); }
+      else if (m.t === 'holeEnd') { netApplyPS(m.ps); progHole(); S.phase = 'wait'; showCard(`After hole ${S.hi + 1}`, [['Waiting for the host…', () => $('card').classList.remove('hide')]]); }
+      else if (m.t === 'final') { netApplyPS(m.ps); progHole(); finalResults(); }
       else if (m.t === 'hole') { $('card').classList.add('hide'); S.hi = m.hi; startHole(); }
     }
   }
@@ -2840,7 +3154,8 @@ function netStart(m) {
   NET.started = true; NET.heardHost = performance.now();
   S.cfg.course = m.course; S.cfg.tod = m.tod; S.cfg.mode = m.mode || 'real';
   S.T = themeFor(m.tod, m.course); S.course = COURSES[m.course]; S.seed = m.seed;
-  S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0 }));
+  S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic' }));
+  progRoundStart();
   S.hi = 0; ['lobby', 'menu', 'card'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
   startHole();
 }
@@ -2943,9 +3258,9 @@ async function recSignIn(name, pin) {
   REC.acct = { name, id: j.localId, rt: j.refreshToken }; REC.tok = j.idToken; REC.exp = Date.now() + (+j.expiresIn || 3600) * 1000;
   store.set('nk_arcade_account', REC.acct); store.set('nk_arcade_out', false);
   if (owner !== j.localId) { try { await recApi('names/' + key, 'PUT', j.localId); } catch (e) { } }
-  recAdminCheck().then(acctRow); return REC.acct;
+  recAdminCheck().then(acctRow); progLoad(); return REC.acct;
 }
-function recSignOut() { REC.acct = null; REC.tok = null; REC.admin = false; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); }
+function recSignOut() { REC.acct = null; REC.tok = null; REC.admin = false; try { localStorage.removeItem('nk_arcade_account'); } catch (e) { } store.set('nk_arcade_out', true); progLoad(); }
 async function recLoad(ci, force) {
   const k = recKey(ci), c = REC.cache[k];
   if (c && !force && Date.now() - c.at < 60000) return c.list;
@@ -2961,7 +3276,7 @@ async function recPost(ci, strokes) {
   let prev = null; try { prev = await recApi(`lb/${k}/${a.id}`); } catch (e) { }
   let improved = false;
   if (!prev || typeof prev.t !== 'number' || t < prev.t) {
-    await recApi(`lb/${k}/${a.id}`, 'PUT', { n: a.name.slice(0, 16), t, s: strokes, p: strokes - par, d: Date.now(), g: 'golf' });
+    await recApi(`lb/${k}/${a.id}`, 'PUT', { n: a.name.slice(0, 16), t, s: strokes, p: strokes - par, d: Date.now(), g: 'golf', c: progSet() });
     improved = true;
   }
   const list = await recLoad(ci, true), rank = list.findIndex(r => r.id === a.id) + 1;
@@ -2973,6 +3288,7 @@ function recLine(r) { return r ? `${r.s} (${toPar(r.p)}) · ${r.n}` : 'No record
 let GCFG = { putt: 'admin', msg: '', pause: false };
 async function golfCfgLoad() {
   try { const r = await fetch(FBR.db + '/cfg/golf.json'); const j = r.ok ? await r.json() : null; if (j) GCFG = Object.assign(GCFG, j); } catch (e) { }
+  if (S.phase === 'menu') progMenu();
   acctRow(); const m = $('gMsg'); if (m) { m.textContent = GCFG.msg || ''; m.style.display = GCFG.msg ? '' : 'none'; }
 }
 async function recAdminCheck() {
@@ -3006,7 +3322,7 @@ function puttLineTick() {
     PL.key = key;
     const [yaw, pw, vmax, holed] = puttSolve(P);
     const r = simulate(S.H, makeShot(P.ball, { club: PUTTER, power: pw, yaw, face: 0, curve: 0, strike: 0, lie: P.lie, puttMax: vmax }), {});
-    PL.path = r.path; PL.info = { yaw, v0: pw * vmax, holed: holed || r.outcome === 'holed', ft: Math.round((pw * vmax) ** 2 / (2 * SP[P.lie].roll) * 3.281) };
+    PL.path = r.path; PL.info = { yaw, v0: pw * vmax, holed: holed || r.outcome === 'holed', ft: Math.round((pw * vmax) ** 2 / (2 * S.H.roll(P.lie)) * 3.281) };
   }
   if (tag) {
     const a = S.aim, need = a.puttMax ? PL.info.v0 / a.puttMax : 0;
@@ -3027,6 +3343,7 @@ let lastT = 0;
 const PERF = { res: 1, acc: 0, n: 0 };
 function resize() { const dpr = Math.min(devicePixelRatio || 1, 1.75) * PERF.res; const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
 function update(dt) {
+  fxUpdate(dt);
   puttLineTick();
   if (NET.mode !== 'off') netTick();
   const ph = S.phase;
@@ -3064,8 +3381,8 @@ function draw(dt) {
   const golfers = [];
   const gcol = p => lookCol(p.look || defLook(S.players.indexOf(p)));
   let subj = null, subjBall = null;
-  if (S.shot) { const sh = S.shot; subj = sh.P; subjBall = sh.ball0; golfers.push({ p: sh.P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club }); }
-  else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu') { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club }); }
+  if (S.shot) { const sh = S.shot; subj = sh.P; subjBall = sh.ball0; golfers.push({ p: sh.P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club, bag: !sh.putt }); }
+  else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu') { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club, bag: !l.putt }); }
   else if (P && !P.done && S.phase !== 'intro' && S.phase !== 'menu') {
     const putt = !!CLUBS[S.aim.club].putt, top = swingTop(putt, S.aim.power || 1);
     let want = 0;
@@ -3075,7 +3392,7 @@ function draw(dt) {
     else if ((S.phase === 'remote' || S.phase === 'sent') && NET.remTh) want = NET.remTh;
     S.animTh = (S.animTh || 0) + (want - (S.animTh || 0)) * (1 - Math.exp(-dt * (sw || S.cpuProg ? 22 : 8)));
     if (S.dbgTh != null) S.animTh = S.dbgTh;
-    subj = P; subjBall = P.ball; golfers.push({ p: P, ball: P.ball, yaw: S.aim.yaw, th: S.animTh, putt, club: S.aim.club });
+    subj = P; subjBall = P.ball; golfers.push({ p: P, ball: P.ball, yaw: S.aim.yaw, th: S.animTh, putt, club: S.aim.club, bag: !putt });
   }
   if (S.phase === 'locker') { const lg = lockerGolfer(); golfers.push(lg); balls.push({ p: [lg.ball[0], lg.ball[1] + BR, lg.ball[2]], s: 1, col: [1, 1, 1] }); }
   for (const p of S.players) {
@@ -3086,9 +3403,9 @@ function draw(dt) {
   const gtri = [];
   for (const g of golfers) {
     if (camD(g.ball) > 260) continue;
-    const key = [g.ball[0].toFixed(2), g.ball[2].toFixed(2), g.yaw.toFixed(3), g.th.toFixed(3), g.putt ? 1 : 0, g.club, JSON.stringify(g.p.look || S.players.indexOf(g.p))].join('|');
+    const gcs = g.cs || (g.p && g.p.cs) || 'std', key = [g.ball[0].toFixed(2), g.ball[2].toFixed(2), g.yaw.toFixed(3), g.th.toFixed(3), g.putt ? 1 : 0, g.club, gcs, g.bag ? 1 : 0, JSON.stringify(g.p.look || S.players.indexOf(g.p))].join('|');
     let arr = GCACHE.get(key);
-    if (!arr) { arr = []; buildGolfer(arr, { ball: g.ball, gy: H.height(g.ball[0], g.ball[2]), yaw: g.yaw, th: g.th, putt: g.putt, club: g.club, col: gcol(g.p) }); if (GCACHE.size > 40) GCACHE.clear(); GCACHE.set(key, arr); }
+    if (!arr) { arr = []; const dd = [Math.sin(g.yaw), Math.cos(g.yaw)], st = g.putt ? .6 : .85, bx = g.ball[0] + dd[1] * (st + .9) - dd[0] * 1.1, bz = g.ball[2] - dd[0] * (st + .9) - dd[1] * 1.1; buildGolfer(arr, { ball: g.ball, gy: H.height(g.ball[0], g.ball[2]), yaw: g.yaw, th: g.th, putt: g.putt, club: g.club, col: gcol(g.p), cs: gcs, bag: g.bag, bagY: Math.max(H.height(bx, bz), WATER) }); if (GCACHE.size > 40) GCACHE.clear(); GCACHE.set(key, arr); }
     for (let i = 0; i < arr.length; i++) gtri.push(arr[i]);
   }
   const putting = P && CLUBS[S.aim.club].putt && (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'pass' || S.phase === 'remote' || (S.phase === 'flight' && S.shot && S.shot.putt));
@@ -3116,8 +3433,9 @@ function draw(dt) {
     const f = S.shot ? 1 : (S.tracerFade = Math.max(0, (S.tracerFade || 0) - dt * .12));
     if (f > 0) {
       const n = tr.length / 3;
-      ribbon(RB.add, tr, (i, d) => Math.max(.12, d * .011), (i) => [1, .28, .18, .32 * f * (.25 + .75 * i / n)]);
-      ribbon(RB.add, tr, (i, d) => Math.max(.04, d * .0038), (i) => [1, .85, .7, .95 * f * (.3 + .7 * i / n)]);
+      const tk = S.shot ? S.shot.P.tr : S.lastTracerTr, TC = TRACERS[tk] || TRACERS.classic;
+      ribbon(RB.add, tr, (i, d) => Math.max(.12, d * .011), (i) => { const c = TC.glow(i / n, S.time); return [c[0], c[1], c[2], .32 * f * (.25 + .75 * i / n)]; });
+      ribbon(RB.add, tr, (i, d) => Math.max(.04, d * .0038), (i) => { const c = TC.core(i / n, S.time); return [c[0], c[1], c[2], .95 * f * (.3 + .7 * i / n)]; });
     }
   }
   // green flow dots
@@ -3134,6 +3452,7 @@ function draw(dt) {
       RB.pts.push(p.x, H.height(p.x, p.z) + .03, p.z, 1, 1, 1, al);
     }
   }
+  fxDraw();
   const pin = H.pin;
   S.pinScale = clamp(camD([pin.x, pin.y, pin.z]) / 45, 1, 4);
   const near = (P && (CLUBS[S.aim.club].putt || (S.shot && camD(ballPos()) < 10))) ? .06 : .3;
@@ -3145,14 +3464,14 @@ function frame(ts) {
   const raw = (ts - lastT) / 1000 || .016;
   const dt = Math.min(.05, raw) * (S.dbg || 1); lastT = ts; S.time += dt;
   if (!S.dbg && raw < .5) { PERF.acc += raw; if (++PERF.n >= 90) { const avg = PERF.acc / PERF.n; if (avg > .034 && PERF.res > .55) PERF.res = Math.max(.55, PERF.res - .15); else if (avg < .018 && PERF.res < 1) PERF.res = Math.min(1, PERF.res + .1); PERF.acc = 0; PERF.n = 0; } }
-  try { update(dt); draw(dt); } catch (e) { console.error(e); }
+  try { update(dt); if (!S.noDraw) draw(dt); } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
 function boot() {
   const c = $('gl');
   let ok = false; try { ok = initGL(c); } catch (e) { console.error(e); }
   if (!ok) { $('err').classList.remove('hide'); return; }
-  for (let i = 0; i < 12; i++) { const r = simulate(FLAT, makeShot([0, 0, 0], { club: i, power: 1, yaw: 0, curve: 0, strike: 0, face: 0, lie: S_FAIR }), { rec: false, toLand: true }); CARRY[i] = r.carry; }
+  carryTab('std').forEach((v, i) => CARRY[i] = v);
   if (!S.cfg.players || !S.cfg.players.length) S.cfg.players = [{ name: 'You', type: 0 }];
   if (!COURSES[S.cfg.course]) S.cfg.course = 0;
   setupInput();
@@ -3168,6 +3487,431 @@ function boot() {
   requestAnimationFrame(frame);
 }
 window.__golf = { REC, recPost, recAccount, NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
+
+// ===== fx.js : 3D particles, ripples, fireworks, birds, weather, tracer colors =====
+const TRACERS = {
+  classic: { n: 'Classic flame', lvl: 1, glow: () => [1, .28, .18], core: () => [1, .85, .7] },
+  ice: { n: 'Ice', lvl: 4, glow: () => [.2, .6, 1], core: () => [.82, .95, 1] },
+  lime: { n: 'Lime', lvl: 7, glow: () => [.35, 1, .2], core: () => [.9, 1, .75] },
+  violet: { n: 'Violet', lvl: 10, glow: () => [.7, .3, 1], core: () => [.95, .82, 1] },
+  gold: { n: 'Gold', lvl: 14, glow: () => [1, .72, .1], core: () => [1, .95, .6] },
+  rainbow: { n: 'Rainbow', lvl: 18, glow: (u, t) => hsl(u * 1.4 - t * .25, .95, .55), core: (u, t) => hsl(u * 1.4 - t * .25, 1, .85) },
+};
+function hsl(h, s, l) { h = ((h % 1) + 1) % 1; const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
+
+const FX3 = { p: [], rings: [], birds: [], birdT: 8, amb: [], fw: [] };
+// spawn n particles at pos. o: {col:[r,g,b] or fn, spd, up, life, size, grav, drag, add}
+function burst(pos, n, o) {
+  if (FX3.p.length > 900) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, sp = o.spd * (.35 + Math.random() * .65), el = (o.cone != null ? o.cone : .6) + Math.random() * (1 - (o.cone != null ? o.cone : .6));
+    const dir = o.dir || [0, 1, 0];
+    let v = [Math.cos(a) * sp * (1 - el * .6), o.up * (.5 + Math.random() * .7) * el + sp * .2, Math.sin(a) * sp * (1 - el * .6)];
+    if (o.dir) v = [v[0] + dir[0] * sp, v[1] + dir[1] * sp, v[2] + dir[2] * sp];
+    const col = typeof o.col === 'function' ? o.col(i) : o.col;
+    FX3.p.push({ x: pos[0], y: pos[1], z: pos[2], vx: v[0], vy: v[1], vz: v[2], life: o.life * (.6 + Math.random() * .6), max: 0, col, size: o.size * (.6 + Math.random() * .8), grav: o.grav == null ? 9.8 : o.grav, drag: o.drag || .6, add: !!o.add, flut: o.flut || 0, ph: Math.random() * 6 });
+    FX3.p[FX3.p.length - 1].max = FX3.p[FX3.p.length - 1].life;
+  }
+}
+function ripple(x, z, n) { for (let i = 0; i < (n || 3); i++) FX3.rings.push({ x, z, t: -i * .25, max: 2.2 + i * .4 }); }
+function fireworks(pin, count) {
+  for (let i = 0; i < count; i++) FX3.fw.push({ t: -i * .45 - Math.random() * .2, x: pin.x + (Math.random() - .5) * 30, z: pin.z + (Math.random() - .5) * 30, y0: pin.y, h: 22 + Math.random() * 16, col: hsl(Math.random(), .95, .6), done: false });
+}
+// shot impact: what the club throws up depends on the lie
+function fxImpact(sh) {
+  const p = sh.ball0, lie = sh.lie0, fw = [Math.sin(sh.yaw), 0, Math.cos(sh.yaw)];
+  if (sh.putt) return;
+  if (lie === S_SAND) { burst([p[0], p[1] + .05, p[2]], 70, { col: i => i % 3 ? [.92, .84, .62] : [.8, .7, .5], spd: 4.5, up: 5, life: 1.3, size: .07, grav: 9.8, drag: 1.2, dir: [fw[0] * .5, .2, fw[2] * .5] }); return; }
+  if (lie === S_ROUGH) { burst([p[0], p[1] + .05, p[2]], 26, { col: i => i % 2 ? [.25, .5, .16] : [.35, .6, .2], spd: 3.5, up: 3.5, life: 1, size: .05, drag: 1.5, flut: 1, dir: [fw[0] * .6, .1, fw[2] * .6] }); return; }
+  if (lie === S_FAIR && sh.club >= 3) burst([p[0] + fw[0] * .15, p[1] + .03, p[2] + fw[2] * .15], 22, { col: i => i % 3 ? [.32, .55, .2] : [.36, .26, .16], spd: 4, up: 3, life: 1.1, size: .06, drag: 1, dir: [fw[0] * .8, .1, fw[2] * .8] });
+  else if (lie === S_TEE) burst([p[0], p[1] + .05, p[2]], 8, { col: [.95, .95, .9], spd: 2.5, up: 2, life: .5, size: .03 });
+}
+function fxEvent(e, b) {
+  const H = S.H; if (!H || !b) return;
+  if (e.k === 'splash') { const x = e.x != null ? e.x : b[0], z = e.z != null ? e.z : b[2]; burst([x, WATER + .05, z], 60, { col: i => i % 2 ? [.85, .93, 1] : [.6, .78, .92], spd: 2, up: 7, life: 1.2, size: .09, drag: .8, cone: .8 }); ripple(x, z, 4); }
+  else if ((e.k === 'land' || e.k === 'bounce' || e.k === 'plug') && H.surface(b[0], b[2]) === S_SAND) burst([b[0], H.height(b[0], b[2]) + .05, b[2]], e.k === 'land' ? 34 : 14, { col: [.92, .84, .62], spd: 2.2, up: 2.6, life: .9, size: .06, drag: 1.4 });
+  else if (e.k === 'land' && H.surface(b[0], b[2]) !== S_WATER) burst([b[0], H.height(b[0], b[2]) + .04, b[2]], 8, { col: H.surface(b[0], b[2]) === S_ROUGH ? [.3, .5, .2] : [.45, .62, .32], spd: 1.4, up: 1.6, life: .6, size: .04, drag: 1.4 });
+  else if (e.k === 'tree' && e.s === 0) { const st = H.style; burst([b[0], b[1], b[2]], 18, { col: i => st.autumn ? [[.9, .4, .1], [.8, .2, .1], [.95, .7, .2]][i % 3] : st.snow && i % 2 ? [.95, .96, 1] : [.2, .42, .16], spd: 1.5, up: .5, life: 2.4, size: .09, grav: 1.6, drag: 2, flut: 1 }); }
+  else if (e.k === 'cup') burst([H.pin.x, H.pin.y + .05, H.pin.z], 24, { col: i => hsl(i / 24, 1, .7), spd: 1.6, up: 3.5, life: .9, size: .03, add: true });
+}
+function fxUpdate(dt) {
+  const H = S.H;
+  for (const p of FX3.p) {
+    p.life -= dt; const dr = Math.exp(-p.drag * dt);
+    p.vx *= dr; p.vz *= dr; p.vy = p.vy * dr - p.grav * dt;
+    if (p.flut) { p.ph += dt * 6; p.vx += Math.sin(p.ph) * dt * 2; p.vz += Math.cos(p.ph * 1.3) * dt * 2; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (H && p.grav > 0) { const g = Math.max(H.height(p.x, p.z), WATER); if (p.y < g + .02) { p.y = g + .02; p.vy = 0; p.vx *= .5; p.vz *= .5; } }
+  }
+  FX3.p = FX3.p.filter(p => p.life > 0);
+  for (const r of FX3.rings) r.t += dt;
+  FX3.rings = FX3.rings.filter(r => r.t < r.max);
+  for (const f of FX3.fw) {
+    f.t += dt;
+    if (!f.done && f.t >= .9) { f.done = true; burst([f.x, f.y0 + f.h, f.z], 90, { col: i => i % 4 ? f.col : [1, 1, 1], spd: 9, up: 3, life: 1.6, size: .35, grav: 3.5, drag: 1.4, add: true, cone: 0 }); try { SFX.pop && SFX.pop(); } catch (e) { } }
+  }
+  FX3.fw = FX3.fw.filter(f => f.t < 3);
+  if (!H) return;
+  // bird flocks crossing the sky now and then
+  FX3.birdT -= dt;
+  if (FX3.birdT <= 0 && S.phase !== 'boot') {
+    FX3.birdT = 18 + Math.random() * 25;
+    const a = Math.random() * 6.283, c = [CS.look[0], 0, CS.look[2]], R = 160, from = [c[0] + Math.cos(a) * R, 0, c[2] + Math.sin(a) * R], dir = nrm([-Math.cos(a) + (Math.random() - .5) * .5, 0, -Math.sin(a) + (Math.random() - .5) * .5]);
+    const y = Math.max(H.height(c[0], c[2]), 0) + 28 + Math.random() * 25, n = 4 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) { const k = i - n / 2, side = [-dir[2], 0, dir[0]]; FX3.birds.push({ x: from[0] - dir[0] * Math.abs(k) * 3 + side[0] * k * 3, y: y + Math.random() * 2, z: from[2] - dir[2] * Math.abs(k) * 3 + side[2] * k * 3, d: dir, ph: Math.random() * 6, life: 26 }); }
+  }
+  for (const b of FX3.birds) { b.life -= dt; b.ph += dt * 9; b.x += b.d[0] * dt * 11; b.z += b.d[2] * dt * 11; b.y += Math.sin(b.ph * .2) * dt * .6; }
+  FX3.birds = FX3.birds.filter(b => b.life > 0);
+  // weather around the camera: autumn leaves, alpine snow, redwood mist motes
+  const st = H.style, kind = st.autumn ? 'leaf' : st.snow ? 'snow' : st.redwood ? 'mote' : null, want = kind === 'snow' ? 90 : kind ? 45 : 0;
+  while (FX3.amb.length < want) {
+    const e = CS.eye, r = 4 + Math.random() * 26, a = Math.random() * 6.283;
+    FX3.amb.push({ x: e[0] + Math.cos(a) * r, y: e[1] + 2 + Math.random() * 14, z: e[2] + Math.sin(a) * r, ph: Math.random() * 6, k: kind, c: Math.random() });
+  }
+  if (FX3.amb.length > want) FX3.amb.length = want;
+  for (const m of FX3.amb) {
+    m.ph += dt; const w = H.wind;
+    const fall = m.k === 'leaf' ? 1.1 : m.k === 'snow' ? .9 : .05;
+    m.y -= fall * dt; m.x += (w[0] * .25 + Math.sin(m.ph * 1.7) * (m.k === 'mote' ? .2 : .6)) * dt; m.z += (w[2] * .25 + Math.cos(m.ph * 1.3) * (m.k === 'mote' ? .2 : .6)) * dt;
+    if (m.k === 'mote') m.y += Math.sin(m.ph * .8) * .1 * dt;
+    const e = CS.eye, dx = m.x - e[0], dz = m.z - e[2];
+    if (m.y < Math.max(H.height(m.x, m.z), WATER) || dx * dx + dz * dz > 34 * 34 || m.y > e[1] + 24) { const r = 4 + Math.random() * 26, a = Math.random() * 6.283; m.x = e[0] + Math.cos(a) * r; m.z = e[2] + Math.sin(a) * r; m.y = e[1] + 6 + Math.random() * 10; }
+  }
+}
+function quadAt(arr, x, y, z, s, c, a) {
+  const r = CAM.r, u = CAM.u, rx = r[0] * s, ry = r[1] * s, rz = r[2] * s, ux = u[0] * s, uy = u[1] * s, uz = u[2] * s;
+  arr.push(x - rx - ux, y - ry - uy, z - rz - uz, c[0], c[1], c[2], a, x + rx - ux, y + ry - uy, z + rz - uz, c[0], c[1], c[2], a, x + rx + ux, y + ry + uy, z + rz + uz, c[0], c[1], c[2], a,
+    x - rx - ux, y - ry - uy, z - rz - uz, c[0], c[1], c[2], a, x + rx + ux, y + ry + uy, z + rz + uz, c[0], c[1], c[2], a, x - rx + ux, y - ry + uy, z - rz + uz, c[0], c[1], c[2], a);
+}
+function fxDraw() {
+  for (const p of FX3.p) { const a = Math.min(1, p.life / p.max * 2.2); quadAt(p.add ? RB.add : RB.tri, p.x, p.y, p.z, p.size, p.col, p.add ? a : a * .95); }
+  for (const r of FX3.rings) {
+    if (r.t < 0) continue; const R = .3 + r.t * 1.6, pts = [];
+    for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.283; pts.push(r.x + Math.cos(a) * R, WATER + .03, r.z + Math.sin(a) * R); }
+    const al = .55 * (1 - r.t / r.max); ribbon(RB.tri, pts, () => .07, () => [.9, .96, 1, al]);
+  }
+  for (const f of FX3.fw) if (!f.done && f.t > 0) { const u = f.t / .9, y = f.y0 + f.h * (1 - (1 - u) * (1 - u)); quadAt(RB.add, f.x, y, f.z, .22, [1, .9, .6], 1); quadAt(RB.add, f.x, y - .8, f.z, .14, [1, .6, .3], .6); }
+  for (const b of FX3.birds) {
+    const d = b.d, s = [-d[2], 0, d[0]], flap = Math.sin(b.ph) * .55, c = [.08, .08, .1, .9], W = 1.1;
+    const body = [b.x, b.y, b.z], tipL = [b.x + s[0] * W - d[0] * .3, b.y + flap, b.z + s[2] * W - d[2] * .3], tipR = [b.x - s[0] * W - d[0] * .3, b.y + flap, b.z - s[2] * W - d[2] * .3], nose = [b.x + d[0] * .4, b.y, b.z + d[2] * .4], tail = [b.x - d[0] * .4, b.y, b.z - d[2] * .4];
+    RB.tri.push(...nose, ...c, ...tipL, ...c, ...tail, ...c, ...nose, ...c, ...tail, ...c, ...tipR, ...c);
+  }
+  for (const m of FX3.amb) {
+    if (m.k === 'leaf') quadAt(RB.tri, m.x, m.y, m.z, .07 + .03 * Math.sin(m.ph * 4), [[.85, .35, .1], [.78, .2, .1], [.92, .66, .18]][Math.floor(m.c * 3)], .9);
+    else if (m.k === 'snow') quadAt(RB.tri, m.x, m.y, m.z, .035, [1, 1, 1], .85);
+    else quadAt(RB.add, m.x, m.y, m.z, .03, [1, .95, .8], .35 + .25 * Math.sin(m.ph * 2));
+  }
+}
+function fxClear() { FX3.p.length = 0; FX3.rings.length = 0; FX3.fw.length = 0; FX3.amb.length = 0; }
+// ===== prog.js : levels, XP, achievements, club sets, cloud profile, Clubhouse UI =====
+const ACH = [
+  { id: 'first_round', n: 'First Round', d: 'Finish any round.', xp: 50, i: '⛳' },
+  { id: 'birdie', n: 'Birdie!', d: 'Make a birdie.', xp: 40, i: '🐦' },
+  { id: 'eagle', n: 'Eagle Eye', d: 'Make an eagle.', xp: 120, i: '🦅' },
+  { id: 'ace', n: 'Hole in One', d: 'Make an ace.', xp: 300, i: '💥' },
+  { id: 'birdies10', n: 'Birdie Hunter', d: 'Make 10 birdies.', xp: 150, i: '🎯' },
+  { id: 'steady', n: 'Steady Hand', d: 'Five pars or better in a row in one round.', xp: 100, i: '🧊' },
+  { id: 'bomb', n: 'Bomber', d: 'Hit a tee shot 300 yards or more.', xp: 100, i: '🚀' },
+  { id: 'dart', n: 'Dart Thrower', d: 'From 150+ yards, finish within 10 feet.', xp: 100, i: '📍' },
+  { id: 'longputt', n: 'Snake', d: 'Hole a putt from over 30 feet.', xp: 100, i: '🐍' },
+  { id: 'chipin', n: 'Chip-in', d: 'Hole out from off the green.', xp: 120, i: '✨' },
+  { id: 'sandy', n: 'Sand Save', d: 'Hole out from a bunker, or on the next shot after one.', xp: 80, i: '🏖️' },
+  { id: 'real', n: 'No Training Wheels', d: 'Finish a 9-hole round in Realistic mode.', xp: 100, i: '🎓' },
+  { id: 'clean', n: 'Clean Card', d: 'Finish a 9-hole round without a bogey.', xp: 200, i: '🧼' },
+  { id: 'under', n: 'Under Par', d: 'Finish a 9-hole round under par.', xp: 250, i: '🔥' },
+  { id: 'explorer', n: 'Explorer', d: 'Finish 5 different 9-hole courses.', xp: 150, i: '🧭' },
+  { id: 'globe', n: 'Globetrotter', d: 'Finish every 9-hole course.', xp: 400, i: '🌍' },
+  { id: 'gauntlet', n: 'The Gauntlet', d: 'Finish Thornwick Highlands and Summit Ridge.', xp: 300, i: '⚔️' },
+  { id: 'tamer', n: 'Beast Tamer', d: 'Shoot par or better on a hard course.', xp: 500, i: '👑' },
+  { id: 'online', n: 'Party Golf', d: 'Finish an online round with friends.', xp: 100, i: '🎉' },
+  { id: 'lvl10', n: 'Seasoned', d: 'Reach level 10.', xp: 0, i: '⭐' },
+  { id: 'lvl25', n: 'Veteran', d: 'Reach level 25.', xp: 0, i: '🌟' },
+];
+const HARD = ['Thornwick Highlands', 'Summit Ridge'];
+const NINE = () => COURSES.filter(c => c.holes.length === 9).map(c => c.name);
+const SET_ORDER = ['std', 'range', 'spin', 'bomb', 'tour', 'redwood', 'glacier', 'gold'];
+// what unlocks each set: returns {ok, txt, have, need}
+function setReq(id, p) {
+  const st = p.st, L = levelOf(p.xp).lvl;
+  const nineDone = NINE().filter(n => st.done[n]).length, bestR = Math.min(...Object.values(st.bestR || {}).concat(99));
+  switch (id) {
+    case 'std': return { ok: true, txt: 'Starter clubs' };
+    case 'range': return { ok: st.rounds >= 1, txt: 'Finish your first round', have: Math.min(1, st.rounds), need: 1 };
+    case 'spin': return { ok: st.birdies >= 10, txt: 'Make 10 birdies', have: Math.min(10, st.birdies), need: 10 };
+    case 'bomb': return { ok: L >= 5, txt: 'Reach level 5', have: Math.min(5, L), need: 5 };
+    case 'tour': return { ok: nineDone >= 5, txt: 'Finish 5 different 9-hole courses', have: Math.min(5, nineDone), need: 5 };
+    case 'redwood': return { ok: bestR <= 0, txt: 'Shoot even par or better on a 9-hole course in Realistic mode', have: bestR <= 0 ? 1 : 0, need: 1 };
+    case 'glacier': { const n = HARD.filter(h => st.done[h]).length; return { ok: n >= 2, txt: 'Finish Thornwick Highlands and Summit Ridge', have: n, need: 2 }; }
+    case 'gold': return { ok: L >= 20, txt: 'Reach level 20', have: Math.min(20, L), need: 20 };
+  }
+  return { ok: false, txt: '' };
+}
+const LK_LOCK = { '#d4af37': 5, '#b6ff3a': 8, '#5a2ca0': 11, '#0b0b12': 15 };
+LK.shirt.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12'); LK.accent.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12');
+
+const PROG = { p: null, key: '', acct: null, adm: {}, run: null, pops: [], popT: 0, cloudT: 0, synced: false, board: null };
+function progBlank() { return { v: 1, xp: 0, ach: {}, st: { rounds: 0, holes: 0, birdies: 0, eagles: 0, aces: 0, pars: 0, longDrive: 0, longPutt: 0, real: 0, online: 0, done: {}, best: {}, bestR: {} }, set: 'std', tr: 'classic', resetAt: 0, xpIds: {}, t: 0 }; }
+function progFix(p) {
+  const b = progBlank(); p = Object.assign(b, p && typeof p === 'object' ? p : {});
+  p.st = Object.assign(progBlank().st, p.st || {}); for (const k of ['done', 'best', 'bestR']) if (!p.st[k] || typeof p.st[k] !== 'object') p.st[k] = {};
+  if (!p.ach || typeof p.ach !== 'object') p.ach = {}; if (!p.xpIds || typeof p.xpIds !== 'object') p.xpIds = {};
+  p.xp = Math.max(0, +p.xp || 0); if (!CSETS[p.set]) p.set = 'std'; if (!TRACERS[p.tr]) p.tr = 'classic';
+  return p;
+}
+function progMerge(a, b) {
+  a = progFix(a); b = progFix(b); const o = progBlank();
+  o.xp = Math.max(a.xp, b.xp); o.ach = Object.assign({}, b.ach, a.ach);
+  for (const k of ['rounds', 'holes', 'birdies', 'eagles', 'aces', 'pars', 'longDrive', 'longPutt', 'real', 'online']) o.st[k] = Math.max(+a.st[k] || 0, +b.st[k] || 0);
+  for (const n of new Set(Object.keys(a.st.done).concat(Object.keys(b.st.done)))) o.st.done[n] = Math.max(a.st.done[n] || 0, b.st.done[n] || 0);
+  for (const k of ['best', 'bestR']) for (const n of new Set(Object.keys(a.st[k]).concat(Object.keys(b.st[k])))) o.st[k][n] = Math.min(a.st[k][n] != null ? a.st[k][n] : 99, b.st[k][n] != null ? b.st[k][n] : 99);
+  o.set = a.t >= b.t ? a.set : b.set; o.tr = a.t >= b.t ? a.tr : b.tr; o.resetAt = Math.max(a.resetAt, b.resetAt); o.xpIds = Object.assign({}, b.xpIds, a.xpIds); o.t = Math.max(a.t, b.t);
+  return o;
+}
+function levelNeed(L) { return 100 + 40 * (L - 1); }
+function levelOf(xp) { let L = 1, left = xp; while (L < 60 && left >= levelNeed(L)) { left -= levelNeed(L); L++; } return { lvl: L, cur: left, need: L >= 60 ? 1 : levelNeed(L) }; }
+const progLvl = () => levelOf(PROG.p ? PROG.p.xp : 0).lvl;
+function setOk(id) {
+  if (id === 'std') return true; const p = PROG.p, A = PROG.adm || {};
+  if (!p || !CSETS[id]) return false;
+  if (GCFG.unlockAll || A.all || (A.sets && A.sets[id])) return true;
+  if (A.lock && A.lock[id]) return false;
+  return setReq(id, p).ok;
+}
+function tracerOk(k) { const t = TRACERS[k]; return !!t && (progLvl() >= t.lvl || GCFG.unlockAll || (PROG.adm && PROG.adm.all)); }
+function progSet() { const p = PROG.p; return p && setOk(p.set) ? p.set : 'std'; }
+function progTracer() { const p = PROG.p; return p && tracerOk(p.tr) ? p.tr : 'classic'; }
+function unlockedNow() { return SET_ORDER.filter(setOk).concat(Object.keys(TRACERS).filter(tracerOk).map(k => 'tr:' + k)); }
+// ---- loading, saving, cloud ----
+function progLoad() {
+  const a = recAccount(); PROG.acct = a; PROG.key = a ? 'tracer-golf-prog:' + a.id : 'tracer-golf-prog';
+  let p = progFix(store.get(PROG.key, null));
+  if (a) { const g = store.get('tracer-golf-prog', null); if (g && !g.mergedTo && (g.xp > 0)) { p = progMerge(p, g); g.mergedTo = a.id; store.set('tracer-golf-prog', g); } }
+  PROG.p = p; PROG.adm = {}; PROG.synced = false; store.set(PROG.key, p); progSeen();
+  if (S.phase === 'menu') progMenu();
+  if (a) progCloudPull();
+}
+async function progCloudPull() {
+  const a = PROG.acct; if (!a) return;
+  try {
+    const [c, adm] = await Promise.all([fetch(`${FBR.db}/golf/${a.id}.json`).then(r => r.ok ? r.json() : null).catch(() => null), fetch(`${FBR.db}/golfadm/${a.id}.json`).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    if (PROG.acct !== a) return;
+    const A = adm && typeof adm === 'object' ? adm : {}; PROG.adm = A;
+    let p = PROG.p;
+    const resetAt = Math.max(p.resetAt || 0, (c && c.resetAt) || 0);
+    if (A.reset && A.reset > resetAt) { p = progBlank(); p.resetAt = A.reset; for (const k of Object.keys(A.xp || {})) p.xpIds[k] = 1; if (A.xpSet && A.xpSet.id) p.xpIds[A.xpSet.id] = 1; }
+    else if (c) p = progMerge(p, c);
+    if (A.xpSet && A.xpSet.id && !p.xpIds[A.xpSet.id]) { p.xp = Math.max(0, +A.xpSet.v || 0); p.xpIds[A.xpSet.id] = 1; }
+    if (A.xp && typeof A.xp === 'object') for (const [k, v] of Object.entries(A.xp)) if (!p.xpIds[k]) { p.xp = Math.max(0, p.xp + (+v || 0)); p.xpIds[k] = 1; if (+v > 0) progPop('🎁', 'Gift from the admin', '+' + v + ' XP'); }
+    PROG.p = p; PROG.synced = true; store.set(PROG.key, p); progSeen(); progCloudPush(true);
+    if (S.phase === 'menu') progMenu();
+  } catch (e) { }
+}
+function progSave() {
+  const p = PROG.p; if (!p) return; p.t = Date.now(); store.set(PROG.key, p);
+  if (PROG.acct) { clearTimeout(PROG.cloudT); PROG.cloudT = setTimeout(() => progCloudPush(), 1200); }
+}
+async function progCloudPush(now) {
+  const a = PROG.acct, p = PROG.p; if (!a || !p) return;
+  try {
+    const tk = await recToken(); if (!tk) return;
+    const L = levelOf(p.xp);
+    const body = { n: a.name.slice(0, 16), xp: Math.round(p.xp), lvl: L.lvl, ach: p.ach, st: p.st, set: progSet(), tr: progTracer(), resetAt: p.resetAt || 0, xpIds: p.xpIds, t: Date.now() };
+    await fetch(`${FBR.db}/golf/${a.id}.json?auth=${tk}`, { method: 'PUT', body: JSON.stringify(body) });
+  } catch (e) { }
+}
+// ---- earning ----
+function profP() { return S.players.find(p => p.type === 0 && (NET.mode === 'off' || p.owner === NET.me)) || null; }
+function progMul() {
+  let m = REAL() ? 1.25 : 1;
+  if (S.course && HARD.includes(S.course.name)) m *= 1.5;
+  if (S.course && S.course.name === featured()) m *= 1.5;
+  const x = +GCFG.xpMul; if (x > 1 && x <= 5) m *= x;
+  return m;
+}
+function featured() {
+  if (GCFG.feat && COURSES.some(c => c.name === GCFG.feat)) return GCFG.feat;
+  const d = new Date(), n = NINE(), k = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+  return n[(k * 7 + 3) % n.length];
+}
+function progGain(xp, why) { const p = PROG.p; if (!p || xp <= 0) return 0; xp = Math.round(xp); p.xp += xp; if (PROG.run) { PROG.run.xp += xp; if (why) PROG.run.lines.push([why, xp]); } progCheck(); return xp; }
+function progAch(id) {
+  const p = PROG.p, a = ACH.find(x => x.id === id); if (!p || !a || p.ach[id]) return;
+  p.ach[id] = Date.now(); if (PROG.run) PROG.run.ach.push(id);
+  progPop(a.i, 'Achievement: ' + a.n, a.d + (a.xp ? ' · +' + a.xp + ' XP' : ''), true);
+  if (a.xp) progGain(a.xp, a.n);
+}
+function progSeen() { PROG.seenUn = unlockedNow(); PROG.seenLvl = progLvl(); }
+function progCheck() {
+  if (!PROG.p) return; if (!PROG.seenUn) progSeen();
+  const L = levelOf(PROG.p.xp).lvl, before = PROG.seenLvl; PROG.seenLvl = Math.max(L, before);
+  if (L > before) { progPop('⭐', 'Level ' + L + '!', 'Keep playing to unlock more', false, 'lvl'); if (PROG.run) PROG.run.lvlUp = L; if (L >= 10) progAch('lvl10'); if (L >= 25) progAch('lvl25'); }
+  const un1 = unlockedNow(), un0 = PROG.seenUn; PROG.seenUn = un1;
+  for (const k of un1) if (!un0.includes(k)) { if (k.startsWith('tr:')) progPop('🌈', 'New tracer color', TRACERS[k.slice(3)].n); else progPop('🏌️', 'New club set unlocked', CSETS[k].n + ' · equip it in the Clubhouse', false, 'set'); if (PROG.run) PROG.run.unlocks.push(k); }
+}
+function progRoundStart() { PROG.run = { xp: 0, lines: [], ach: [], unlocks: [], lvlUp: 0, holes: {}, streak: 0, ended: false, lvl0: progLvl(), xp0: PROG.p ? PROG.p.xp : 0 }; }
+function progShot(sh, r, P) {
+  if (!PROG.p || !PROG.run || P !== profP()) return;
+  const H = S.H, pin = H.pin, st = PROG.p.st, d0 = hyp(sh.ball0[0] - pin.x, sh.ball0[2] - pin.z), holed = r.outcome === 'holed';
+  if (!sh.putt && sh.lie0 === S_TEE && sh.club <= 1 && r.outcome === 'rest') { const y = yds(r.total); if (y > st.longDrive) st.longDrive = y; if (y >= 300) progAch('bomb'); }
+  if (!sh.putt && d0 >= 150 / M2Y && (holed || (r.outcome === 'rest' && hyp(P.ball[0] - pin.x, P.ball[2] - pin.z) <= 3.05))) progAch('dart');
+  if (sh.putt && holed) { const ft = Math.round(d0 * 3.281); if (ft > st.longPutt) st.longPutt = ft; if (d0 > 9.14) progAch('longputt'); }
+  if (!sh.putt && holed && P.strokes >= 2) progAch('chipin');
+  if (sh.lie0 === S_SAND) { if (holed) progAch('sandy'); else P.sandAt = P.strokes; }
+  else if (holed && P.sandAt != null && P.strokes - P.sandAt === 1) progAch('sandy');
+}
+function progHole() {
+  const P = profP(), run = PROG.run; if (!P || !run || !PROG.p || run.holes[S.hi]) return;
+  const v = P.scores[S.hi]; if (v == null) return; run.holes[S.hi] = 1;
+  const par = HOLES[S.course.holes[S.hi]].par, d = v - par, st = PROG.p.st, m = progMul();
+  st.holes++;
+  let xp = P.picked ? 4 : 10 + (d <= -2 ? 60 : d === -1 ? 25 : d === 0 ? 12 : d === 1 ? 5 : 2);
+  if (!P.picked && v === 1) { st.aces++; xp += 150; progAch('ace'); }
+  if (!P.picked && d <= -2) { st.eagles++; progAch('eagle'); }
+  if (!P.picked && d === -1) { st.birdies++; progAch('birdie'); if (st.birdies >= 10) progAch('birdies10'); }
+  if (!P.picked && d === 0) st.pars++;
+  run.streak = !P.picked && d <= 0 ? run.streak + 1 : 0; if (run.streak >= 5) progAch('steady');
+  progGain(xp * m, null); run.lines.push(['Hole ' + (S.hi + 1) + (d < 0 ? ' · ' + (SCORE_NAMES[d] || '') : ''), Math.round(xp * m)]);
+  progCheck();
+  progSave();
+}
+function progRoundEnd(body) {
+  const P = profP(), run = PROG.run; if (!P || !run || !PROG.p || run.ended) return; run.ended = true;
+  const st = PROG.p.st, name = S.course.name, nine = S.course.holes.length === 9, tp = totalPar(P), m = progMul();
+  const done = P.scores.length === S.course.holes.length && P.scores.every(v => v != null);
+  if (done) {
+    st.rounds++; progAch('first_round');
+    progGain((nine ? 40 : 15) * m, 'Round finished');
+    if (nine) {
+      st.done[name] = (st.done[name] || 0) + 1;
+      if (st.best[name] == null || tp < st.best[name]) st.best[name] = tp;
+      if (REAL()) { st.real++; if (st.bestR[name] == null || tp < st.bestR[name]) st.bestR[name] = tp; progAch('real'); }
+      const noBogey = S.course.holes.every((h, i) => P.scores[i] <= HOLES[h].par);
+      if (noBogey) progAch('clean'); if (tp < 0) progAch('under');
+      const n9 = NINE().filter(n => st.done[n]).length; if (n9 >= 5) progAch('explorer'); if (n9 >= NINE().length) progAch('globe');
+      if (HARD.every(h => st.done[h])) progAch('gauntlet');
+      if (HARD.includes(name) && tp <= 0) progAch('tamer');
+      progCheck();
+    }
+    if (NET.mode !== 'off') { st.online++; progAch('online'); }
+  }
+  progSave();
+  // summary box
+  const box = document.createElement('div'); box.className = 'progbox';
+  const L = levelOf(PROG.p.xp);
+  const h = document.createElement('div'); h.className = 'pbh'; h.innerHTML = '<b></b><span></span>'; h.firstChild.textContent = '+' + run.xp + ' XP'; h.lastChild.textContent = 'Level ' + L.lvl + (run.lvlUp ? ' · level up!' : ''); box.append(h);
+  const bar = document.createElement('div'); bar.className = 'xpbar'; const fill = document.createElement('i'); fill.style.width = Math.round(L.cur / L.need * 100) + '%'; bar.append(fill); box.append(bar);
+  const sm = document.createElement('small'); sm.textContent = L.lvl >= 60 ? 'Max level' : (L.need - L.cur) + ' XP to level ' + (L.lvl + 1) + (m > 1 ? ' · this round paid ×' + m.toFixed(2).replace(/\.?0+$/, '') + ' XP' : ''); box.append(sm);
+  if (run.ach.length || run.unlocks.length) {
+    const ul = document.createElement('div'); ul.className = 'pbl';
+    for (const id of run.ach) { const a = ACH.find(x => x.id === id); const d = document.createElement('div'); d.textContent = a.i + ' ' + a.n + (a.xp ? '  +' + a.xp : ''); ul.append(d); }
+    for (const k of run.unlocks) { const d = document.createElement('div'); d.className = 'un'; d.textContent = k.startsWith('tr:') ? '🌈 Tracer unlocked: ' + TRACERS[k.slice(3)].n : '🏌️ Club set unlocked: ' + CSETS[k].n; ul.append(d); }
+    box.append(ul);
+  }
+  if (!PROG.acct) { const n = document.createElement('small'); n.className = 'mut'; n.textContent = 'Progress is saved on this device. Sign in to keep it on your arcade account.'; box.append(n); }
+  body.append(box);
+}
+// ---- popups ----
+function progPop(icon, title, sub, ach, kind) {
+  const wrap = $('pops'); if (!wrap) return;
+  const d = document.createElement('div'); d.className = 'pop' + (kind ? ' ' + kind : '');
+  const i = document.createElement('span'); i.className = 'pi'; i.textContent = icon;
+  const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = title; const s = document.createElement('small'); s.textContent = sub || ''; t.append(b, s);
+  d.append(i, t); wrap.append(d);
+  if (kind === 'lvl') SFX.level(); else SFX.ach();
+  requestAnimationFrame(() => d.classList.add('in'));
+  setTimeout(() => { d.classList.remove('in'); setTimeout(() => d.remove(), 400); }, kind === 'lvl' ? 4200 : 3600);
+  while (wrap.children.length > 4) wrap.firstChild.remove();
+}
+// ---- menu profile bar ----
+function progMenu() {
+  if (!PROG.p) { progLoad(); return; }
+  const el = $('profBar'); if (!el) return; el.replaceChildren();
+  const L = levelOf(PROG.p.xp), a = PROG.acct;
+  const badge = document.createElement('div'); badge.className = 'lvb'; badge.innerHTML = '<small>LEVEL</small><b></b>'; badge.lastChild.textContent = L.lvl;
+  const mid = document.createElement('div'); mid.className = 'pbm';
+  const nm = document.createElement('div'); nm.className = 'pbn'; nm.textContent = (a ? a.name : (S.cfg.players[0] && S.cfg.players[0].name) || 'You') + ' · ' + CSETS[progSet()].n;
+  const bar = document.createElement('div'); bar.className = 'xpbar'; const f = document.createElement('i'); f.style.width = Math.round(L.cur / L.need * 100) + '%'; bar.append(f);
+  const sm = document.createElement('small'); sm.textContent = L.lvl >= 60 ? 'Max level' : L.cur + ' / ' + L.need + ' XP';
+  mid.append(nm, bar, sm);
+  const btn = document.createElement('button'); btn.className = 'chb'; btn.textContent = '🏆 Clubhouse'; btn.onclick = () => clubhouse('bag');
+  el.append(badge, mid, btn);
+  const ev = $('evLine'); if (ev) {
+    const bits = ['⭐ Featured today: ' + featured() + ' (+50% XP)']; const x = +GCFG.xpMul;
+    if (x > 1) bits.unshift('🔥 ' + (x === 2 ? 'Double' : x === 3 ? 'Triple' : '×' + x) + ' XP event on now!');
+    if (GCFG.unlockAll) bits.unshift('🎁 Every club set is free to use right now!');
+    ev.textContent = bits.join('   ·   ');
+  }
+}
+// ---- Clubhouse overlay ----
+function statBars(id) {
+  const c = CSETS[id], car = carryTab(id)[0], base = carryTab('std')[0];
+  return [['Driver carry', yds(car) + ' yds', clamp((car - base * .97) / (base * .16), .05, 1)], ['Spin', Math.round(c.sp * 100) + '%', clamp((c.sp - .85) / .35, .05, 1)], ['Forgiveness', Math.round(c.fg * 100) + '%', clamp(c.fg / .4, .05, 1)], ['Putting help', Math.round(c.pf * 100) + '%', clamp(c.pf / .4, .05, 1)]];
+}
+function clubhouse(tab) {
+  if (!PROG.p) progLoad();
+  const o = $('clubOv'); o.classList.remove('hide'); S.chTab = tab || S.chTab || 'bag';
+  const tabs = $('chTabs'); tabs.replaceChildren();
+  for (const [k, l] of [['bag', 'Club sets'], ['ach', 'Achievements'], ['tr', 'Tracers'], ['stats', 'Stats'], ['top', 'Top golfers']]) { const b = document.createElement('button'); b.textContent = l; b.className = S.chTab === k ? 'on' : ''; b.onclick = () => { SFX.click(); clubhouse(k); }; tabs.append(b); }
+  const L = levelOf(PROG.p.xp), body = $('chBody'); body.replaceChildren();
+  $('chLvl').textContent = 'Level ' + L.lvl + ' · ' + Math.round(PROG.p.xp).toLocaleString() + ' XP';
+  const p = PROG.p;
+  if (S.chTab === 'bag') {
+    for (const id of SET_ORDER) {
+      const c = CSETS[id], ok = setOk(id), rq = setReq(id, p), on = progSet() === id;
+      const card = document.createElement('div'); card.className = 'setc' + (on ? ' on' : '') + (ok ? '' : ' lock');
+      const sw = document.createElement('div'); sw.className = 'setsw'; sw.style.background = `linear-gradient(135deg, rgb(${c.col.map(v => Math.round(v * 255))}), rgb(${c.acc.map(v => Math.round(v * 255))}))`; sw.textContent = ok ? '🏌️' : '🔒';
+      const mid = document.createElement('div'); mid.className = 'setm';
+      const t = document.createElement('b'); t.textContent = c.n; const d = document.createElement('small'); d.textContent = c.d; mid.append(t, d);
+      const bars = document.createElement('div'); bars.className = 'sbars';
+      for (const [lab, val, f] of statBars(id)) { const r = document.createElement('div'); r.innerHTML = '<span></span><i><u></u></i><em></em>'; r.children[0].textContent = lab; r.children[1].firstChild.style.width = Math.round(f * 100) + '%'; r.children[2].textContent = val; bars.append(r); }
+      mid.append(bars);
+      if (!ok) { const q = document.createElement('div'); q.className = 'req'; q.textContent = '🔒 ' + rq.txt + (rq.need > 1 ? ' (' + rq.have + '/' + rq.need + ')' : ''); mid.append(q); if (rq.need) { const pb = document.createElement('div'); pb.className = 'xpbar sm'; const fi = document.createElement('i'); fi.style.width = Math.round((rq.have || 0) / rq.need * 100) + '%'; pb.append(fi); mid.append(pb); } }
+      const b = document.createElement('button'); b.className = 'eq'; b.textContent = on ? 'Equipped' : ok ? 'Equip' : 'Locked'; b.disabled = on || !ok;
+      b.onclick = () => { p.set = id; progSave(); SFX.click(); clubhouse('bag'); progMenu(); };
+      card.append(sw, mid, b); body.append(card);
+    }
+  } else if (S.chTab === 'ach') {
+    const n = ACH.filter(a => p.ach[a.id]).length; const hd = document.createElement('p'); hd.className = 'mut'; hd.textContent = n + ' of ' + ACH.length + ' earned'; body.append(hd);
+    const g = document.createElement('div'); g.className = 'achg';
+    for (const a of ACH) { const d = document.createElement('div'); d.className = 'achc' + (p.ach[a.id] ? ' got' : ''); d.innerHTML = '<span></span><div><b></b><small></small></div>'; d.children[0].textContent = p.ach[a.id] ? a.i : '🔒'; d.querySelector('b').textContent = a.n + (a.xp ? ' · ' + a.xp + ' XP' : ''); d.querySelector('small').textContent = a.d; g.append(d); }
+    body.append(g);
+  } else if (S.chTab === 'tr') {
+    const hd = document.createElement('p'); hd.className = 'mut'; hd.textContent = 'The color of your shot tracer. Friends see it in online games too.'; body.append(hd);
+    for (const [k, t] of Object.entries(TRACERS)) {
+      const ok = tracerOk(k), on = progTracer() === k, row = document.createElement('div'); row.className = 'setc' + (on ? ' on' : '') + (ok ? '' : ' lock');
+      const sw = document.createElement('div'); sw.className = 'setsw'; const c1 = t.glow(0, 0), c2 = t.core(.5, 0), c3 = t.glow(.9, 1.5); sw.style.background = `linear-gradient(90deg, rgb(${c1.map(v => Math.round(v * 255))}), rgb(${c2.map(v => Math.round(v * 255))}), rgb(${c3.map(v => Math.round(v * 255))}))`;
+      const mid = document.createElement('div'); mid.className = 'setm'; const b0 = document.createElement('b'); b0.textContent = t.n; const sm = document.createElement('small'); sm.textContent = ok ? 'Unlocked' : '🔒 Reach level ' + t.lvl; mid.append(b0, sm);
+      const b = document.createElement('button'); b.className = 'eq'; b.textContent = on ? 'Equipped' : ok ? 'Equip' : 'Locked'; b.disabled = on || !ok; b.onclick = () => { p.tr = k; progSave(); SFX.click(); clubhouse('tr'); };
+      row.append(sw, mid, b); body.append(row);
+    }
+    const hd2 = document.createElement('p'); hd2.className = 'mut'; hd2.textContent = 'Locker room extras: new shirt and hat colors unlock at levels 5, 8, 11 and 15.'; body.append(hd2);
+  } else if (S.chTab === 'stats') {
+    const st = p.st, t = document.createElement('table'); t.className = 'sc';
+    const rows = [['Rounds finished', st.rounds], ['Holes played', st.holes], ['Birdies', st.birdies], ['Eagles', st.eagles], ['Holes in one', st.aces], ['Pars', st.pars], ['Longest drive', st.longDrive ? st.longDrive + ' yds' : '—'], ['Longest putt holed', st.longPutt ? st.longPutt + ' ft' : '—'], ['Realistic rounds', st.real], ['Online rounds', st.online]];
+    for (const [k, v] of rows) { const r = t.insertRow(); r.insertCell().textContent = k; r.insertCell().textContent = v; }
+    body.append(t);
+    const h = document.createElement('h3'); h.textContent = 'Best scores'; body.append(h);
+    const t2 = document.createElement('table'); t2.className = 'sc';
+    for (const n of NINE()) { const r = t2.insertRow(); r.insertCell().textContent = n + (HARD.includes(n) ? ' (hard)' : ''); r.insertCell().textContent = st.best[n] != null ? toPar(st.best[n]) : '—'; r.insertCell().textContent = st.done[n] ? st.done[n] + '×' : ''; }
+    body.append(t2);
+  } else if (S.chTab === 'top') {
+    const msg = document.createElement('p'); msg.className = 'mut'; msg.textContent = 'Loading…'; body.append(msg);
+    fetch(`${FBR.db}/golf.json`).then(r => r.ok ? r.json() : null).then(d => {
+      if (S.chTab !== 'top') return;
+      const list = Object.entries(d || {}).filter(([, v]) => v && typeof v.xp === 'number').map(([id, v]) => ({ id, n: String(v.n || '?'), xp: v.xp, a: v.ach ? Object.keys(v.ach).length : 0, set: v.set })).sort((x, y) => y.xp - x.xp).slice(0, 25);
+      msg.textContent = list.length ? 'Highest levels in the arcade' : 'Nobody on the board yet. Sign in and play a round to be first.';
+      const t = document.createElement('table'); t.className = 'sc rec';
+      list.forEach((r, i) => { const row = t.insertRow(); if (PROG.acct && r.id === PROG.acct.id) row.className = 'me'; row.insertCell().textContent = i + 1; row.insertCell().textContent = r.n; row.insertCell().textContent = 'Lv ' + levelOf(r.xp).lvl; row.insertCell().textContent = r.a + ' 🏆'; row.insertCell().textContent = CSETS[r.set] ? CSETS[r.set].n : ''; });
+      body.append(t);
+    }).catch(() => { msg.textContent = 'Couldn’t load the board. Check your connection.'; });
+  }
+  const foot = $('chFoot'); foot.textContent = PROG.acct ? 'Signed in as ' + PROG.acct.name + '. Your progress saves to your arcade account.' : 'Progress saves on this device. Sign in with your racer name and PIN to keep it on your account and use it on any computer.';
+  $('chSign').textContent = PROG.acct ? 'Sign out' : 'Sign in';
+  $('chSign').onclick = () => { if (PROG.acct) { recSignOut(); acctRow(); clubhouse(); } else recSignUI(() => { acctRow(); clubhouse(); }); };
+  $('chClose').onclick = () => { o.classList.add('hide'); if (S.phase === 'menu') { progMenu(); buildMenu(); } };
+}
+window.__golf.PROG = PROG; window.__golf.progSet = progSet;
+window.__golf.fx = { burst, fireworks, ripple, FX3 };
 boot();
 }
 </script>

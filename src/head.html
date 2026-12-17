@@ -234,6 +234,36 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 .recnew{font:800 22px/1.15 'Barlow Condensed',sans-serif;color:var(--y)}
 .recbtn{margin-top:10px;height:44px;border-radius:12px;border:0;background:var(--y);color:#0d3a28;font-weight:700;padding:0 16px}
 .fl{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.fi{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:600 16px Barlow,sans-serif}
+#profBar{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.lvb{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#ffd84a,#ff9a2e);color:#2a1c00;display:grid;place-items:center;align-content:center;flex:none;box-shadow:0 4px 14px rgba(255,180,40,.35)}
+.lvb small{font:800 9px/1 Barlow,sans-serif;letter-spacing:1px}.lvb b{font:800 28px/1 'Barlow Condensed',sans-serif}
+.pbm{flex:1;min-width:0}.pbn{font:700 17px/1.15 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbm small{color:var(--mut);font-size:12px}
+.xpbar{height:9px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:5px 0 3px}.xpbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7be07b,#ffd84a);transition:width .6s}.xpbar.sm{height:6px;margin-top:6px}
+.chb{height:46px;border-radius:12px;border:0;background:#ffd84a;color:#2a1c00;font:800 18px/1 'Barlow Condensed',sans-serif;padding:0 14px;flex:none;box-shadow:0 4px 14px rgba(255,216,74,.3)}
+#evLine{color:var(--y);font:600 14px/1.3 Barlow,sans-serif;margin:0 0 6px;min-height:18px}
+.newtag.hard{background:#1b1f2a;border:1px solid #ff8a7a;color:#ffb4a8}.newtag.feat{background:#ffd84a;color:#2a1c00}
+.cc.on .newtag.hard{background:#1b1f2a}
+#pops{position:fixed;top:12px;right:12px;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;max-width:calc(100% - 24px)}
+.pop{display:flex;gap:10px;align-items:center;background:rgba(10,38,27,.94);border:1px solid rgba(255,216,74,.55);border-radius:14px;padding:9px 14px 9px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateX(120%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);max-width:360px}
+.pop.in{transform:none}.pop .pi{font-size:28px;line-height:1}.pop b{display:block;font:800 18px/1.1 'Barlow Condensed',sans-serif;color:var(--y)}.pop small{color:#d8e6dd;font-size:13px}
+.pop.lvl{background:linear-gradient(135deg,#ffd84a,#ff9a2e);border-color:#fff}.pop.lvl b,.pop.lvl small{color:#2a1c00}.pop.set{border-color:#7be07b}.pop.set b{color:#9ff59f}
+.progbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(123,224,123,.1);border:1px solid rgba(123,224,123,.4)}
+.pbh{display:flex;justify-content:space-between;align-items:baseline}.pbh b{font:800 28px/1 'Barlow Condensed',sans-serif;color:#9ff59f}.pbh span{font:700 17px/1 'Barlow Condensed',sans-serif}
+.pbl{display:grid;gap:4px;margin-top:8px;font:600 15px/1.2 Barlow,sans-serif}.pbl .un{color:var(--y)}
+.setc{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:8px}
+.setc.on{border-color:#ffd84a;background:rgba(255,216,74,.1)}.setc.lock{opacity:.8}.setc.lock .setsw{filter:grayscale(.7) brightness(.7)}
+.setsw{width:54px;height:54px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.setm{flex:1;min-width:0}.setm b{font:700 19px/1.1 'Barlow Condensed',sans-serif}.setm>small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.sbars{display:grid;gap:3px;margin-top:7px}.sbars div{display:grid;grid-template-columns:92px 1fr 58px;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.sbars i{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.sbars u{display:block;height:100%;background:#7be07b;border-radius:6px}.sbars em{font-style:normal;color:#fff;text-align:right;font-weight:600}
+.req{margin-top:6px;font-size:13px;color:#ffcf9a;font-weight:600}
+.eq{height:40px;min-width:82px;border-radius:11px;border:0;background:#fff;color:#0d3a28;font-weight:700;flex:none}.eq:disabled{background:rgba(255,255,255,.12);color:var(--mut)}.setc.on .eq{background:#ffd84a;color:#2a1c00}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.achc{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:.6}.achc.got{opacity:1;border-color:rgba(255,216,74,.5);background:rgba(255,216,74,.08)}
+.achc>span{font-size:24px}.achc b{display:block;font:700 16px/1.1 'Barlow Condensed',sans-serif}.achc small{color:var(--mut);font-size:12px}
+#chBody h3{font:700 18px/1 'Barlow Condensed',sans-serif;margin:16px 0 6px}
+.sws button.lk{opacity:.45;font-size:12px;color:#fff}
+@media(max-width:520px){#profBar{flex-wrap:wrap}.chb{width:100%}.sbars div{grid-template-columns:80px 1fr 52px}}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:9}
 </style>
 <div id="intro" class="hide"><div class="n" id="inN">Hole 1</div><div class="m" id="inM">Par 4 · 368 yds</div><div class="t" id="inR" style="color:var(--y);font-weight:600"></div><div class="t">Tap to skip flyover</div></div>
@@ -246,6 +276,8 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
     <h1>Tracer <em>Golf</em></h1>
     <div id="gMsg" style="display:none"></div>
     <p class="lede">Real ball flight, wind and sloping greens. Pick your power, then draw your swing on the pad: the line you draw is the line the ball flies.</p>
+    <div id="profBar"></div>
+    <div id="evLine"></div>
     <div class="cols"><div class="colL">
     <h2>Players</h2>
     <div id="acctRow"></div>
@@ -258,6 +290,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
       <div><b>Launch:</b> click the ball for a high, spinning shot or a low punch under the wind.</div>
       <div><b>Style:</b> click the shirt next to a name to pick clothes, hats and colors.</div>
       <div><b>Greens:</b> the grid and flowing dots show which way the putt breaks.</div>
+      <div><b>Progress:</b> every hole earns XP. Level up and hit achievements to unlock new club sets and tracer colors in the Clubhouse.</div>
     </div>
     </div><div class="colR">
     <h2>Course</h2>
@@ -296,6 +329,14 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
   <p class="err" id="sgErr"></p>
   <div class="rowbtn"><button type="button" id="sgCancel">Cancel</button><button class="pri">Sign in</button></div>
 </form></div>
+<div id="clubOv" class="ov hide" role="dialog" aria-labelledby="chT"><div class="sheet" style="width:min(640px,100%)">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><h2 id="chT" style="margin:0">Clubhouse</h2><span id="chLvl" class="best"></span></div>
+  <div class="opts rectabs" id="chTabs"></div>
+  <div id="chBody"></div>
+  <p class="mut" id="chFoot" style="margin:12px 0 0;font-size:13px"></p>
+  <div class="rowbtn"><button id="chSign">Sign in</button><button class="pri" id="chClose">Done</button></div>
+</div></div>
+<div id="pops" aria-live="polite"></div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>
 <div id="pass" class="ov hide"><div class="sheet"><div style="color:var(--mut)">Pass the device to</div><div class="big" id="passName">Player</div><button class="go" id="passGo">I'm ready</button></div></div>
 <canvas id="fx"></canvas>

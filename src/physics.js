@@ -16,6 +16,17 @@ const CLUBS = [
   { n: 'Putter', s: 'PT', putt: true },
 ];
 const PUTTER = CLUBS.length - 1;
+// club sets: ball speed (v), spin (sp), launch tweak (la), forgiveness on full swings (fg) and putts (pf)
+const CSETS = {
+  std: { n: 'Starter Set', d: 'The clubs you started with. Honest and plain.', v: 1, sp: 1, la: 0, fg: 0, pf: 0, col: [.62, .64, .68], acc: [.85, .86, .88] },
+  range: { n: 'Range Rats', d: 'Cavity backs that hide your misses a little.', v: 1.012, sp: 1, la: 0, fg: .12, pf: .1, col: [.2, .55, .9], acc: [.9, .93, .97] },
+  spin: { n: 'Spin Doctor', d: 'Grooves that grab. Wedges check up hard on the greens.', v: 1, sp: 1.2, la: .4, fg: .05, pf: .1, col: [.8, .16, .2], acc: [.95, .9, .9] },
+  bomb: { n: 'Big Stick', d: 'Hot faces for big distance. Less spin, so it runs out.', v: 1.06, sp: .92, la: 0, fg: .08, pf: 0, col: [.12, .12, .14], acc: [1, .55, .1] },
+  tour: { n: 'Tour Forged', d: 'What the pros carry: long, spinny and forgiving.', v: 1.03, sp: 1.1, la: 0, fg: .22, pf: .2, col: [.1, .2, .42], acc: [.85, .88, .95] },
+  redwood: { n: 'Redwood Heritage', d: 'Hand-finished heads with redwood inlays.', v: 1.045, sp: 1.12, la: 0, fg: .26, pf: .25, col: [.55, .24, .14], acc: [.92, .8, .55] },
+  glacier: { n: 'Glacier Titanium', d: 'Ice-blue titanium. Huge, stable and spinny.', v: 1.065, sp: 1.12, la: 0, fg: .32, pf: .3, col: [.55, .82, .95], acc: [.95, .98, 1] },
+  gold: { n: 'Golden Legend', d: 'The best clubs in the game. Earn them.', v: 1.08, sp: 1.15, la: 0, fg: .4, pf: .4, col: [.95, .74, .18], acc: [1, .95, .7] },
+};
 // lie effects on the next shot: ball speed, spin, extra launch
 const LIES = {
   [S_TEE]: { v: 1, sp: 1, la: 0 }, [S_FAIR]: { v: 1, sp: 1, la: 0 }, [S_FRINGE]: { v: .97, sp: .9, la: 0 },
@@ -51,7 +62,7 @@ function aero(v, w, wind, ws, out) {
 // Build the launch state of a shot.
 // p: {club, power, yaw (rad, 0 = +z, positive turns left), curve (-1 draw .. 1 fade), strike (-1 low on ball/high launch .. 1 top), face (deg, + = open/right), lie}
 function makeShot(pos, p) {
-  const c = CLUBS[p.club], lie = LIES[p.lie] || LIES[S_FAIR];
+  const c = CLUBS[p.club], lie = LIES[p.lie] || LIES[S_FAIR], cs = CSETS[p.cs] || CSETS.std;
   const D = Math.PI / 180;
   if (c.putt) {
     const yaw = p.yaw - (p.face * 0.35 + (p.start || 0)) * D;
@@ -60,9 +71,9 @@ function makeShot(pos, p) {
   }
   let lv = lie.v; if (p.lie === S_SAND && p.club >= 8) lv = .88; if (p.lie === S_SAND && p.club < 3) lv = .6; if (p.lie === S_ROUGH && p.club === 0) lv = .78;
   const pw = p.power;
-  const v0 = c.v * pw * lv * (1 - 0.03 * Math.abs(p.strike)) * (pw > 1 ? 1 - (pw - 1) * 0.6 : 1);
-  const la = (c.la + lie.la - p.strike * 2.5 + (pw < 0.7 ? (pw - 0.7) * 4 : 0)) * D;
-  const spin = c.sp * lie.sp * (1 - p.strike * 0.25) * (0.55 + 0.45 * Math.min(pw, 1)) * RPM;
+  const v0 = c.v * cs.v * pw * lv * (1 - 0.03 * Math.abs(p.strike)) * (pw > 1 ? 1 - (pw - 1) * 0.6 : 1);
+  const la = (c.la + cs.la + lie.la - p.strike * 2.5 + (pw < 0.7 ? (pw - 0.7) * 4 : 0)) * D;
+  const spin = c.sp * (1 + (cs.sp - 1) * (.3 + .7 * p.club / 11)) * lie.sp * (1 - p.strike * 0.25) * (0.55 + 0.45 * Math.min(pw, 1)) * RPM;
   const yaw = p.yaw + (p.curve * 3 - p.face * 0.8 - (p.start || 0)) * D;
   const tilt = -(p.curve * 11 + p.face * 2.4 + (p.bend || 0) * 11) * D;
   const dir = [Math.sin(yaw), 0, Math.cos(yaw)], right = [-Math.cos(yaw), 0, Math.sin(yaw)];
@@ -184,7 +195,7 @@ function simulate(H, st, o) {
       if (s === S_OB) { outcome = 'ob'; ev.push({ t, k: 'ob' }); break; }
       if (gh < WATER) { outcome = 'water'; ev.push({ t, k: 'splash', x: p[0], z: p[2] }); p[1] = WATER; break; }
       lastDry[0] = p[0]; lastDry[1] = p[2];
-      const n = H.normal(p[0], p[2]), sp = SP[s];
+      const n = H.normal(p[0], p[2]), sp = SP[s], rl = H.roll ? H.roll(s) : sp.roll;
       const vn = dot(v, n); v[0] -= vn * n[0]; v[1] -= vn * n[1]; v[2] -= vn * n[2];
       const gt = [G * n[1] * n[0], -G + G * n[1] * n[1], G * n[1] * n[2]];
       const spd = v3len(v), gtl = v3len(gt) * 5 / 7;
@@ -200,11 +211,11 @@ function simulate(H, st, o) {
           ev.push({ t, k: 'lip' });
         }
       } else if (dc < CUP_R + BR * 0.6 && spd < 0.3) { outcome = 'holed'; ev.push({ t, k: 'cup' }); p[0] = pin.x; p[2] = pin.z; p[1] = pin.y - 0.06; if (rec) path.push(p[0], p[1], p[2]); break; }
-      if (spd < 0.03 && gtl < sp.roll * 1.15) break;
-      const inv = spd > 1e-6 ? sp.roll / spd : 0;
+      if (spd < 0.03 && gtl < rl * 1.15) break;
+      const inv = spd > 1e-6 ? rl / spd : 0;
       const ax = gt[0] * 5 / 7 - v[0] * inv, ay = gt[1] * 5 / 7 - v[1] * inv, az = gt[2] * 5 / 7 - v[2] * inv;
       const nx = v[0] + ax * dt, ny = v[1] + ay * dt, nz = v[2] + az * dt;
-      if (spd > 1e-6 && nx * v[0] + ny * v[1] + nz * v[2] < 0 && gtl < sp.roll * 1.15) break;
+      if (spd > 1e-6 && nx * v[0] + ny * v[1] + nz * v[2] < 0 && gtl < rl * 1.15) break;
       v[0] = nx; v[1] = ny; v[2] = nz;
       p[0] += v[0] * dt; p[2] += v[2] * dt; p[1] = H.height(p[0], p[2]) + BR;
     }

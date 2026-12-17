@@ -134,6 +134,69 @@ function addCyl(o, x, y, z, r, h, seg, col) {
   }
 }
 
+// oriented box: centre c, half sizes, yaw about y; outward normals
+function hexC(h, k) { return [parseInt(h.slice(1, 3), 16) / 255 * k, parseInt(h.slice(3, 5), 16) / 255 * k, parseInt(h.slice(5, 7), 16) / 255 * k]; }
+function addBox(o, c, hx, hy, hz, yaw, col, colTop) {
+  const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+  const P = (x, y, z) => [c[0] + x * ca + z * sa, c[1] + y, c[2] - x * sa + z * ca];
+  const v = [P(-hx, -hy, -hz), P(hx, -hy, -hz), P(hx, hy, -hz), P(-hx, hy, -hz), P(-hx, -hy, hz), P(hx, -hy, hz), P(hx, hy, hz), P(-hx, hy, hz)];
+  const F = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3], [1, 2, 6, 5], [3, 7, 6, 2], [0, 1, 5, 4]];
+  F.forEach((f, i) => { const cc = i === 4 && colTop ? colTop : col; pushTriOut(o, v[f[0]], v[f[1]], v[f[2]], cc, c); pushTriOut(o, v[f[0]], v[f[2]], v[f[3]], cc, c); });
+}
+function pushTriOut(o, a, b, c, col, ctr) {
+  const n = cross(sub(b, a), sub(c, a));
+  if (dot(n, sub(a, ctr)) < 0) pushTri(o, a, c, b, col); else pushTri(o, a, b, c, col);
+}
+// prism along a local axis (wheels, posts lying down): centre c, axis unit vector ax, radius, half length
+function addPrism(o, c, ax, r, hl, seg, col) {
+  const up = Math.abs(ax[1]) < .9 ? [0, 1, 0] : [1, 0, 0], u = nrm(cross(ax, up)), w = cross(ax, u);
+  const pt = (a, s) => add(add(c, scl(ax, s * hl)), add(scl(u, Math.cos(a) * r), scl(w, Math.sin(a) * r)));
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
+    pushTriOut(o, pt(a0, -1), pt(a1, -1), pt(a1, 1), col, c); pushTriOut(o, pt(a0, -1), pt(a1, 1), pt(a0, 1), col, c);
+    pushTriOut(o, add(c, scl(ax, hl)), pt(a0, 1), pt(a1, 1), col.map(v => v * 1.25), add(c, scl(ax, hl * .5)));
+    pushTriOut(o, add(c, scl(ax, -hl)), pt(a1, -1), pt(a0, -1), col.map(v => v * 1.25), add(c, scl(ax, -hl * .5)));
+  }
+}
+// a parked golf cart facing yaw
+function addCart(o, x, y, z, yaw) {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const white = [.93, .93, .9], seat = [.52, .36, .24], dark = [.1, .1, .11], roof = [.95, .95, .93];
+  addBox(o, L(0, .55, 0), .62, .18, 1.2, yaw, white);
+  addBox(o, L(0, .82, .78), .6, .12, .42, yaw, white);
+  addBox(o, L(0, .78, -.15), .55, .08, .32, yaw, seat);
+  addBox(o, L(0, 1.05, -.48), .55, .25, .06, yaw, seat);
+  addBox(o, L(0, .95, -.95), .55, .22, .25, yaw, white);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) addPrism(o, L(sx * .62, .25, sz * .78), [ca, 0, -sa], .25, .09, 8, dark);
+  for (const sx of [-1, 1]) { addBox(o, L(sx * .55, 1.45, .55), .025, .7, .025, yaw, dark); addBox(o, L(sx * .55, 1.45, -.75), .025, .7, .025, yaw, dark); }
+  addBox(o, L(0, 2.17, -.08), .7, .04, 1.05, yaw, roof);
+  addBox(o, L(0, 1.6, .58), .52, .32, .015, yaw, [.62, .74, .8]);
+  // bag on the back
+  addPrism(o, L(.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.12, .26, .5]);
+  addPrism(o, L(-.25, 1.15, -1.12), [0, 1, 0], .15, .38, 8, [.55, .12, .12]);
+}
+function addClubhouse(o, x, y, z, yaw) {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const wall = [.9, .86, .76], trim = [.97, .96, .93], roofC = [.32, .2, .16], glass = [.16, .24, .32], stone = [.55, .52, .48];
+  addBox(o, L(0, .4, 0), 13.4, .6, 6.6, yaw, stone);
+  addBox(o, L(0, 3.6, 0), 12, 2.6, 5.4, yaw, wall);
+  // gable roof
+  const r0 = L(-12.8, 6.2, -6.2), r1 = L(12.8, 6.2, -6.2), r2 = L(12.8, 6.2, 6.2), r3 = L(-12.8, 6.2, 6.2), rt0 = L(-12.8, 9.6, 0), rt1 = L(12.8, 9.6, 0), ctr = L(0, 7, 0);
+  pushTriOut(o, r0, r1, rt1, roofC, ctr); pushTriOut(o, r0, rt1, rt0, roofC, ctr); pushTriOut(o, r3, r2, rt1, roofC.map(v => v * 1.15), ctr); pushTriOut(o, r3, rt1, rt0, roofC.map(v => v * 1.15), ctr);
+  pushTriOut(o, L(-12, 6.2, -5.4), L(-12, 6.2, 5.4), L(-12, 9.1, 0), wall, ctr); pushTriOut(o, L(12, 6.2, -5.4), L(12, 6.2, 5.4), L(12, 9.1, 0), wall, ctr);
+  addBox(o, L(7, 9.6, -1.5), .7, 1.6, .7, yaw, stone);
+  // windows and door on the front (+z local)
+  for (let i = -4; i <= 4; i++) { if (i === 0) continue; addBox(o, L(i * 2.6, 3.9, 5.45), .8, 1, .06, yaw, glass); addBox(o, L(i * 2.6, 2.8, 5.5), .95, .08, .1, yaw, trim); }
+  addBox(o, L(0, 2.6, 5.45), 1, 1.6, .06, yaw, [.36, .22, .14]);
+  // porch with columns
+  addBox(o, L(0, 1.1, 7.6), 8, .12, 2, yaw, trim);
+  addBox(o, L(0, 4.6, 7.6), 8.4, .14, 2.2, yaw, trim);
+  for (let i = -3; i <= 3; i++) addPrism(o, L(i * 2.6, 2.85, 9.2), [0, 1, 0], .16, 1.7, 8, trim);
+  // flagpole
+  addPrism(o, L(-14, 5, 9), [0, 1, 0], .07, 5, 6, [.85, .85, .85]);
+  const f0 = L(-14, 9.8, 9), f1 = L(-14, 8.6, 9), f2 = L(-16.2, 9.4, 9);
+  pushTri(o, f0, f1, f2, [.9, .2, .16]); pushTri(o, f0, f2, f1, [.9, .2, .16]);
+}
 // ---- course painting ----
 let NOISE_TILE = null;
 function noiseTile() {
@@ -176,6 +239,12 @@ function paintCourse(H, sun) {
   lx.globalCompositeOperation = 'source-atop';
   for (let z = H.minZ; z < H.maxZ; z += 24) { lx.fillStyle = 'rgba(255,255,220,.075)'; lx.fillRect(H.minX, z, H.maxX - H.minX, 12); lx.fillStyle = 'rgba(0,40,0,.05)'; lx.fillRect(H.minX, z + 12, H.maxX - H.minX, 12); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(L, 0, 0); world(x);
+  if (H.cartPath) {
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(40,40,30,.35)'; x.lineWidth = 3.4; x.beginPath(); H.cartPath.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
+    x.strokeStyle = ST.mesa ? '#cdbf9f' : '#b4afa2'; x.lineWidth = 2.6; x.stroke();
+  }
+  if (ST.snow) for (let i = 0; i < 90; i++) { const px = H.minX + R() * (H.maxX - H.minX), pz = H.minZ + R() * (H.maxZ - H.minZ); if (H.playDist(px, pz) < 75) continue; x.fillStyle = 'rgba(240,245,250,.85)'; x.beginPath(); x.ellipse(px, pz, 4 + R() * 12, 3 + R() * 8, R() * 3, 0, 6.29); x.fill(); }
   for (const p of d.ponds) { x.fillStyle = ST.mud; x.beginPath(); x.ellipse(p[0], p[1], p[2] * .85, p[3] * .85, p[4] || 0, 0, 6.29); x.fill(); }
   for (const k of d.creeks) { x.strokeStyle = ST.mud; x.lineWidth = k.w * .6; x.beginPath(); k.pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); }
   if (d.ponds.length) { const gf = 1 + 11 / Math.min(g.rx, g.rz); x.fillStyle = ST.rough; x.beginPath(); x.ellipse(g.x, g.z, (g.rx + 1.5) * gf, (g.rz + 1.5) * gf, g.rot, 0, 6.29); x.fill(); }
@@ -241,6 +310,7 @@ function buildScene(H, T) {
       const col = ST.autumn ? [.1 * sh, .26 * sh, .14 * sh] : [.11 * sh, .30 * sh, .15 * sh], col2 = [col[0] * 1.15, col[1] * 1.15, col[2] * 1.15], rot = R() * 6;
       addCone(o, t.x, t.y, t.z, t.r, t.h * .22, t.h * .78, 7, col, rot);
       addCone(o, t.x, t.y, t.z, t.r * .72, t.h * .52, t.h, 7, col2, rot + .4);
+      if (ST.snow) addCone(o, t.x, t.y, t.z, t.r * .34, t.h * .82, t.h * 1.01, 7, [.9, .93, .97], rot + .2);
     } else if (t.type === 1) {
       addCyl(o, t.x, t.y, t.z, .28, t.h * .5, 5, [.33 * sh, .23 * sh, .15 * sh]);
       const col = ST.autumn ? AUT[Math.floor(t.c * AUT.length) % AUT.length].map(v => v * (.85 + R() * .3)) : ST.mesa ? [.42 + .1 * t.c, .46 + .08 * t.c, .22] : [.2 + .12 * t.c, .40 + .12 * t.c, .14];
@@ -272,6 +342,13 @@ function buildScene(H, T) {
         addCyl(o, t.x + ca * .35, ay, t.z + sa * .35, .26, .25, 6, cc);
         for (let s = 0; s < 4; s++) addCyl(o, t.x + ca * (.4 + s * .17), ay + s * .05, t.z + sa * (.4 + s * .17), .26, .3, 6, cc);
         addCyl(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, 6, cc); addCone(o, t.x + ca * 1.05, ay + .2, t.z + sa * 1.05, .26, ah, ah + .25, 6, cc, 0);
+      }
+    } else if (t.type === 6) {
+      // gorse: dense dark bush flecked with yellow flowers
+      const cy = t.y + t.cy, base = [.2 * sh, .32 * sh, .12 * sh];
+      for (const tri of ICO1) {
+        const pts = tri.map(p => { const j = 1 + (hash2(Math.round(p[0] * 50), Math.round(p[1] * 50) + Math.round(p[2] * 50) * 7, Math.round(t.x * 5)) - .5) * .35; return [t.x + p[0] * t.r * j, cy + p[1] * t.r * .75 * j, t.z + p[2] * t.r * j]; });
+        pushTri(o, pts[0], pts[1], pts[2], R() < .22 ? [.95, .78, .14] : base);
       }
     } else if (t.type === 5) {
       // coast redwood: flared, tapering red trunk with high, layered canopy
@@ -313,18 +390,69 @@ function buildScene(H, T) {
       addCyl(o, pr.x, y - .5, pr.z, 4, .8, 12, [.6, .6, .58]);
     }
   }
+  // dry-stone walls
+  for (const wl of H.def.walls) for (let i = 1; i < wl.length; i++) {
+    const a = wl[i - 1], b = wl[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    for (let d = 0; d < L; d += 1.15) {
+      const px = a[0] + (b[0] - a[0]) * d / L, pz = a[1] + (b[1] - a[1]) * d / L, gy = H.height(px, pz);
+      if (gy < WATER + .2) continue;
+      for (let k = 0; k < 2; k++) { const sh = .8 + R() * .3; addBox(o, [px + (R() - .5) * .1, gy + .22 + k * .42, pz], .34 + R() * .08, .2 + R() * .03, .55, yaw + (R() - .5) * .2, [.5 * sh, .49 * sh, .45 * sh]); }
+    }
+  }
+  // tee furniture: markers, bench, ball washer, hole sign
+  { const tx = H.tee.x, ty = H.tee.y, tc = ST.teeCol || [.15, .35, .85];
+    for (const sx of [-1, 1]) { addBox(o, [tx + sx * 3.6, ty + .12, 3.4], .14, .12, .14, .3, tc); }
+    const by = H.height(tx - 9, -5);
+    addBox(o, [tx - 9, by + .45, -5], 1, .05, .22, 0, [.5, .33, .2]); addBox(o, [tx - 9, by + .75, -5.2], 1, .2, .04, 0, [.5, .33, .2]);
+    for (const sx of [-1, 1]) addBox(o, [tx - 9 + sx * .85, by + .22, -5], .05, .22, .2, 0, [.15, .15, .16]);
+    const wy = H.height(tx + 8, -2.5);
+    addPrism(o, [tx + 8, wy + .5, -2.5], [0, 1, 0], .045, .5, 6, [.18, .3, .2]); addBox(o, [tx + 8, wy + 1.08, -2.5], .14, .12, .1, 0, tc);
+    const sy = H.height(tx - 7.5, -2.5);
+    for (const sx of [-1, 1]) addPrism(o, [tx - 7.5 + sx * .55, sy + .55, -2.5], [0, 1, 0], .04, .55, 6, [.3, .22, .14]);
+    addBox(o, [tx - 7.5, sy + 1.25, -2.5], .75, .42, .05, Math.PI, [.12, .3, .2]);
+  }
+  // cart (on the path when there is one) and clubhouse on opening holes
+  if (H.cartPath && H.cartPath.length > 2) { const p = H.cartPath[1], q = H.cartPath[2], yw = Math.atan2(q[0] - p[0], q[1] - p[1]); addCart(o, p[0], H.height(p[0], p[1]), p[1], yw); }
+  else if (!ST.ocean) addCart(o, H.tee.x - 13, H.height(H.tee.x - 13, -9), -9, .4);
+  if (H.opener) { const cx0 = H.tee.x + 30, cz0 = -36; addClubhouse(o, cx0, H.height(cx0, cz0) - .3, cz0, -.25); }
+  // yardage posts (red 100, white 150, blue 200 yds to the green)
+  for (const [yd, col] of [[100, [.85, .15, .12]], [150, [.95, .95, .95]], [200, [.15, .3, .85]]]) {
+    const dd = H.length - yd / M2Y; if (dd < 60) continue;
+    const pa = (() => { const pl = H.play; let acc = 0; for (let i = 1; i < pl.length; i++) { const a = pl[i - 1], b = pl[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc + l >= dd) { const t = (dd - acc) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])]; } acc += l; } return null; })();
+    if (!pa) continue;
+    let off = 0; for (let k = 0; k < 40 && H.fairDist(pa[0] - Math.cos(pa[2]) * off, pa[1] + Math.sin(pa[2]) * off) < 1.5; k++) off += 1;
+    const px = pa[0] - Math.cos(pa[2]) * (off + 1.5), pz = pa[1] + Math.sin(pa[2]) * (off + 1.5), py = H.height(px, pz);
+    if (py < WATER + .2) continue;
+    addPrism(o, [px, py + .35, pz], [0, 1, 0], .06, .35, 6, [.95, .95, .95]); addPrism(o, [px, py + .78, pz], [0, 1, 0], .075, .08, 6, col);
+  }
+  // grass tufts along the edges of play
+  { const TR = mulberry(H.idx * 31 + 7), base = ST.tuft || [hexC(ST.rough, 1.15), hexC(ST.rough, .85)], tall = ST.ocean ? 2 : ST.mesa ? 1.2 : 1, n = ST.redwood ? 0 : 1600;
+    for (let i = 0, made = 0; i < n * 5 && made < n; i++) {
+      const px = H.minX + 14 + TR() * (H.maxX - H.minX - 28), pz = H.minZ + 12 + TR() * (H.maxZ - H.minZ - 24), fd = H.fairDist(px, pz);
+      if (fd < .8 || fd > 30 || TR() > 1 - fd / 40) continue;
+      if (H.surface(px, pz) !== S_ROUGH || Math.sqrt(H.greenQ(px, pz, 1.5)) < 1.15) continue;
+      const py = H.height(px, pz); if (py < WATER + .2) continue;
+      made++; const col = base[made % 2], hgt = (.28 + TR() * .4) * tall;
+      for (let k = 0; k < 3; k++) { const a = TR() * 6.28, ca = Math.cos(a) * .09, sa = Math.sin(a) * .09, lx = Math.cos(a + 1.6) * hgt * .35, lz = Math.sin(a + 1.6) * hgt * .35;
+        pushTri(o, [px - ca, py, pz - sa], [px + ca, py, pz + sa], [px + lx, py + hgt, pz + lz], col.map(v => v * (.9 + k * .08))); }
+    }
+  }
   // mountains ring
   const cx = (H.minX + H.maxX) / 2, cz = H.maxZ * .45, seg = 120;
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * 6.283, a1 = (i + 1) / seg * 6.283;
     const hgt = ST.mesa ? (a => { const n = 0.5 + 0.5 * vnoise(Math.cos(a) * 4 + 10, Math.sin(a) * 4 + 10, 4); return 40 + 150 * sstep(.42, .5, n) + 15 * vnoise(a * 30, 2, 5); })
+      : ST.snow ? (a => 120 + 280 * (0.5 + 0.5 * vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 60 * Math.abs(vnoise(a * 14, 1, 5)))
       : ST.ocean ? (a => 20 + 90 * Math.max(0, vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 15 * vnoise(a * 9, 1, 5))
       : (a => 70 + 160 * (0.5 + 0.5 * vnoise(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 4)) + 40 * vnoise(a * 9, 1, 5));
     const r0 = 760, r1 = 1100;
     const b0 = [cx + Math.cos(a0) * r0, -3, cz + Math.sin(a0) * r0], b1 = [cx + Math.cos(a1) * r0, -3, cz + Math.sin(a1) * r0];
     const t0 = [cx + Math.cos(a0) * r1, hgt(a0), cz + Math.sin(a0) * r1], t1 = [cx + Math.cos(a1) * r1, hgt(a1), cz + Math.sin(a1) * r1];
     const col = ST.mtn.map((v, i) => v * .6 + T.mtn[i] * .4);
-    pushTri(o, b0, b1, t0, col); pushTri(o, b1, t1, t0, col);
+    if (ST.snow) {
+      const m0 = lerp3(b0, t0, .6), m1 = lerp3(b1, t1, .6), sc_ = [.9, .93, .97].map((v, i) => v * .8 + T.fog[i] * .2);
+      pushTri(o, b0, b1, m0, col); pushTri(o, b1, m1, m0, col); pushTri(o, m0, m1, t0, sc_); pushTri(o, m1, t1, t0, sc_);
+    } else { pushTri(o, b0, b1, t0, col); pushTri(o, b1, t1, t0, col); }
   }
   // ground frame beyond the course
   const gy = -3, F = 1600, gc = ST.far.map((v, i) => v * .6 + T.far[i] * .4);
@@ -621,11 +749,24 @@ function buildGolfer(o, g) {
   // club
   const tip = add(hand, scl(cdir, L));
   tube(o, sub(hand, scl(cdir, .05)), add(hand, scl(cdir, .24)), .014, .012, [.1, .1, .1], false);
-  tube(o, add(hand, scl(cdir, .24)), tip, .008, .006, [.78, .79, .82], false);
+  const CSx = g.cs && g.cs !== 'std' && typeof CSETS !== 'undefined' ? CSETS[g.cs] : null;
+  tube(o, add(hand, scl(cdir, .24)), tip, .008, .006, CSx ? CSx.acc : [.78, .79, .82], false);
   const hd0 = nrm(sub(d, scl(cdir, dot(d, cdir)))), hs = cross(cdir, hd0);
-  if (putt) ellip(o, tip, hd0, cdir, hs, .055, .015, .022, [.25, .25, .28]);
-  else if (g.club < 3) ellip(o, add(tip, scl(hs, -.02)), hd0, cdir, hs, .05, .03, .055, [.14, .14, .16]);
-  else ellip(o, tip, hd0, cdir, hs, .038, .022, .01, [.82, .83, .86]);
+  if (putt) ellip(o, tip, hd0, cdir, hs, .055, .015, .022, CSx ? CSx.col.map(v => v * .7) : [.25, .25, .28]);
+  else if (g.club < 3) ellip(o, add(tip, scl(hs, -.02)), hd0, cdir, hs, .05, .03, .055, CSx ? CSx.col : [.14, .14, .16]);
+  else ellip(o, tip, hd0, cdir, hs, .038, .022, .01, CSx ? CSx.col.map(v => .45 + v * .55) : [.82, .83, .86]);
+  // golf bag on its stand, behind the golfer
+  if (g.bag) {
+    const bc = CSx ? CSx.col : [.14, .2, .36], ba = CSx ? CSx.acc : [.95, .95, .95];
+    const b0 = [G[0] - F[0] * .9 - d[0] * 1.1, g.bagY != null ? g.bagY : g.gy, G[2] - F[2] * .9 - d[2] * 1.1];
+    const lean = sub(scl(d, .28), scl(F, .05)), top = add(add(b0, [0, .92, 0]), lean);
+    tube(o, add(b0, [0, .05, 0]), top, .13, .14, bc, true);
+    tube(o, lerp3(b0, top, .12), lerp3(b0, top, .2), .145, .145, ba, false);
+    tube(o, lerp3(b0, top, .78), lerp3(b0, top, .86), .15, .15, ba, false);
+    for (const sx of [-1, 1]) tube(o, lerp3(b0, top, .62), add(add(b0, scl(d, -.38)), scl(F, sx * .2)), .012, .012, [.15, .15, .15], false);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, off = add(scl(d, Math.cos(a) * .07), scl(F, Math.sin(a) * .07)), sb = add(top, off), st = add(add(sb, [0, .16 + (k % 3) * .05, 0]), scl(lean, .2));
+      tube(o, sb, st, .007, .007, [.1, .1, .1], false); ball9(o, st, k < 2 ? .045 : .03, k < 2 ? (CSx ? CSx.col : [.12, .12, .14]) : [.9, .9, .92]); }
+  }
   // neck, head, face, cap
   const neckTop = add(add(C, scl(sp, .12)), scl(sfw, .03));
   tube(o, sub(C, scl(sp, .02)), neckTop, .05, .045, col.skin);
