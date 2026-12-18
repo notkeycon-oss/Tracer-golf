@@ -110,7 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #padCv{position:absolute;inset:0;width:100%;height:100%}
 #padShape{position:absolute;top:8px;left:0;right:0;text-align:center;font:800 19px/1 'Barlow Condensed',sans-serif;pointer-events:none}
 #padHint{position:absolute;bottom:8px;left:6px;right:6px;text-align:center;font:500 11px/1.2 Barlow,sans-serif;color:var(--mut);pointer-events:none}
-#swingBox.cpu{opacity:.65}
+#swingBox.cpu{opacity:.65}#swingBox{position:relative}#spectTag{display:none;position:absolute;inset:0;z-index:3;place-content:center;text-align:center;font:600 15px Barlow,sans-serif;color:#fff;text-shadow:0 1px 4px #000;border-radius:14px;background:rgba(10,40,28,.35)}#spectTag small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:2px}#hud.spect #spectTag{display:grid}#hud.spect #power,#hud.spect #pad,#hud.spect #club,#hud.spect #spinWrap,#hud.spect #plTag{filter:blur(8px);opacity:.6;pointer-events:none}
 @media(max-width:420px){#power{width:52px}#pad{width:104px}#clubMid{min-width:76px}#club button{width:38px}#spinTxt{display:none}}
 #toast{position:absolute;left:50%;top:44%;width:100%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .3s}
 #bigT{font:800 clamp(40px,11vw,76px)/1 'Barlow Condensed',sans-serif;text-shadow:0 3px 18px rgba(0,0,0,.45)}
@@ -140,7 +140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <button class="tb" id="bSnd" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
       <button class="tb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
-    <div id="swingBox" class="pe">
+    <div id="swingBox" class="pe"><div id="spectTag">🙈 <b id="spectName"></b> is lining up<small>Their aim, club and power are hidden</small></div>
       <div id="power" aria-label="Power: drag the bar, scroll, or press W and S">
         <div id="powPct">80%</div><div id="powYds">150 yds</div>
         <div id="powTrack"><div id="powFill"></div><div id="powMark"></div></div>
@@ -273,7 +273,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 #drvTop{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(8,30,22,.82);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 14px 8px 10px;max-width:calc(100% - 20px)}
 #drvTop b{display:block;font:800 22px/1.05 'Barlow Condensed',sans-serif}#drvTop small{color:#cfe0d6;font-size:12px}
 #drvArrow{width:38px;height:38px;flex:none;background:#ffd84a;border-radius:50%;padding:6px;transition:transform .08s}#drvArrow path{fill:#2a1c00}
-#drvBall{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:8px;font:800 14px/1 'Barlow Condensed',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
+#drvWho{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);background:rgba(10,40,28,.75);color:#ffd84a;font:600 13px Barlow,sans-serif;padding:4px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}#drvWho:empty{display:none}#drvBall{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:8px;font:800 14px/1 'Barlow Condensed',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
 #drvSpdBox{position:absolute;right:16px;bottom:118px;text-align:center;background:rgba(8,30,22,.78);border-radius:50%;width:86px;height:86px;display:grid;place-items:center;align-content:center;border:2px solid rgba(255,255,255,.25)}
 #drvSpdBox b{font:800 34px/1 'Barlow Condensed',sans-serif}#drvSpdBox small{font-size:11px;color:#cfe0d6}
 #gpsBox{position:absolute;right:12px;top:150px;background:#0b0f0d;border:3px solid #23272a;border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
@@ -367,7 +367,7 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 <div id="pops" aria-live="polite"></div>
 <div id="drv" class="hide">
   <div id="drvTop"><svg id="drvArrow" viewBox="0 0 24 24"><path d="M12 2l7 10h-4.5v10h-5V12H5z" fill="#fff"/></svg><div><b id="drvDist">—</b><small>W/S drive · A/D steer · Shift boost · Space drift · C camera · H horn · L lights · E get out</small></div></div>
-  <div id="drvBall">⛳ your ball</div>
+  <div id="drvBall">⛳ your ball</div><div id="drvWho"></div>
   <button id="cReset" class="hide">Stuck? Reset cart (R)</button>
   <div id="gpsBox"><canvas id="gps" width="170" height="230"></canvas><small id="gpsTxt"></small></div>
   <div id="drvTools"><button id="cView">🎥 Cockpit</button><button id="cHorn">📯 Horn (H)</button></div>

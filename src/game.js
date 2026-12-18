@@ -284,7 +284,7 @@ function markers() {
   if (pp && dPin > 3) { MK.pin.style.display = ''; MK.pin.style.left = pp[0] + 'px'; MK.pin.style.top = pp[1] + 'px'; MK.pin.firstChild.textContent = dPin < 18 ? Math.round(dPin * 3.281) + ' ft' : yds(dPin) + ' y'; }
   else MK.pin.style.display = 'none';
   const a = S.aim;
-  const showT = (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote') && a.land && !CLUBS[a.club].putt;
+  const showT = (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote') && a.land && !CLUBS[a.club].putt && !S.spect;
   const tp = showT ? project([a.land[0], a.land[1] + 1, a.land[2]]) : null;
   if (tp) { MK.tgt.style.display = ''; MK.tgt.style.left = tp[0] + 'px'; MK.tgt.style.top = tp[1] + 'px'; MK.tgt.textContent = a.tgtLabel || yds(a.carry || 0); } else MK.tgt.style.display = 'none';
   while (MK.balls.length < S.players.length) { const d = document.createElement('div'); d.className = 'bm'; box.append(d); MK.balls.push(d); }
@@ -503,7 +503,7 @@ function nextTurn() {
     if (humans > 1 && S.lastHuman !== S.cur) { S.phase = 'pass'; $('passName').textContent = P.name; $('passName').style.color = P.color; $('pass').classList.remove('hide'); }
     else enterAim(P);
     S.lastHuman = S.cur;
-  } else { cartPark(P); cpuTurn(); }
+  } else { if (cartDist(P) > cartRange(P) + 1) cartPark(P); cpuTurn(); }
   hud();
 }
 function startHole() {
@@ -512,7 +512,7 @@ function startHole() {
   S.H = buildHole(idx, S.seed); S.H.noCart = cartCourse(); S.sc = buildScene(S.H, S.T);
   const H = S.H;
   for (const p of S.players) { p.ball = [H.tee.x, H.tee.y, 0]; p.lie = S_TEE; p.strokes = 0; p.done = false; p.picked = false; p.sandAt = null; }
-  fxClear(); cartHoleStart();
+  fxClear(); cartStop(); cartHoleStart();
   if (S.hi === 0) S.order = S.players.map((_, i) => i);
   else { const prev = S.hi - 1; S.order = S.order.slice().sort((a, b) => S.players[a].scores[prev] - S.players[b].scores[prev]); }
   S.cur = S.order[0]; S.lastTracer = null; S.lastHuman = -1;
@@ -657,7 +657,7 @@ function startRound() {
   startHole();
 }
 function toMenu() {
-  if (CART.on) { CART.on = false; cartSound(false); $('hud').classList.remove('drive'); $('drv').classList.add('hide'); }
+  cartStop();
   if (NET.mode !== 'off') netClose();
   S.phase = 'menu'; S.shot = null; $('hud').classList.add('hide'); $('menu').classList.remove('hide'); $('card').classList.add('hide'); $('pass').classList.add('hide'); $('intro').classList.add('hide');
   previewScene(); buildMenu(); progMenu();
@@ -1251,9 +1251,10 @@ function netHostMsg(c, m) {
     const P = curP(); if (!P || P.owner !== c.peer || S.phase !== 'remote' || m.pi !== S.cur) return;
     const seed = (Math.random() * 1e9) | 0, out = fireShot(m.p, seed);
     netSend({ t: 'shot', pi: S.cur, p: m.p, seed, out });
-  } else if (m.t === 'cart' || m.t === 'horn') {
-    const P = S.players[m.pi]; if (!P || P.owner !== c.peer) return;
-    if (m.t === 'cart') cartRemote(m); else cartHornRemote(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
+  } else if (m.t === 'cart' || m.t === 'horn' || m.t === 'bump') {
+    // positions and horns only for your own golfer; bumps name the cart you hit, so check the driver instead
+    const P = S.players[m.t === 'bump' ? m.by : m.pi]; if (!P || P.owner !== c.peer || (m.t === 'bump' && !S.players[m.pi])) return;
+    if (m.t === 'cart') cartRemote(m); else if (m.t === 'bump') cartBumpIn(m); else cartHornRemote(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
   } else if (m.t === 'aim') {
     const P = curP(); if (!P || P.owner !== c.peer || m.pi !== S.cur) return;
     netApplyAim(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
@@ -1327,6 +1328,7 @@ function netTick() {
       else if (m.t === 'turn') netTurn(m);
       else if (m.t === 'cart') cartRemote(m);
       else if (m.t === 'horn') cartHornRemote(m);
+      else if (m.t === 'bump') cartBumpIn(m);
       else if (m.t === 'roster') { netApplyPS(m.ps); hud(); }
       else if (m.t === 'shot') { if (m.pi === S.cur) fireShot(m.p, m.seed, m.out); }
       else if (m.t === 'holeEnd') { netApplyPS(m.ps); progHole(); S.phase = 'wait'; showCard(`After hole ${S.hi + 1}`, [['Waiting for the host…', () => $('card').classList.remove('hide')]]); }
@@ -1343,8 +1345,10 @@ function netTick() {
   NET.aimKey = key; NET.lastAim = now;
   netSend({ t: 'aim', pi: S.cur, yaw: a.yaw, club: a.club, power: a.power, strike: a.strike, th: S.animTh || 0 });
 }
+function spectHide() { const P = curP(); return NET.mode !== 'off' && !!P && P.type === 0 && !isMine(P) && !P.done && (S.phase === 'remote' || S.phase === 'pass'); }
 function netApplyAim(m) {
   const P = curP(); if (!P || m.pi !== S.cur || isMine(P)) return;
+  if (P.type === 0) { NET.remTh = 0; return; } // another person's aim, club and power stay secret
   const a = S.aim; a.yaw = m.yaw; a.club = m.club; a.power = m.power; a.strike = m.strike; a.autoPow = false; NET.remTh = m.th; S.planDirty = true;
 }
 function netStart(m) {
@@ -1548,15 +1552,18 @@ function update(dt) {
   else if (ph === 'locker') { S.lockAng += dt * (S.lockDrag ? 0 : .12); lockerCam(); }
   else if (ph === 'intro') { S.introT += dt / 5.5; if (S.introT >= 1) skipIntro(); else introCam(S.introT); }
   else if (ph === 'flight') updateFlight(dt);
-  else if (ph === 'drive') cartUpdate(dt * (S.dbgCart || 1));
+  else if (ph === 'drive') { if (CART.on) cartUpdate(dt * (S.dbgCart || 1)); }
   else if (S.H && curP() && ph !== 'result') {
     if (ph === 'cpu' && S.cpu) updateCpu(dt);
     if (S.planDirty && (ph === 'aim' || ph === 'cpu' || ph === 'pass' || ph === 'remote' || ph === 'sent')) updatePlan();
     addressCam(curP(), dt, false);
   }
+  if (CART.on && CART.side) cartUpdate(dt * (S.dbgCart || 1));
+  if (S.H && ph !== 'menu' && ph !== 'locker' && ph !== 'intro') cartBg(dt * (S.dbgCart || 1));
+  { const sp = spectHide(); if (sp !== S.spect) { S.spect = sp; $('hud').classList.toggle('spect', sp); if (sp) $('spectName').textContent = curP().name; } }
   if (S.lockCam) { CS.eye = S.lockCam[0]; CS.look = S.lockCam[1]; }
   CAM.eye = CS.eye; CAM.look = CS.look;
-  const wantF = ph === 'drive' ? 66 : ((ph === 'aim' || ph === 'cpu' || ph === 'pass') && !S.map && !CLUBS[S.aim.club].putt) || (ph === 'flight' && S.shot && !S.shot.putt && S.shot.t < .5) ? 56 : 50;
+  const wantF = CART.on ? 66 : ((ph === 'aim' || ph === 'cpu' || ph === 'pass') && !S.map && !CLUBS[S.aim.club].putt) || (ph === 'flight' && S.shot && !S.shot.putt && S.shot.t < .5) ? 56 : 50;
   CAM.fov += (wantF - CAM.fov) * (1 - Math.exp(-dt * 5));
 }
 function draw(dt) {
@@ -1612,7 +1619,7 @@ function draw(dt) {
   const putting = P && CLUBS[S.aim.club].putt && (S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'pass' || S.phase === 'remote' || (S.phase === 'flight' && S.shot && S.shot.putt));
   // preview arc + landing ring
   const a = S.aim;
-  if ((S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote' || S.phase === 'sent') && a.preview && P) {
+  if ((S.phase === 'aim' || S.phase === 'cpu' || S.phase === 'remote' || S.phase === 'sent') && a.preview && P && !S.spect) {
     const pts = a.preview, putt = CLUBS[a.club].putt;
     ribbon(RB.tri, pts, (i, d) => Math.max(putt ? .03 : .05, d * (putt ? .004 : .0035)), (i) => [1, 1, 1, (Math.floor(i / (putt ? 1 : 2)) % 2) ? .0 : .85]);
     if (a.land) {
@@ -1656,7 +1663,7 @@ function draw(dt) {
   fxDraw();
   const pin = H.pin;
   S.pinScale = clamp(camD([pin.x, pin.y, pin.z]) / 45, 1, 4);
-  const near = S.phase === 'drive' ? .05 : (P && (CLUBS[S.aim.club].putt || (S.shot && camD(ballPos()) < 10))) ? .06 : .3;
+  const near = CART.on ? .05 : (P && (CLUBS[S.aim.club].putt || (S.shot && camD(ballPos()) < 10))) ? .06 : .3;
   renderFrame({ T, sc: S.sc, pin: { x: pin.x, y: pin.y, z: pin.z }, pinScale: S.pinScale, flagOn: true, flagCol: [.95, .22, .16], windDir: Math.atan2(H.wind[0], H.wind[2]), windSpeed: H.windSpeed, time: S.time, balls, showGrid: putting, near, golfers: gtri });
   if (S.phase !== 'menu' && S.phase !== 'locker') { windRot(); markers(); }
   drawFX(dt);

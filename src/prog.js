@@ -20,6 +20,7 @@ const ACH = [
   { id: 'tamer', n: 'Beast Tamer', d: 'Shoot par or better on a hard course.', xp: 500, i: '👑' },
   { id: 'online', n: 'Party Golf', d: 'Finish an online round with friends.', xp: 100, i: '🎉' },
   { id: 'speedy', n: 'Pedal to the Metal', d: 'Hit 40 mph in a golf cart.', xp: 60, i: '🏎️' },
+  { id: 'bumper', n: 'Bumper Carts', d: 'Bump another golf cart at 15 mph or faster.', xp: 50, i: '💥' },
   { id: 'roadtrip', n: 'Road Trip', d: 'Drive 25 km in golf carts.', xp: 150, i: '🛣️' },
   { id: 'lvl10', n: 'Seasoned', d: 'Reach level 10.', xp: 0, i: '⭐' },
   { id: 'lvl25', n: 'Veteran', d: 'Reach level 25.', xp: 0, i: '🌟' },

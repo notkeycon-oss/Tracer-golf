@@ -1,5 +1,5 @@
 // ===== cart.js : drive your own golf cart between shots (cart courses), first person =====
-const CART = { on: false, P: null, x: 0, z: 0, y: 0, yaw: 0, v: 0, steer: 0, keys: {}, btn: {}, msgT: 0, sendT: 0, t: 0, snd: null, bump: 0, stuckT: 0, view: 0, boost: 1, spin: 0, dustT: 0, gpsT: 0, beepT: 0, hornT: 0, lights: false, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } };
+const CART = { on: false, P: null, x: 0, z: 0, y: 0, yaw: 0, v: 0, steer: 0, keys: {}, btn: {}, msgT: 0, sendT: 0, t: 0, snd: null, bump: 0, stuckT: 0, view: 0, boost: 1, spin: 0, dustT: 0, gpsT: 0, beepT: 0, hornT: 0, lights: false, side: false, sx: 0, sz: 0, yv: 0, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } };
 const cartCourse = () => !!(S.course && S.course.cart);
 function cartInBunker(H, x, z) { for (const b of H.def.bunkers) if (hyp(x - b[0], z - b[1]) < b[2] * 1.15) return true; return false; }
 // is a spot drivable? returns '' when free, otherwise the reason
@@ -28,16 +28,26 @@ function cartNeed(P) { return cartCourse() && P && P.type === 0 && !P.done && P.
 // CPU golfers' carts just follow them
 function cartPark(P) {
   if (!cartCourse() || !P.cart) return; const H = S.H, b = P.ball, d = [H.pin.x - b[0], H.pin.z - b[2]], l = Math.hypot(d[0], d[1]) || 1;
-  const s = cartSpot(H, b[0] - d[1] / l * 6 - d[0] / l * 3, b[2] + d[0] / l * 6 - d[1] / l * 3); P.cart = { x: s[0], z: s[1], yaw: Math.atan2(d[0], d[1]) };
+  const s = cartSpot(H, b[0] - d[1] / l * 6 - d[0] / l * 3, b[2] + d[0] / l * 6 - d[1] / l * 3); P.cart = { x: s[0], z: s[1], yaw: Math.atan2(d[0], d[1]), moving: true };
 }
-function enterAim(P) { if (cartNeed(P)) cartBegin(P); else S.phase = 'aim'; }
-function cartBegin(P) {
-  const c = P.cart; Object.assign(CART, { on: true, P, x: c.x, z: c.z, yaw: c.yaw, v: 0, steer: 0, t: 0, stuckT: 0, keys: {}, btn: {}, chase: null, yRaw: null, gpsT: 0, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } });
+function enterAim(P) {
+  // already driving this golfer (started while someone else was playing): keep driving, it's their turn now
+  if (CART.on && CART.P === P) { CART.side = false; S.phase = 'drive'; $('drvWho').textContent = ''; cartMsg('Your turn! Park by your ball and get out'); hud(); return; }
+  if (CART.on) cartStop();
+  if (cartNeed(P)) cartBegin(P); else S.phase = 'aim';
+}
+function cartStop() {
+  if (!CART.on) return; const P = CART.P; if (P && P.cart) { P.cart.x = CART.x; P.cart.z = CART.z; P.cart.yaw = CART.yaw; P.cart.v = 0; P.cart.sx = P.cart.sz = 0; }
+  CART.on = false; CART.side = false; cartSound(false); $('hud').classList.remove('drive'); $('drv').classList.add('hide');
+}
+function cartBegin(P, side) {
+  const c = P.cart; Object.assign(CART, { on: true, side: !!side, sx: 0, sz: 0, yv: 0, P, x: c.x, z: c.z, yaw: c.yaw, v: 0, steer: 0, t: 0, stuckT: 0, keys: {}, btn: {}, chase: null, yRaw: null, gpsT: 0, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } });
   CART.y = S.H.height(c.x, c.z);
   // face the ball to start with if the cart is pointing the wrong way
   const want = Math.atan2(P.ball[0] - c.x, P.ball[2] - c.z); let dy = want - CART.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) > 2.2) CART.yaw = want;
-  S.phase = 'drive'; S.map = false; $('hud').classList.add('drive'); $('drv').classList.remove('hide');
-  cartSound(true); toast('Drive to your ball', 'W/S drive · A/D steer · Shift boost · Space drift · C camera · H horn', 2600);
+  if (!side) S.phase = 'drive'; S.map = false; $('hud').classList.add('drive'); $('drv').classList.remove('hide'); $('card').classList.add('hide');
+  $('drvWho').textContent = side ? curP().name + ' is playing — drive to your ball now' : '';
+  cartSound(true); toast(side ? 'Drive to your ball' : 'Drive to your ball', side ? curP().name + ' is up. Get to your ball while they play!' : 'W/S drive · A/D steer · Shift boost · Space drift · C camera · H horn', 2600);
   hud(); cartHud();
 }
 function cartEnd() {
@@ -49,7 +59,8 @@ function cartEnd() {
   { const H = S.H, b = P.ball, d = [H.pin.x - b[0], H.pin.z - b[2]], l = Math.hypot(d[0], d[1]) || 1, rx = CART.x - b[0], rz = CART.z - b[2], fw = (rx * d[0] + rz * d[1]) / l, lat = Math.abs(rx * d[1] - rz * d[0]) / l;
     if (lat < 5 && fw > -12) cartPark(P); }
   CART.x = P.cart.x; CART.z = P.cart.z; CART.yaw = P.cart.yaw; cartNet(true);
-  CART.on = false; $('hud').classList.remove('drive'); $('drv').classList.add('hide'); cartSound(false);
+  const side = CART.side; CART.on = false; CART.side = false; $('hud').classList.remove('drive'); $('drv').classList.add('hide'); cartSound(false); P.cart.v = 0; P.cart.sx = P.cart.sz = 0;
+  if (side) { SFX.click(); toast('You’re at your ball', 'Waiting for your turn…', 1600); hud(); return; }
   setupAim(P); updatePlan(); S.phase = 'aim'; S.planDirty = true; SFX.click(); hud();
 }
 function cartReset() {
@@ -253,13 +264,14 @@ function cartUpdate(dt) {
     const n = H.normal(CART.x, CART.z), f = [Math.sin(CART.yaw), Math.cos(CART.yaw)], up = -(n[0] * f[0] + n[2] * f[1]) / n[1];
     v -= 9.8 * up * .5 * h;
     const maxA = .6 / (1 + Math.abs(v) * .12) * (hb && Math.abs(v) > 4 ? 1.9 : 1);
-    CART.yaw += v * Math.tan(CART.steer * maxA) / 1.9 * h;
-    const nx = CART.x + Math.sin(CART.yaw) * v * h, nz = CART.z + Math.cos(CART.yaw) * v * h;
+    CART.yaw += v * Math.tan(CART.steer * maxA) / 1.9 * h + CART.yv * h; CART.yv *= Math.exp(-3.5 * h);
+    const nx = CART.x + (Math.sin(CART.yaw) * v + CART.sx) * h, nz = CART.z + (Math.cos(CART.yaw) * v + CART.sz) * h; CART.sx *= Math.exp(-3.2 * h); CART.sz *= Math.exp(-3.2 * h);
     const why = cartBlock(H, nx, nz);
     if (!why) { CART.x = nx; CART.z = nz; }
     else if (!cartBlock(H, nx, CART.z) && Math.abs(nx - CART.x) > 1e-4) { CART.x = nx; v *= .9; }
     else if (!cartBlock(H, CART.x, nz) && Math.abs(nz - CART.z) > 1e-4) { CART.z = nz; v *= .9; }
     else {
+      CART.sx *= -.3; CART.sz *= -.3;
       if (Math.abs(v) > 2.5) { CART.bump = .25; CART.sus.vp -= Math.sign(v) * 1.2; SFX.thud && SFX.thud(); }
       v = -v * .25;
       if (why === 'green') cartMsg('Carts aren’t allowed on the green. Park nearby and walk up.');
@@ -268,6 +280,7 @@ function cartUpdate(dt) {
     }
     CART.v = v; CART.spin += v * h / .27;
   }
+  cartCollide(dt);
   // suspension: pitch from accelerating/braking, roll from cornering, bounce from bumps
   const acc = (CART.v - v0) / Math.max(dt, 1e-3), yr = angN(CART.yaw - yaw0) / Math.max(dt, 1e-3), su = CART.sus;
   const y1 = H.height(CART.x, CART.z), bumpIn = (y1 - (CART.yRaw == null ? y1 : CART.yRaw)) / Math.max(dt, 1e-3); CART.yRaw = y1;
@@ -320,7 +333,7 @@ function cartDraw(out) {
     c.dx += (c.x - c.dx) * .25; c.dz += (c.z - c.dz) * .25; let dy = c.yaw - c.dy; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.dy += dy * .25;
     const mv = hyp(c.dx - ox, c.dz - oz); c.spin = (c.spin || 0) + mv / .27 * Math.sign(Math.sin(c.dy) * (c.dx - ox) + Math.cos(c.dy) * (c.dz - oz) || 1);
     if (hyp(c.dx - CS.eye[0], c.dz - CS.eye[2]) > 220) continue;
-    const seated = p.type === 0 && !p.done && hyp(c.x - p.ball[0], c.z - p.ball[2]) > cartRange(p) + 1 && p.strokes > 0;
+    const seated = !p.done && hyp(c.x - p.ball[0], c.z - p.ball[2]) > cartRange(p) + 1 && p.strokes > 0;
     const opt = cartOptFor(p); if (seated) opt.driver = lookCol(p.look || defLook(S.players.indexOf(p)));
     const B = cartBasis(c.dx, c.dz, c.dy); placeCart(out, B, opt, { spin: c.spin }); cartGlass(B);
     if (mv > .01) cartLights(B, head, false, false);
@@ -346,6 +359,7 @@ function cartHud() {
   const can = d <= R && Math.abs(CART.v) < 4, near = d <= R;
   const out = $('cOut'); out.classList.toggle('hide', !near); out.classList.toggle('ready', can); out.textContent = can ? 'GET OUT (E)' : 'SLOW DOWN';
   $('cReset').classList.toggle('hide', !(CART.t > 20 || CART.stuckT > 2));
+  if (CART.side && curP() && $('drvWho').dataset.n !== curP().name) { $('drvWho').dataset.n = curP().name; $('drvWho').textContent = curP().name + ' is playing — drive to your ball now'; }
   $('cView').textContent = '🎥 ' + CART_VIEWS[CART.view];
   const pr = project([P.ball[0], P.ball[1] + 2.2, P.ball[2]]), bl = $('drvBall');
   if (pr && pr[0] > -40 && pr[0] < cv.clientWidth + 40) { bl.style.display = ''; bl.style.left = pr[0] + 'px'; bl.style.top = pr[1] + 'px'; bl.style.background = P.color; } else bl.style.display = 'none';
@@ -374,6 +388,7 @@ function gpsDraw() {
   g.drawImage(base, 0, 0);
   g.fillStyle = '#fff'; g.fillRect(X(H.pin.x) - .5, Z(H.pin.z) - 9, 1.5, 9); g.fillStyle = '#ff4b3a'; g.beginPath(); g.moveTo(X(H.pin.x) + 1, Z(H.pin.z) - 9); g.lineTo(X(H.pin.x) + 7, Z(H.pin.z) - 7); g.lineTo(X(H.pin.x) + 1, Z(H.pin.z) - 5); g.fill();
   for (const p of S.players) { if (p.done) continue; g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.ball[0]), Z(p.ball[2]), p === P ? 4.5 : 3, 0, 6.29); g.fill(); g.stroke(); }
+  for (const p of S.players) if (p !== P && p.cart && !p.done) { g.fillStyle = p.color; g.strokeStyle = '#000'; g.lineWidth = 1; g.fillRect(X(p.cart.x) - 3, Z(p.cart.z) - 3, 6, 6); g.strokeRect(X(p.cart.x) - 3, Z(p.cart.z) - 3, 6, 6); }
   const cx = X(CART.x), cz = Z(CART.z), a = CART.yaw;
   g.save(); g.translate(cx, cz); g.rotate(-a); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
   const db = hyp(CART.x - P.ball[0], CART.z - P.ball[2]), dp = hyp(P.ball[0] - H.pin.x, P.ball[2] - H.pin.z);
@@ -420,7 +435,149 @@ function cartNet(final) {
 function cartRemote(m) {
   const p = S.players[m.pi]; if (!p || isMine(p) || !cartCourse()) return;
   if (typeof m.x !== 'number' || typeof m.z !== 'number') return;
-  p.cart = Object.assign(p.cart || {}, { x: m.x, z: m.z, yaw: +m.yaw || 0 });
+  const c = p.cart || (p.cart = { x: m.x, z: m.z, yaw: 0 }), now = performance.now(), dtm = c.rt ? (now - c.rt) / 1000 : 9;
+  if (dtm > .03 && dtm < 1) { c.evx = clamp((m.x - c.x) / dtm, -25, 25); c.evz = clamp((m.z - c.z) / dtm, -25, 25); } else { c.evx = c.evz = 0; }
+  c.rt = now; c.x = m.x; c.z = m.z; c.yaw = +m.yaw || 0;
+}
+// ---- carts driving together + bumper-car collisions ----
+// who moves this golfer's cart on this device: yours, the host's CPUs, or everyone's when playing on one device
+function cartMine(p) { return NET.mode === 'off' || (p.type === 0 ? isMine(p) : NET.mode === 'host'); }
+function cartVel(p) {
+  const c = p.cart; if (CART.on && CART.P === p) return [Math.sin(CART.yaw) * CART.v + CART.sx, Math.cos(CART.yaw) * CART.v + CART.sz];
+  if (cartMine(p)) return [Math.sin(c.yaw) * (c.v || 0) + (c.sx || 0), Math.cos(c.yaw) * (c.v || 0) + (c.sz || 0)];
+  return [c.evx || 0, c.evz || 0];
+}
+// a cart is two overlapping circles (front and back); returns the deepest overlap with the push direction (from b to a)
+const C_R = .74, C_OFF = .6;
+function cartHit(ax, az, ay, bx, bz, by) {
+  if (Math.abs(ax - bx) > 3.4 || Math.abs(az - bz) > 3.4) return null;
+  let best = null;
+  for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+    const px = ax + Math.sin(ay) * C_OFF * sa, pz = az + Math.cos(ay) * C_OFF * sa, qx = bx + Math.sin(by) * C_OFF * sb, qz = bz + Math.cos(by) * C_OFF * sb;
+    const dx = px - qx, dz = pz - qz, d = Math.hypot(dx, dz), o = 2 * C_R - d;
+    if (o > 0 && (!best || o > best.o)) { const l = d || 1; best = { o, nx: d ? dx / l : Math.sin(ay), nz: d ? dz / l : Math.cos(ay), cx: (px + qx) / 2, cz: (pz + qz) / 2 }; }
+  }
+  return best;
+}
+function cartBumpFx(x, z, s) {
+  const H = S.H, y = H.height(x, z) + .6, dc = hyp(x - CS.eye[0], z - CS.eye[2]), vol = clamp(s / 10, .15, 1) * clamp(1.4 - dc / 80, 0, 1);
+  if (vol > .02) SFX.run((c, t) => { tone(c, t, .12, 'square', 120, 60, .18 * vol); tone(c, t, .09, 'triangle', 900 + Math.random() * 300, 300, .07 * vol); });
+  burst([x, y, z], Math.round(4 + s), { col: [1, .85, .4], spd: 2 + s * .25, up: 2, life: .45, size: .05, drag: 1.2 });
+  burst([x, y - .4, z], 4, { col: [.6, .62, .5], spd: 1, up: 1, life: .7, size: .1, drag: 1.5 });
+}
+const BUMP_E = .45;
+// the cart you're driving against every other cart
+function cartCollide() {
+  const me = CART.P;
+  for (const p of S.players) {
+    if (p === me || !p.cart) continue; const c = p.cart;
+    const hit = cartHit(CART.x, CART.z, CART.yaw, c.x, c.z, c.yaw); if (!hit) continue;
+      const mine = cartMine(p), share = mine ? .5 : 1;
+    // push apart (only move the other cart if this device controls it)
+    const mx = CART.x + hit.nx * hit.o * share, mz = CART.z + hit.nz * hit.o * share;
+    if (!cartBlock(S.H, mx, mz)) { CART.x = mx; CART.z = mz; }
+    if (mine) { const ox = c.x - hit.nx * hit.o * .5, oz = c.z - hit.nz * hit.o * .5; if (!cartBlock(S.H, ox, oz)) { c.x = ox; c.z = oz; } }
+    const V = cartVel(me), W = cartVel(p), vn = (V[0] - W[0]) * hit.nx + (V[1] - W[1]) * hit.nz;
+    if (vn >= 0) continue;
+    const j = -(1 + BUMP_E) * vn / 2, dvx = hit.nx * j, dvz = hit.nz * j, f = [Math.sin(CART.yaw), Math.cos(CART.yaw)], fwd = dvx * f[0] + dvz * f[1];
+    CART.v += fwd * .85; CART.sx += dvx - f[0] * fwd; CART.sz += dvz - f[1] * fwd;
+    const rx = hit.cx - CART.x, rz = hit.cz - CART.z; CART.yv += clamp((rz * dvx - rx * dvz) * .55, -3, 3);
+    if (mine) cartPush(p, -dvx, -dvz, (rz * dvx - rx * dvz) * -.5);
+    else if (NET.mode !== 'off') netSend({ t: 'bump', pi: S.players.indexOf(p), by: S.players.indexOf(me), vx: +(-dvx).toFixed(2), vz: +(-dvz).toFixed(2) });
+    const s = -vn;
+    if (s > 1.2) {
+      cartBumpFx(hit.cx, hit.cz, s); CART.bump = Math.min(.45, .08 + s * .04); CART.sus.vr += (Math.random() - .5) * s * .4; CART.sus.vp += s * .15; buzz(Math.min(60, 10 + s * 5));
+      if (s > 5) cartMsg(['BUMP!', 'Bumper carts!', 'Watch it, ' + p.name + '!', 'Crunch!'][Math.floor(Math.random() * 4)]);
+      if (me === profP() && s * 2.237 >= 15) progAch('bumper');
+    }
+  }
+}
+// give a cart this device controls a shove
+function cartPush(p, vx, vz, spin) {
+  const c = p.cart; if (!c) return;
+  if (CART.on && CART.P === p) { CART.sx += vx; CART.sz += vz; CART.yv += clamp(spin || (Math.random() - .5) * Math.hypot(vx, vz) * .6, -3, 3); const s = Math.hypot(vx, vz) * 2; if (s > 1.2) { CART.bump = Math.min(.45, .1 + s * .04); cartBumpFx(CART.x, CART.z, s); buzz(40); } return; }
+  c.sx = (c.sx || 0) + vx; c.sz = (c.sz || 0) + vz; c.yv = (c.yv || 0) + clamp(spin || 0, -3, 3); c.moving = true;
+}
+function cartBumpIn(m) {
+  const p = S.players[m.pi]; if (!p || !p.cart || !cartMine(p) || !cartCourse()) return;
+  const vx = clamp(+m.vx || 0, -15, 15), vz = clamp(+m.vz || 0, -15, 15); if (!isFinite(vx) || !isFinite(vz)) return;
+  cartPush(p, vx, vz);
+  const by = S.players[m.by]; if (CART.on && CART.P === p && by && Math.hypot(vx, vz) > 2) cartMsg(by.name + ' bumped you!');
+}
+// carts that drive themselves (CPU golfers, and the other golfers when several of you share one device)
+function cartAutoOK(p) {
+  if (!p.cart || p.done || p.strokes <= 0 || p === curP() || (CART.on && CART.P === p) || (S.shot && S.shot.P === p)) return false;
+  if (NET.mode === 'off') { if (p.type === 0 && S.players.filter(q => q.type === 0).length < 2) return false; }
+  else if (!(NET.mode === 'host' && p.type !== 0)) return false;
+  if (S.players.some(q => !q.done && q.strokes === 0)) return false; // everyone tees off first
+  return hyp(p.cart.x - p.ball[0], p.cart.z - p.ball[2]) > cartRange(p) * .6 || p.cart.tgt;
+}
+function cartParkSpot(p) {
+  const H = S.H, b = p.ball, d = [H.pin.x - b[0], H.pin.z - b[2]], l = Math.hypot(d[0], d[1]) || 1, side = S.players.indexOf(p) % 2 ? -1 : 1;
+  return cartSpot(H, b[0] - d[1] / l * 6 * side - d[0] / l * 3, b[2] + d[0] / l * 6 * side - d[1] / l * 3);
+}
+function cartAuto(p, dt) {
+  const H = S.H, c = p.cart, key = p.ball[0].toFixed(1) + ',' + p.ball[2].toFixed(1);
+  if (c.tgtK !== key) { c.tgt = cartParkSpot(p); c.tgtK = key; c.autoT = 0; c.stuck = 0; c.arr = false; }
+  if (c.arr) return;
+  c.autoT += dt;
+  const dx = c.tgt[0] - c.x, dz = c.tgt[1] - c.z, d = Math.hypot(dx, dz);
+  if (d < 1.4 || c.autoT > 28 || c.stuck > 2.5) {
+    if (d >= 1.4) { c.x = c.tgt[0]; c.z = c.tgt[1]; c.dx = c.x; c.dz = c.z; }
+    c.v = 0; c.arr = true; c.yaw = Math.atan2(H.pin.x - p.ball[0], H.pin.z - p.ball[2]); c.moving = true; return;
+  }
+  // steer toward the spot, looking ahead for trees, water and the green
+  const want = Math.atan2(dx, dz); let pick = null;
+  for (const o of [0, .4, -.4, .8, -.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6]) { const a = want + o, ok = [3, 6].every(r => !cartBlock(H, c.x + Math.sin(a) * r, c.z + Math.cos(a) * r)); if (ok) { pick = a; break; } }
+  if (pick == null) pick = want;
+  const turn = angN(pick - c.yaw), rate = 1.7 * clamp(Math.abs(c.v || 0) / 4, .3, 1);
+  c.yaw += clamp(turn, -rate * dt, rate * dt);
+  const tv = Math.min(cartOnPath(H, c.x, c.z) ? 12 : 9.5, 1.2 + d * .7) * (Math.abs(turn) > .7 ? .45 : 1);
+  c.v = (c.v || 0) + clamp(tv - (c.v || 0), -9 * dt, 4.5 * dt);
+  const nx = c.x + Math.sin(c.yaw) * c.v * dt, nz = c.z + Math.cos(c.yaw) * c.v * dt;
+  if (!cartBlock(H, nx, nz)) { c.x = nx; c.z = nz; c.stuck = Math.max(0, c.stuck - dt); } else { c.v *= .3; c.stuck += dt; }
+  if (c.v < .4) c.stuck += dt * .5;
+  c.moving = true;
+}
+// every frame: self-driving carts, carts sliding after a bump, cart-on-cart bumps between them, and starting your drive while others play
+function cartBg(dt) {
+  if (!cartCourse() || !S.H) return; const H = S.H;
+  const live = ['aim', 'cpu', 'remote', 'flight', 'result', 'sent', 'drive', 'pass', 'wait'].includes(S.phase); if (!live) return;
+  const mine = S.players.filter(p => p.cart && cartMine(p) && !(CART.on && CART.P === p));
+  for (const p of mine) {
+    const c = p.cart;
+    if (cartAutoOK(p)) cartAuto(p, dt); else if (c.v) { c.v *= Math.exp(-4 * dt); if (Math.abs(c.v) < .05) c.v = 0; }
+    if (c.sx || c.sz || c.yv) {
+      const nx = c.x + (c.sx || 0) * dt, nz = c.z + (c.sz || 0) * dt;
+      if (!cartBlock(H, nx, nz)) { c.x = nx; c.z = nz; } else { c.sx = -(c.sx || 0) * .3; c.sz = -(c.sz || 0) * .3; }
+      c.yaw += (c.yv || 0) * dt; const k = Math.exp(-3 * dt); c.sx *= k; c.sz *= k; c.yv = (c.yv || 0) * k;
+      if (Math.hypot(c.sx, c.sz) < .05 && Math.abs(c.yv) < .02) { c.sx = c.sz = c.yv = 0; }
+      c.moving = true;
+    }
+  }
+  // self-moving carts bumping each other
+  for (let i = 0; i < mine.length; i++) for (let k = i + 1; k < mine.length; k++) {
+    const a = mine[i], b = mine[k], A = a.cart, B = b.cart, hit = cartHit(A.x, A.z, A.yaw, B.x, B.z, B.yaw); if (!hit) continue;
+    const ax = A.x + hit.nx * hit.o * .5, az = A.z + hit.nz * hit.o * .5, bx = B.x - hit.nx * hit.o * .5, bz = B.z - hit.nz * hit.o * .5;
+    if (!cartBlock(H, ax, az)) { A.x = ax; A.z = az; } if (!cartBlock(H, bx, bz)) { B.x = bx; B.z = bz; }
+    const V = cartVel(a), W = cartVel(b), vn = (V[0] - W[0]) * hit.nx + (V[1] - W[1]) * hit.nz;
+    if (vn < 0) { const j = -(1 + BUMP_E) * vn / 2; cartPush(a, hit.nx * j, hit.nz * j); cartPush(b, -hit.nx * j, -hit.nz * j); if (-vn > 1.5) cartBumpFx(hit.cx, hit.cz, -vn); }
+    A.moving = B.moving = true;
+  }
+  // remote carts: forget their speed if we stop hearing about them
+  for (const p of S.players) if (p.cart && !cartMine(p) && p.cart.rt && performance.now() - p.cart.rt > 400) p.cart.evx = p.cart.evz = 0;
+  // online: tell everyone where the carts you control are
+  if (NET.mode !== 'off') for (const p of mine) {
+    const c = p.cart; c.sendT = (c.sendT || 0) - dt;
+    if (c.moving && c.sendT <= 0) { c.sendT = .15; c.moving = false; netSend({ t: 'cart', pi: S.players.indexOf(p), x: +c.x.toFixed(2), z: +c.z.toFixed(2), yaw: +c.yaw.toFixed(3), f: 0 }); }
+  }
+  // online: when it's someone else's turn and you're not at your ball, start driving right away
+  if (NET.mode !== 'off' && !CART.on && ['remote', 'cpu', 'flight', 'result'].includes(S.phase) && curP() && !isMine(curP()) && $('card').classList.contains('hide')) {
+    if (!S.players.some(q => !q.done && q.strokes === 0)) {
+      const me = S.players.find(p => isMine(p) && cartNeed(p) && !(S.shot && S.shot.P === p));
+      if (me) cartBegin(me, true);
+    }
+  }
 }
 // ---- controls ----
 (() => {
@@ -449,4 +606,4 @@ function cartRemote(m) {
   $('cView').onclick = () => { if (CART.on) { CART.view = (CART.view + 1) % 3; CART.chase = null; SFX.click(); } };
   $('cHorn').onclick = () => cartHorn();
 })();
-window.__golf.CART = CART; window.__golf.cartEnd = cartEnd; window.__golf.cartBegin = cartBegin;
+window.__golf.CART = CART; window.__golf.cartEnd = cartEnd; window.__golf.cartBegin = cartBegin; window.__golf.cartHit = cartHit;
