@@ -100,7 +100,7 @@ function setupAim(P) {
   const H = S.H, b = P.ball, pin = H.pin, a = S.aim;
   const dPin = hyp(pin.x - b[0], pin.z - b[2]);
   a.curve = 0; a.strike = 0; a.autoPow = !REAL(); if (REAL()) a.power = P.pow || 1;
-  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 25) || dPin < 8) {
+  if (P.lie === S_GREEN || (P.lie === S_FRINGE && dPin < 12)) {
     a.club = PUTTER; a.yaw = Math.atan2(pin.x - b[0], pin.z - b[2]); a.dist = dPin;
   } else {
     const allowDr = P.lie === S_TEE;
@@ -649,10 +649,10 @@ function startRound() {
   ac();
   const cfg = S.cfg; store.set('tracer-golf-cfg', cfg);
   S.T = themeFor(cfg.tod, cfg.course); S.course = COURSES[cfg.course]; S.seed = (Math.random() * 1e6) | 0;
-  const roster = NET.mode === 'host' ? netRoster() : cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic' }));
-  S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic' }));
+  const roster = NET.mode === 'host' ? netRoster() : cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic', cl: p.type === 0 && i === 0 ? progCart() : null }));
+  S.players = roster.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'Player ' + (i + 1), type: p.type, owner: p.owner || 'host', look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic', cl: p.cl && typeof p.cl === 'object' ? p.cl : null }));
   progRoundStart();
-  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, mode: cfg.mode || 'real', seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner, look: p.look, cs: p.cs, tr: p.tr })) }); }
+  if (NET.mode === 'host') { NET.started = true; $('lobby').classList.add('hide'); netSend({ t: 'start', course: cfg.course, tod: cfg.tod, mode: cfg.mode || 'real', seed: S.seed, players: S.players.map(p => ({ name: p.name, type: p.type, owner: p.owner, look: p.look, cs: p.cs, tr: p.tr, cl: p.cl })) }); }
   S.hi = 0; $('menu').classList.add('hide'); $('hud').classList.remove('hide');
   startHole();
 }
@@ -1018,7 +1018,7 @@ function netSend(m) {
   if (NET.mode === 'host') { for (const c of NET.conns.values()) try { c.send(m); } catch (e) { } }
   else if (NET.mode === 'client' && NET.host) try { NET.host.send(m); } catch (e) { }
 }
-function netRoster() { return S.cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic' })).concat(NET.remote.map(r => ({ name: r.name, type: 0, owner: r.id, look: r.look, cs: r.cs, tr: r.tr }))).slice(0, 4); }
+function netRoster() { return S.cfg.players.map((p, i) => ({ name: p.name, type: p.type, owner: 'host', look: fixLook(p.look, i), cs: p.type === 0 ? progSet() : 'std', tr: p.type === 0 ? progTracer() : 'classic', cl: p.type === 0 && i === 0 ? progCart() : null })).concat(NET.remote.map(r => ({ name: r.name, type: 0, owner: r.id, look: r.look, cs: r.cs, tr: r.tr, cl: r.cl }))).slice(0, 4); }
 class FakeEm { constructor() { this.h = {}; } on(k, f) { (this.h[k] = this.h[k] || []).push(f); return this; } emit(k, ...a) { (this.h[k] || []).forEach(f => f(...a)); } }
 class FakeConn extends FakeEm { constructor(p, id) { super(); this.p = p; this.peer = id; } send(d) { this.p.bc.postMessage({ k: 'data', from: this.p.id, to: this.peer, d: JSON.parse(JSON.stringify(d)) }); } close() { this.p.bc.postMessage({ k: 'close', from: this.p.id, to: this.peer }); } }
 class FakePeer extends FakeEm {
@@ -1244,15 +1244,15 @@ function netHostMsg(c, m) {
   if (m.t === 'hello') {
     if (NET.started) { c.send({ t: 'full', why: 'That game has already started.' }); return; }
     if (netRoster().length >= 4) { c.send({ t: 'full', why: 'That game is full (4 players).' }); return; }
-    NET.conns.set(c.peer, c); NET.remote.push({ id: c.peer, name: String(m.name || 'Friend').slice(0, 14), look: m.look && typeof m.look === 'object' ? m.look : null, cs: CSETS[m.cs] ? m.cs : 'std', tr: TRACERS[m.tr] ? m.tr : 'classic' });
+    NET.conns.set(c.peer, c); NET.remote.push({ id: c.peer, name: String(m.name || 'Friend').slice(0, 14), look: m.look && typeof m.look === 'object' ? m.look : null, cs: CSETS[m.cs] ? m.cs : 'std', tr: TRACERS[m.tr] ? m.tr : 'classic', cl: m.cl && typeof m.cl === 'object' ? m.cl : null });
     SFX.click(); lobbyUI('host'); netLobby();
   } else if (m.t === 'shot') {
     const P = curP(); if (!P || P.owner !== c.peer || S.phase !== 'remote' || m.pi !== S.cur) return;
     const seed = (Math.random() * 1e9) | 0, out = fireShot(m.p, seed);
     netSend({ t: 'shot', pi: S.cur, p: m.p, seed, out });
-  } else if (m.t === 'cart') {
+  } else if (m.t === 'cart' || m.t === 'horn') {
     const P = S.players[m.pi]; if (!P || P.owner !== c.peer) return;
-    cartRemote(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
+    if (m.t === 'cart') cartRemote(m); else cartHornRemote(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
   } else if (m.t === 'aim') {
     const P = curP(); if (!P || P.owner !== c.peer || m.pi !== S.cur) return;
     netApplyAim(m); for (const [id, cc] of NET.conns) if (id !== c.peer) try { cc.send(m); } catch (e) { }
@@ -1283,7 +1283,7 @@ async function netJoin(code, name, kind, noRoom) {
     Object.assign(NET, { peer, me: id, mode: 'client', code, q: [] });
     const c = peer.connect('tracergolf-' + code.toLowerCase(), { reliable: true });
     NET.host = c;
-    c.on('open', () => c.send({ t: 'hello', name, look: fixLook(S.cfg.players[0] && S.cfg.players[0].look, 0), cs: progSet(), tr: progTracer() }));
+    c.on('open', () => c.send({ t: 'hello', name, look: fixLook(S.cfg.players[0] && S.cfg.players[0].look, 0), cs: progSet(), tr: progTracer(), cl: progCart() }));
     c.on('data', m => { if (m && m.t === 'lobby') { NET.joined = true; clearTimeout(fail); } netClientMsg(m); });
     c.on('close', () => { if (NET.mode === 'client') { netClose(); toMenu(); toast('Disconnected', 'The host left the game', 3200); } });
   });
@@ -1325,6 +1325,7 @@ function netTick() {
       if (m.t === 'start') netStart(m);
       else if (m.t === 'turn') netTurn(m);
       else if (m.t === 'cart') cartRemote(m);
+      else if (m.t === 'horn') cartHornRemote(m);
       else if (m.t === 'roster') { netApplyPS(m.ps); hud(); }
       else if (m.t === 'shot') { if (m.pi === S.cur) fireShot(m.p, m.seed, m.out); }
       else if (m.t === 'holeEnd') { netApplyPS(m.ps); progHole(); S.phase = 'wait'; showCard(`After hole ${S.hi + 1}`, [['Waiting for the host…', () => $('card').classList.remove('hide')]]); }
@@ -1349,7 +1350,7 @@ function netStart(m) {
   NET.started = true; NET.heardHost = performance.now();
   S.cfg.course = m.course; S.cfg.tod = m.tod; S.cfg.mode = m.mode || 'real';
   S.T = themeFor(m.tod, m.course); S.course = COURSES[m.course]; S.seed = m.seed;
-  S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic' }));
+  S.players = m.players.map((p, i) => ({ name: p.name, type: p.type, owner: p.owner, look: fixLook(p.look, i), color: PCOL[i], scores: [], ball: [0, 0, 0], lie: S_TEE, strokes: 0, cs: CSETS[p.cs] ? p.cs : 'std', tr: TRACERS[p.tr] ? p.tr : 'classic', cl: p.cl && typeof p.cl === 'object' ? p.cl : null }));
   progRoundStart();
   S.hi = 0; ['lobby', 'menu', 'card'].forEach(id => $(id).classList.add('hide')); $('hud').classList.remove('hide');
   startHole();
@@ -1578,7 +1579,7 @@ function draw(dt) {
   const gcol = p => lookCol(p.look || defLook(S.players.indexOf(p)));
   let subj = null, subjBall = null;
   if (S.shot) { const sh = S.shot; subj = sh.P; subjBall = sh.ball0; golfers.push({ p: sh.P, ball: sh.ball0, yaw: sh.yaw, th: shotTheta(sh), putt: sh.putt, club: sh.club, bag: !sh.putt }); }
-  else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu') { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club, bag: !l.putt }); }
+  else if (S.lastSwing && S.phase !== 'aim' && S.phase !== 'cpu' && !(CART.on && S.lastSwing.P === CART.P)) { const l = S.lastSwing; subj = l.P; subjBall = l.ball; golfers.push({ p: l.P, ball: l.ball, yaw: l.yaw, th: l.th, putt: l.putt, club: l.club, bag: !l.putt }); }
   else if (P && !P.done && S.phase !== 'intro' && S.phase !== 'menu' && S.phase !== 'drive') {
     const putt = !!CLUBS[S.aim.club].putt, top = swingTop(putt, S.aim.power || 1);
     let want = 0;
@@ -1593,6 +1594,8 @@ function draw(dt) {
   if (S.phase === 'locker') { const lg = lockerGolfer(); golfers.push(lg); balls.push({ p: [lg.ball[0], lg.ball[1] + BR, lg.ball[2]], s: 1, col: [1, 1, 1] }); }
   for (const p of S.players) {
     if (p.done || p === subj || S.phase === 'menu' || S.phase === 'intro') continue;
+    if (CART.on && p === CART.P) continue;
+    if (cartCourse() && p.cart && p.strokes > 0 && cartDist(p) > cartRange(p) + 1) continue;
     if (subjBall && hyp(p.ball[0] - subjBall[0], p.ball[2] - subjBall[2]) < 3) continue;
     const on = p.lie === S_GREEN; golfers.push({ p, ball: p.ball, yaw: Math.atan2(H.pin.x - p.ball[0], H.pin.z - p.ball[2]), th: 0, putt: on, club: on ? PUTTER : 5 });
   }
@@ -1684,4 +1687,5 @@ function boot() {
   requestAnimationFrame(frame);
 }
 window.__golf = { REC, recPost, recAccount, NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
+window.__golf.dbgAim = P => { setupAim(P); return S.aim.club === PUTTER; };
 

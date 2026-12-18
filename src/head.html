@@ -263,6 +263,9 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 .achc{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:.6}.achc.got{opacity:1;border-color:rgba(255,216,74,.5);background:rgba(255,216,74,.08)}
 .achc>span{font-size:24px}.achc b{display:block;font:700 16px/1.1 'Barlow Condensed',sans-serif}.achc small{color:var(--mut);font-size:12px}
 #chBody h3{font:700 18px/1 'Barlow Condensed',sans-serif;margin:16px 0 6px}
+.cartpv{background:linear-gradient(#bfe4ff,#e9f6ff 60%,#7cc05a 60%);border-radius:14px;padding:6px 10px 0;margin:4px 0 6px}.cartpv svg{display:block;width:100%;max-height:180px}
+.cartopts{display:flex;flex-wrap:wrap;gap:6px}.copt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:5px 9px 5px 5px;font:600 13px Barlow,sans-serif}
+.copt i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-style:normal;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.copt.on{border-color:#ffd84a;background:rgba(255,216,74,.15)}.copt.lk{opacity:.5}
 .sws button.lk{opacity:.45;font-size:12px;color:#fff}
 @media(max-width:520px){#profBar{flex-wrap:wrap}.chb{width:100%}.sbars div{grid-template-columns:80px 1fr 52px}}
 #hud.drive #bottom,#hud.drive #lie,#hud.drive #chips{display:none!important}
@@ -273,7 +276,13 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 #drvBall{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:8px;font:800 14px/1 'Barlow Condensed',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
 #drvSpdBox{position:absolute;right:16px;bottom:118px;text-align:center;background:rgba(8,30,22,.78);border-radius:50%;width:86px;height:86px;display:grid;place-items:center;align-content:center;border:2px solid rgba(255,255,255,.25)}
 #drvSpdBox b{font:800 34px/1 'Barlow Condensed',sans-serif}#drvSpdBox small{font-size:11px;color:#cfe0d6}
-#cReset{position:absolute;top:96px;right:12px;pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#0d3a28;font-weight:700;padding:8px 12px}
+#gpsBox{position:absolute;right:12px;top:150px;background:#0b0f0d;border:3px solid #23272a;border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#gps{display:block;width:150px;height:203px;border-radius:7px}#gpsTxt{display:block;font:700 11px/1.3 Barlow,sans-serif;color:#9ff59f;text-align:center;margin-top:3px;max-width:150px}
+#drvTools{position:absolute;left:12px;top:150px;display:flex;flex-direction:column;gap:8px}#drvTools button{pointer-events:auto;border:0;border-radius:12px;background:rgba(8,30,22,.8);color:#fff;font:700 14px/1 Barlow,sans-serif;padding:9px 12px;border:1px solid rgba(255,255,255,.25)}
+#drvBoostBox{position:absolute;left:12px;right:12px;bottom:12px;height:5px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}#drvBoost{display:block;height:100%;background:#4fc3ff;border-radius:5px}#drvBoostBox.on #drvBoost{background:#ffd84a}
+#drvPads .pgc{display:flex;flex-direction:column;gap:8px;align-items:center}#drvPads button.sm{height:44px;font-size:15px}#cBoost{background:rgba(40,110,190,.8)!important}#cDrift{background:rgba(110,70,160,.8)!important}
+@media(max-height:560px){#gpsBox{top:96px;transform:scale(.8);transform-origin:top right}#drvTools{top:96px}}
+#cReset{position:absolute;top:96px;right:180px;pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#0d3a28;font-weight:700;padding:8px 12px}
 #drvPads{position:absolute;left:10px;right:10px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 #drvPads .pg{display:flex;gap:10px}
 #drvPads button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;border:0;border-radius:18px;font:800 20px/1 'Barlow Condensed',sans-serif;color:#fff;background:rgba(8,30,22,.7);border:2px solid rgba(255,255,255,.3);width:78px;height:78px}
@@ -357,14 +366,16 @@ table.rec tr.me td{background:rgba(255,216,74,.14)}
 </div></div>
 <div id="pops" aria-live="polite"></div>
 <div id="drv" class="hide">
-  <div id="drvTop"><svg id="drvArrow" viewBox="0 0 24 24"><path d="M12 2l7 10h-4.5v10h-5V12H5z" fill="#fff"/></svg><div><b id="drvDist">—</b><small>W/S or ↑/↓ drive · A/D or ←/→ steer · Shift boost · E get out</small></div></div>
+  <div id="drvTop"><svg id="drvArrow" viewBox="0 0 24 24"><path d="M12 2l7 10h-4.5v10h-5V12H5z" fill="#fff"/></svg><div><b id="drvDist">—</b><small>W/S drive · A/D steer · Shift boost · Space drift · C camera · H horn · L lights · E get out</small></div></div>
   <div id="drvBall">⛳ your ball</div>
   <button id="cReset" class="hide">Stuck? Reset cart (R)</button>
-  <div id="drvSpdBox"><b id="drvSpd">0</b><small>mph</small></div>
+  <div id="gpsBox"><canvas id="gps" width="170" height="230"></canvas><small id="gpsTxt"></small></div>
+  <div id="drvTools"><button id="cView">🎥 Cockpit</button><button id="cHorn">📯 Horn (H)</button></div>
+  <div id="drvSpdBox"><b id="drvSpd">0</b><small>mph</small><div id="drvBoostBox"><i id="drvBoost"></i></div></div>
   <div id="drvPads">
     <div class="pg"><button id="cL" aria-label="Steer left">◀</button><button id="cR" aria-label="Steer right">▶</button></div>
     <button id="cOut" class="hide">GET OUT (E)</button>
-    <div class="pg"><button id="cBrake" aria-label="Brake and reverse">BRAKE</button><button id="cGas" aria-label="Gas">GAS</button></div>
+    <div class="pg"><div class="pgc"><button id="cDrift" class="sm" aria-label="Handbrake drift">DRIFT</button><button id="cBrake" aria-label="Brake and reverse">BRAKE</button></div><div class="pgc"><button id="cBoost" class="sm" aria-label="Boost">BOOST</button><button id="cGas" aria-label="Gas">GAS</button></div></div>
   </div>
 </div>
 <div id="card" class="ov hide"><div class="sheet"><div id="cardBody"></div><div class="rowbtn" id="cardBtns"></div></div></div>

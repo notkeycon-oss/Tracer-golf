@@ -33,8 +33,8 @@ gl_FragColor=vec4(shade(b,n,vP),1.);}`;
 const VS_M = `attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;
 void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`;
 const FS_M = `uniform vec3 uTint;uniform float uE;varying vec3 vP,vN,vC;
-void main(){vec3 b=vC*uTint;vec3 n=normalize(vN);vec3 c=shade(b,n,vP);float gs=step(1.5,length(vN));
-if(gs>.5){vec3 v=normalize(uCam-vP);vec3 h=normalize(uSun+v);float fr=pow(1.-max(dot(n,v),0.),4.);c=mix(c,uSky,fr*.35)+uSunC*pow(max(dot(n,h),0.),60.)*.9;}
+void main(){vec3 b=vC*uTint;vec3 n=normalize(vN);vec3 c=shade(b,n,vP);float gs=clamp(length(vN)-1.,0.,2.);
+if(gs>.5){vec3 v=normalize(uCam-vP);vec3 h=normalize(uSun+v);float fr=pow(1.-max(dot(n,v),0.),4.);c=mix(c,uSky,fr*.3*gs+(gs-1.)*.25)+uSunC*pow(max(dot(n,h),0.),60.)*.8*gs;}
 gl_FragColor=vec4(mix(c,b,uE),1.);}`;
 const VS_W = `attribute vec3 aP;uniform mat4 uVP;varying vec3 vP;void main(){vP=aP;gl_Position=uVP*vec4(aP,1.);}`;
 const FS_W = `uniform float uT;uniform vec3 uDeep;varying vec3 vP;
@@ -193,7 +193,7 @@ function addPrism(o, c, ax, r, hl, seg, col) {
 // a parked golf cart facing yaw (uses the detailed model from cart.js)
 function addCart(o, x, y, z, yaw) {
   const ca = Math.cos(yaw), sa = Math.sin(yaw);
-  placeCart(o, { o: [x, y, z], s: [ca, 0, -sa], u: [0, 1, 0], f: [sa, 0, ca] }, { paint: CART_PAINT[0] });
+  placeCart(o, { o: [x, y, z], s: [ca, 0, -sa], u: [0, 1, 0], f: [sa, 0, ca] }, { paint: CART_OPTS.paint[0][2], gloss: 2, roof: [.88, .84, .74], rims: [.1, .1, .11] });
 }
 function addClubhouse(o, x, y, z, yaw) {
   const ca = Math.cos(yaw), sa = Math.sin(yaw), L = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];

@@ -19,6 +19,8 @@ const ACH = [
   { id: 'gauntlet', n: 'The Gauntlet', d: 'Finish Thornwick Highlands and Summit Ridge.', xp: 300, i: '⚔️' },
   { id: 'tamer', n: 'Beast Tamer', d: 'Shoot par or better on a hard course.', xp: 500, i: '👑' },
   { id: 'online', n: 'Party Golf', d: 'Finish an online round with friends.', xp: 100, i: '🎉' },
+  { id: 'speedy', n: 'Pedal to the Metal', d: 'Hit 40 mph in a golf cart.', xp: 60, i: '🏎️' },
+  { id: 'roadtrip', n: 'Road Trip', d: 'Drive 25 km in golf carts.', xp: 150, i: '🛣️' },
   { id: 'lvl10', n: 'Seasoned', d: 'Reach level 10.', xp: 0, i: '⭐' },
   { id: 'lvl25', n: 'Veteran', d: 'Reach level 25.', xp: 0, i: '🌟' },
 ];
@@ -49,18 +51,19 @@ const LK_LOCK = { '#d4af37': 5, '#b6ff3a': 8, '#5a2ca0': 11, '#0b0b12': 15 };
 LK.shirt.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12'); LK.accent.push('#d4af37', '#b6ff3a', '#5a2ca0', '#0b0b12');
 
 const PROG = { p: null, key: '', acct: null, adm: {}, run: null, pops: [], popT: 0, cloudT: 0, synced: false, board: null };
-function progBlank() { return { v: 1, xp: 0, ach: {}, st: { rounds: 0, holes: 0, birdies: 0, eagles: 0, aces: 0, pars: 0, longDrive: 0, longPutt: 0, real: 0, online: 0, done: {}, best: {}, bestR: {} }, set: 'std', tr: 'classic', resetAt: 0, xpIds: {}, t: 0 }; }
+function progBlank() { return { v: 1, xp: 0, ach: {}, st: { rounds: 0, holes: 0, birdies: 0, eagles: 0, aces: 0, pars: 0, longDrive: 0, longPutt: 0, real: 0, online: 0, done: {}, best: {}, bestR: {} }, set: 'std', tr: 'classic', cart: {}, resetAt: 0, xpIds: {}, t: 0 }; }
 function progFix(p) {
   const b = progBlank(); p = Object.assign(b, p && typeof p === 'object' ? p : {});
   p.st = Object.assign(progBlank().st, p.st || {}); for (const k of ['done', 'best', 'bestR']) if (!p.st[k] || typeof p.st[k] !== 'object') p.st[k] = {};
   if (!p.ach || typeof p.ach !== 'object') p.ach = {}; if (!p.xpIds || typeof p.xpIds !== 'object') p.xpIds = {};
-  p.xp = Math.max(0, +p.xp || 0); if (!CSETS[p.set]) p.set = 'std'; if (!TRACERS[p.tr]) p.tr = 'classic';
+  p.xp = Math.max(0, +p.xp || 0); if (!CSETS[p.set]) p.set = 'std'; if (!TRACERS[p.tr]) p.tr = 'classic'; if (!p.cart || typeof p.cart !== 'object') p.cart = {};
   return p;
 }
 function progMerge(a, b) {
   a = progFix(a); b = progFix(b); const o = progBlank();
   o.xp = Math.max(a.xp, b.xp); o.ach = Object.assign({}, b.ach, a.ach);
-  for (const k of ['rounds', 'holes', 'birdies', 'eagles', 'aces', 'pars', 'longDrive', 'longPutt', 'real', 'online']) o.st[k] = Math.max(+a.st[k] || 0, +b.st[k] || 0);
+  for (const k of ['rounds', 'holes', 'birdies', 'eagles', 'aces', 'pars', 'longDrive', 'longPutt', 'real', 'online', 'driven', 'topMph']) o.st[k] = Math.max(+a.st[k] || 0, +b.st[k] || 0);
+  o.cart = Object.assign({}, b.cart || {}, a.cart || {});
   for (const n of new Set(Object.keys(a.st.done).concat(Object.keys(b.st.done)))) o.st.done[n] = Math.max(a.st.done[n] || 0, b.st.done[n] || 0);
   for (const k of ['best', 'bestR']) for (const n of new Set(Object.keys(a.st[k]).concat(Object.keys(b.st[k])))) o.st[k][n] = Math.min(a.st[k][n] != null ? a.st[k][n] : 99, b.st[k][n] != null ? b.st[k][n] : 99);
   o.set = a.t >= b.t ? a.set : b.set; o.tr = a.t >= b.t ? a.tr : b.tr; o.resetAt = Math.max(a.resetAt, b.resetAt); o.xpIds = Object.assign({}, b.xpIds, a.xpIds); o.t = Math.max(a.t, b.t);
@@ -78,6 +81,8 @@ function setOk(id) {
 }
 function tracerOk(k) { const t = TRACERS[k], A = PROG.adm || {}; return !!t && (progLvl() >= t.lvl || GCFG.unlockAll || A.all || !!(A.tr && A.tr[k])); }
 function progSet() { const p = PROG.p; return p && setOk(p.set) ? p.set : 'std'; }
+function cartOptOk(k, id) { const o = CART_OPTS[k].find(x => x[0] === id); return !!o && (progLvl() >= o[3] || GCFG.unlockAll || (PROG.adm && PROG.adm.all)); }
+function progCart() { const c = (PROG.p && PROG.p.cart) || {}, o = {}; for (const k of ['paint', 'roof', 'rims', 'horn']) o[k] = c[k] && cartOptOk(k, c[k]) ? c[k] : CART_OPTS[k][0][0]; return o; }
 function progTracer() { const p = PROG.p; return p && tracerOk(p.tr) ? p.tr : 'classic'; }
 function unlockedNow() { return SET_ORDER.filter(setOk).concat(Object.keys(TRACERS).filter(tracerOk).map(k => 'tr:' + k)); }
 // ---- loading, saving, cloud ----
@@ -116,7 +121,7 @@ async function progCloudPush(now) {
   try {
     const tk = await recToken(); if (!tk) return;
     const L = levelOf(p.xp);
-    const body = { n: a.name.slice(0, 16), xp: Math.round(p.xp), lvl: L.lvl, ach: p.ach, st: p.st, set: progSet(), tr: progTracer(), resetAt: p.resetAt || 0, xpIds: p.xpIds, t: Date.now() };
+    const body = { n: a.name.slice(0, 16), xp: Math.round(p.xp), lvl: L.lvl, ach: p.ach, st: p.st, set: progSet(), tr: progTracer(), cart: progCart(), resetAt: p.resetAt || 0, xpIds: p.xpIds, t: Date.now() };
     await fetch(`${FBR.db}/golf/${a.id}.json?auth=${tk}`, { method: 'PUT', body: JSON.stringify(body) });
   } catch (e) { }
 }
@@ -253,7 +258,7 @@ function clubhouse(tab) {
   if (!PROG.p) progLoad();
   const o = $('clubOv'); o.classList.remove('hide'); S.chTab = tab || S.chTab || 'bag';
   const tabs = $('chTabs'); tabs.replaceChildren();
-  for (const [k, l] of [['bag', 'Club sets'], ['ach', 'Achievements'], ['tr', 'Tracers'], ['stats', 'Stats'], ['top', 'Top golfers']]) { const b = document.createElement('button'); b.textContent = l; b.className = S.chTab === k ? 'on' : ''; b.onclick = () => { SFX.click(); clubhouse(k); }; tabs.append(b); }
+  for (const [k, l] of [['bag', 'Club sets'], ['cart', 'Golf cart'], ['ach', 'Achievements'], ['tr', 'Tracers'], ['stats', 'Stats'], ['top', 'Top golfers']]) { const b = document.createElement('button'); b.textContent = l; b.className = S.chTab === k ? 'on' : ''; b.onclick = () => { SFX.click(); clubhouse(k); }; tabs.append(b); }
   const L = levelOf(PROG.p.xp), body = $('chBody'); body.replaceChildren();
   $('chLvl').textContent = 'Level ' + L.lvl + ' · ' + Math.round(PROG.p.xp).toLocaleString() + ' XP';
   const p = PROG.p;
@@ -276,6 +281,35 @@ function clubhouse(tab) {
       b.onclick = () => { p.set = id; progSave(); SFX.click(); clubhouse('bag'); progMenu(); };
       card.append(sw, mid, b); body.append(card);
     }
+  } else if (S.chTab === 'cart') {
+    const cur = progCart(), opt = { paint: optOf('paint', cur.paint), roof: optOf('roof', cur.roof), rims: optOf('rims', cur.rims) };
+    const rgb = c => `rgb(${c.map(v => Math.round(Math.min(1, v) * 255)).join(',')})`, roofC = cur.roof === 'match' ? opt.paint[2].map(v => v * .85) : opt.roof[2];
+    const pv = document.createElement('div'); pv.className = 'cartpv';
+    pv.innerHTML = `<svg viewBox="0 0 320 190" aria-label="Your golf cart"><ellipse cx="160" cy="176" rx="132" ry="9" fill="rgba(0,0,0,.35)"/>
+      <rect x="44" y="16" width="226" height="11" rx="5" fill="${rgb(roofC)}"/><path d="M78 27 L90 104 M246 27 L236 104 M94 27 L104 78" stroke="#111" stroke-width="5" fill="none"/>
+      <path d="M232 92 Q285 92 292 122 L296 146 L210 146 Z" fill="${rgb(opt.paint[2])}"/><path d="M36 100 L132 100 L140 146 L30 146 Q26 118 36 100Z" fill="${rgb(opt.paint[2])}"/>
+      <rect x="30" y="142" width="266" height="12" rx="4" fill="#222"/><rect x="92" y="84" width="86" height="14" rx="6" fill="#c9ac84"/><rect x="88" y="44" width="16" height="50" rx="6" fill="#c9ac84"/>
+      <path d="M232 92 L244 50" stroke="#ddd" stroke-width="3" opacity=".7"/><circle cx="252" cy="70" r="11" fill="none" stroke="#111" stroke-width="4"/>
+      <rect x="40" y="56" width="22" height="48" rx="7" fill="${rgb(CSETS[progSet()].col)}"/>
+      <rect x="282" y="112" width="12" height="7" rx="2" fill="#fff8d0"/><rect x="31" y="108" width="6" height="8" fill="#d22"/>
+      ${[78, 250].map(x => `<circle cx="${x}" cy="150" r="27" fill="#0b0b0c"/><circle cx="${x}" cy="150" r="17" fill="${rgb(opt.rims[2])}"/><circle cx="${x}" cy="150" r="6" fill="#333"/>`).join('')}</svg>`;
+    body.append(pv);
+    for (const [k, title] of [['paint', 'Paint'], ['roof', 'Roof'], ['rims', 'Wheels'], ['horn', 'Horn']]) {
+      const h = document.createElement('h3'); h.textContent = title; body.append(h);
+      const row = document.createElement('div'); row.className = 'cartopts';
+      for (const o of CART_OPTS[k]) {
+        const ok = cartOptOk(k, o[0]), on = cur[k] === o[0], b = document.createElement('button');
+        b.className = 'copt' + (on ? ' on' : '') + (ok ? '' : ' lk');
+        const sw = document.createElement('i'); const col = k === 'roof' && o[0] === 'match' ? opt.paint[2] : o[2];
+        if (col) { sw.style.background = rgb(col); if (o[4] === 3) sw.style.background = `linear-gradient(135deg, ${rgb(col.map(v => v * .6))}, #fff 45%, ${rgb(col)})`; } else sw.textContent = '📯';
+        const t = document.createElement('span'); t.textContent = ok ? o[1] : '🔒 Lv ' + o[3]; b.append(sw, t);
+        b.title = o[1] + (ok ? '' : ' (reach level ' + o[3] + ')');
+        b.onclick = () => { if (!ok) { toast('Level ' + o[3], 'Reach level ' + o[3] + ' for ' + o[1], 1600); return; } PROG.p.cart[k] = o[0]; progSave(); if (k === 'horn') hornPlay(o[0]); else SFX.click(); clubhouse('cart'); };
+        row.append(b);
+      }
+      body.append(row);
+    }
+    const tip = document.createElement('p'); tip.className = 'mut'; tip.textContent = 'Drive it on Paradise Palms, Oak Hollow and Red Rock Canyon. Friends see your cart in online games.'; body.append(tip);
   } else if (S.chTab === 'ach') {
     const n = ACH.filter(a => p.ach[a.id]).length; const hd = document.createElement('p'); hd.className = 'mut'; hd.textContent = n + ' of ' + ACH.length + ' earned'; body.append(hd);
     const g = document.createElement('div'); g.className = 'achg';
@@ -293,7 +327,7 @@ function clubhouse(tab) {
     const hd2 = document.createElement('p'); hd2.className = 'mut'; hd2.textContent = 'Locker room extras: new shirt and hat colors unlock at levels 5, 8, 11 and 15.'; body.append(hd2);
   } else if (S.chTab === 'stats') {
     const st = p.st, t = document.createElement('table'); t.className = 'sc';
-    const rows = [['Rounds finished', st.rounds], ['Holes played', st.holes], ['Birdies', st.birdies], ['Eagles', st.eagles], ['Holes in one', st.aces], ['Pars', st.pars], ['Longest drive', st.longDrive ? st.longDrive + ' yds' : '—'], ['Longest putt holed', st.longPutt ? st.longPutt + ' ft' : '—'], ['Realistic rounds', st.real], ['Online rounds', st.online]];
+    const rows = [['Rounds finished', st.rounds], ['Holes played', st.holes], ['Birdies', st.birdies], ['Eagles', st.eagles], ['Holes in one', st.aces], ['Pars', st.pars], ['Longest drive', st.longDrive ? st.longDrive + ' yds' : '—'], ['Longest putt holed', st.longPutt ? st.longPutt + ' ft' : '—'], ['Realistic rounds', st.real], ['Online rounds', st.online], ['Distance driven in carts', st.driven ? (st.driven / 1000).toFixed(2) + ' km' : '—'], ['Top cart speed', st.topMph ? st.topMph + ' mph' : '—']];
     for (const [k, v] of rows) { const r = t.insertRow(); r.insertCell().textContent = k; r.insertCell().textContent = v; }
     body.append(t);
     const h = document.createElement('h3'); h.textContent = 'Best scores'; body.append(h);

@@ -1,5 +1,5 @@
 // ===== cart.js : drive your own golf cart between shots (cart courses), first person =====
-const CART = { on: false, P: null, x: 0, z: 0, y: 0, yaw: 0, v: 0, steer: 0, keys: {}, btn: {}, msgT: 0, sendT: 0, t: 0, snd: null, bump: 0, stuckT: 0, bob: 0 };
+const CART = { on: false, P: null, x: 0, z: 0, y: 0, yaw: 0, v: 0, steer: 0, keys: {}, btn: {}, msgT: 0, sendT: 0, t: 0, snd: null, bump: 0, stuckT: 0, view: 0, boost: 1, spin: 0, dustT: 0, gpsT: 0, beepT: 0, hornT: 0, lights: false, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } };
 const cartCourse = () => !!(S.course && S.course.cart);
 function cartInBunker(H, x, z) { for (const b of H.def.bunkers) if (hyp(x - b[0], z - b[1]) < b[2] * 1.15) return true; return false; }
 // is a spot drivable? returns '' when free, otherwise the reason
@@ -32,12 +32,12 @@ function cartPark(P) {
 }
 function enterAim(P) { if (cartNeed(P)) cartBegin(P); else S.phase = 'aim'; }
 function cartBegin(P) {
-  const c = P.cart; Object.assign(CART, { on: true, P, x: c.x, z: c.z, yaw: c.yaw, v: 0, steer: 0, t: 0, stuckT: 0, keys: {}, btn: {} });
+  const c = P.cart; Object.assign(CART, { on: true, P, x: c.x, z: c.z, yaw: c.yaw, v: 0, steer: 0, t: 0, stuckT: 0, keys: {}, btn: {}, chase: null, yRaw: null, gpsT: 0, sus: { p: 0, r: 0, l: 0, vp: 0, vr: 0, vl: 0 } });
   CART.y = S.H.height(c.x, c.z);
   // face the ball to start with if the cart is pointing the wrong way
   const want = Math.atan2(P.ball[0] - c.x, P.ball[2] - c.z); let dy = want - CART.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) > 2.2) CART.yaw = want;
   S.phase = 'drive'; S.map = false; $('hud').classList.add('drive'); $('drv').classList.remove('hide');
-  cartSound(true); toast('Drive to your ball', 'W/S or ↑/↓ to drive · A/D or ←/→ to steer', 2200);
+  cartSound(true); toast('Drive to your ball', 'W/S drive · A/D steer · Shift boost · Space drift · C camera · H horn', 2600);
   hud(); cartHud();
 }
 function cartEnd() {
@@ -57,48 +57,6 @@ function cartReset() {
 }
 let cartMsgLast = '';
 function cartMsg(t) { const now = performance.now(); if (t === cartMsgLast && now - CART.msgT < 2500) return; cartMsgLast = t; CART.msgT = now; toast(t, '', 1500); }
-function cartUpdate(dt) {
-  const H = S.H, P = CART.P, k = CART.keys, b = CART.btn; if (!H || !P) return;
-  CART.t += dt;
-  const gas = k.w || k.arrowup || b.gas ? 1 : 0, brk = k.s || k.arrowdown || b.brake ? 1 : 0, boost = k.shift ? 1.25 : 1;
-  const sIn = (k.a || k.arrowleft || b.left ? 1 : 0) - (k.d || k.arrowright || b.right ? 1 : 0);
-  CART.steer += (sIn - CART.steer) * (1 - Math.exp(-dt * (sIn ? 5 : 7)));
-  let steps = Math.ceil(dt / (1 / 60)); const h = dt / steps;
-  while (steps--) {
-    const surf = H.surface(CART.x, CART.z), sand = surf === S_SAND, bunker = sand && cartInBunker(H, CART.x, CART.z);
-    const cap = (bunker ? 4 : sand ? 9 : surf === S_ROUGH ? 12 : 15.5) * boost;
-    let v = CART.v;
-    if (gas) v += (v < 0 ? 10 : 6.5) * h;
-    if (brk) v -= (v > .3 ? 11 : 4.5) * h;
-    if (!gas && !brk) v -= Math.sign(v) * Math.min(Math.abs(v), 2.6 * h);
-    if (v > cap) v -= (v - cap) * 2.5 * h; if (v < -4.5) v = -4.5;
-    const n = H.normal(CART.x, CART.z), f = [Math.sin(CART.yaw), Math.cos(CART.yaw)], up = -(n[0] * f[0] + n[2] * f[1]) / n[1];
-    v -= 9.8 * up * .5 * h;
-    const maxA = .6 / (1 + Math.abs(v) * .12);
-    CART.yaw += v * Math.tan(CART.steer * maxA) / 1.9 * h;
-    const nx = CART.x + Math.sin(CART.yaw) * v * h, nz = CART.z + Math.cos(CART.yaw) * v * h;
-    const why = cartBlock(H, nx, nz);
-    if (!why) { CART.x = nx; CART.z = nz; }
-    else if (!cartBlock(H, nx, CART.z) && Math.abs(nx - CART.x) > 1e-4) { CART.x = nx; v *= .9; }
-    else if (!cartBlock(H, CART.x, nz) && Math.abs(nz - CART.z) > 1e-4) { CART.z = nz; v *= .9; }
-    else {
-      if (Math.abs(v) > 2.5) { CART.bump = .25; SFX.thud && SFX.thud(); }
-      v = -v * .25;
-      if (why === 'green') cartMsg('Carts aren’t allowed on the green. Park nearby and walk up.');
-      else if (why === 'water') cartMsg('Whoa, that’s water! Find a way around.');
-      else if (why === 'edge') cartMsg('That’s the edge of the course.');
-    }
-    CART.v = v;
-    if (bunker && Math.abs(v) > 1.5 && Math.random() < h * 12) burst([CART.x, H.height(CART.x, CART.z) + .1, CART.z], 4, { col: [.92, .84, .62], spd: 1.5, up: 1.5, life: .7, size: .06, drag: 1.4 });
-  }
-  // stuck detection: pressing gas but going nowhere
-  CART.stuckT = gas && Math.abs(CART.v) < .5 ? CART.stuckT + dt : Math.max(0, CART.stuckT - dt);
-  CART.y = (H.height(CART.x, CART.z) * 2 + H.height(CART.x + Math.sin(CART.yaw) * .8, CART.z + Math.cos(CART.yaw) * .8) + H.height(CART.x - Math.sin(CART.yaw) * .8, CART.z - Math.cos(CART.yaw) * .8)) / 4;
-  CART.bump = Math.max(0, CART.bump - dt);
-  CART.bob += dt * Math.abs(CART.v) * (H.surface(CART.x, CART.z) === S_ROUGH ? 1.6 : 1);
-  cartCam(dt); cartSoundTick(gas); cartHud();
-  CART.sendT -= dt; if (CART.sendT <= 0) { CART.sendT = .15; cartNet(false); }
-}
 function cartBasis(x, z, yaw, y) {
   const H = S.H, f0 = [Math.sin(yaw), 0, Math.cos(yaw)], s0 = [Math.cos(yaw), 0, -Math.sin(yaw)];
   const hF = H.height(x + f0[0] * .9, z + f0[2] * .9), hB = H.height(x - f0[0] * .9, z - f0[2] * .9), hL = H.height(x + s0[0] * .6, z + s0[2] * .6), hR = H.height(x - s0[0] * .6, z - s0[2] * .6);
@@ -112,13 +70,11 @@ function boxL(o, B, c, hs, col) {
   for (const [a, b2, d] of [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]) v.push(LP(B, c[0] + a * hs[0], c[1] + b2 * hs[1], c[2] + d * hs[2]));
   for (const fc of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3], [1, 2, 6, 5], [3, 7, 6, 2], [0, 1, 5, 4]]) { pushTriOut(o, v[fc[0]], v[fc[1]], v[fc[2]], col, C); pushTriOut(o, v[fc[0]], v[fc[2]], v[fc[3]], col, C); }
 }
-// ---- detailed golf cart (modelled on a modern two-seat cart) ----
-const CART_PAINT = [[.06, .3, .17], [.07, .15, .4], [.42, .06, .09], [.88, .88, .86]];
 const LN = (B, n) => [B.s[0] * n[0] + B.u[0] * n[1] + B.f[0] * n[2], B.s[1] * n[0] + B.u[1] * n[1] + B.f[1] * n[2], B.s[2] * n[0] + B.u[2] * n[1] + B.f[2] * n[2]];
 // loft a rounded-rectangle tube through sections [z, halfWidth, centreY, halfHeight]; gloss doubles normals for the paint shader
 function loftL(o, B, secs, col, ex, gloss, capA, capB) {
   const M = 22, ring = s => { const pts = []; for (let i = 0; i < M; i++) { const a = i / M * 6.283, c = Math.cos(a), sn = Math.sin(a); pts.push([Math.sign(c) * Math.pow(Math.abs(c), 2 / ex) * s[1], s[2] + Math.sign(sn) * Math.pow(Math.abs(sn), 2 / ex) * s[3], s[0]]); } return pts; };
-  const R = secs.map(ring), g = gloss ? 2 : 1;
+  const R = secs.map(ring), g = typeof gloss === 'number' ? gloss : gloss ? 2 : 1;
   const nAt = (k, i) => { const r = R[k], p = r[i], a = r[(i + 1) % M], b = r[(i + M - 1) % M], q = R[Math.min(k + 1, R.length - 1)][i], w = R[Math.max(k - 1, 0)][i];
     let n = nrm(cross(sub(a, b), sub(q, w))); const cen = [0, secs[k][2], p[2]]; if (dot(n, sub(p, cen)) < 0) n = scl(n, -1); return scl(LN(B, n), g); };
   const W = p => LP(B, p[0], p[1], p[2]);
@@ -131,47 +87,130 @@ function loftL(o, B, secs, col, ex, gloss, capA, capB) {
 }
 function subB(B, lp, pitch) { const c = Math.cos(pitch), s2 = Math.sin(pitch); return { o: LP(B, lp[0], lp[1], lp[2]), s: B.s, u: nrm(sub(scl(B.u, c), scl(B.f, s2))), f: nrm(add(scl(B.f, c), scl(B.u, s2))) }; }
 function tubeL(o, B, pts, r, col) { for (let i = 1; i < pts.length; i++) tube(o, LP(B, ...pts[i - 1]), LP(B, ...pts[i]), r, r, col, false); }
+// ---- cart looks: paint, roof, rims, horn (pick them in the Clubhouse) ----
+const CART_OPTS = {
+  paint: [['green', 'Fairway Green', [.06, .3, .17], 1], ['navy', 'Navy', [.07, .15, .4], 1], ['maroon', 'Maroon', [.42, .06, .09], 1], ['white', 'Pearl White', [.88, .88, .86], 1],
+    ['sky', 'Sky Blue', [.2, .5, .85], 2], ['orange', 'Sunset Orange', [.95, .4, .07], 3], ['red', 'Candy Red', [.78, .03, .05], 5], ['black', 'Matte Black', [.07, .07, .08], 8, 1],
+    ['lime', 'Lime', [.48, .82, .1], 10], ['purple', 'Royal Purple', [.34, .12, .6], 12], ['chrome', 'Chrome', [.8, .82, .86], 16, 3], ['gold', 'Gold', [.88, .64, .16], 20, 3]],
+  roof: [['beige', 'Beige', [.88, .84, .74], 1], ['white', 'White', [.95, .95, .94], 1], ['black', 'Black', [.1, .1, .11], 1], ['match', 'Match the paint', null, 6]],
+  rims: [['black', 'Black alloy', [.1, .1, .11], 1], ['chrome', 'Chrome', [.82, .84, .88], 4], ['white', 'White', [.92, .92, .92], 9], ['gold', 'Gold', [.88, .66, .2], 14]],
+  horn: [['beep', 'Beep beep', null, 1], ['honk', 'Double honk', null, 3], ['duck', 'Duck', null, 7], ['train', 'Train', null, 11]],
+};
+const CART_DEF = ['green', 'navy', 'maroon', 'white'];
+const optOf = (k, v) => CART_OPTS[k].find(o => o[0] === v) || CART_OPTS[k][0];
+function cartLookOf(p) {
+  const i = Math.max(0, S.players.indexOf(p)), l = p && p.cl && typeof p.cl === 'object' ? p.cl : {};
+  return { paint: optOf('paint', l.paint || CART_DEF[i % 4])[0], roof: optOf('roof', l.roof)[0], rims: optOf('rims', l.rims)[0], horn: optOf('horn', l.horn)[0] };
+}
+function cartOptFor(p) {
+  const L = cartLookOf(p), pt = optOf('paint', L.paint), cs = CSETS[p.cs] || CSETS.std;
+  return { paint: pt[2], gloss: pt[4] || 2, roof: L.roof === 'match' ? pt[2].map(v => v * .85) : optOf('roof', L.roof)[2], rims: optOf('rims', L.rims)[2], bag: p.cs === 'std' ? null : cs.col, acc: cs.acc, horn: L.horn };
+}
+// ---- the cart body (no wheels; they spin separately) ----
 function cartMesh(o, B, opt) {
-  const paint = opt.paint || CART_PAINT[0], blk = [.07, .07, .08], dark = [.16, .16, .18], tan = [.8, .68, .52], tan2 = [.88, .78, .62], roofC = [.88, .84, .74], chrome = [.72, .74, .78];
-  // painted body: front cowl and rear body / seat base
-  loftL(o, B, [[.42, .63, .64, .36], [.72, .63, .62, .33], [1.0, .61, .57, .28], [1.18, .57, .53, .23], [1.3, .5, .5, .17], [1.36, .4, .49, .12]], paint, 5, true, false, true);
-  loftL(o, B, [[-1.36, .56, .63, .2], [-1.28, .63, .63, .27], [-.95, .64, .62, .29], [-.5, .64, .6, .26], [-.02, .62, .58, .22]], paint, 5, true, true, true);
-  // floor, rocker panels, bumpers
+  const paint = opt.paint || CART_OPTS.paint[0][2], gl = opt.gloss || 2, blk = [.07, .07, .08], dark = [.16, .16, .18], tan = [.8, .68, .52], tan2 = [.88, .78, .62], roofC = opt.roof || [.88, .84, .74], chrome = [.72, .74, .78];
+  loftL(o, B, [[.42, .63, .64, .36], [.72, .63, .62, .33], [1.0, .61, .57, .28], [1.18, .57, .53, .23], [1.3, .5, .5, .17], [1.36, .4, .49, .12]], paint, 5, gl, false, true);
+  loftL(o, B, [[-1.36, .56, .63, .2], [-1.28, .63, .63, .27], [-.95, .64, .62, .29], [-.5, .64, .6, .26], [-.02, .62, .58, .22]], paint, 5, gl, true, true);
+  // pinstripe along the side
+  for (const sx of [-1, 1]) { tubeL(o, B, [[sx * .645, .72, -1.2], [sx * .645, .72, -.1]], .012, [.92, .92, .9]); tubeL(o, B, [[sx * .635, .74, .5], [sx * .6, .7, 1.15]], .012, [.92, .92, .9]); }
+  // floor, rocker panels, bumpers, tow hitch
   boxL(o, B, [0, .33, .2], [.6, .05, .32], dark); boxL(o, B, [0, .385, .2], [.52, .012, .3], blk);
+  for (let k = -4; k <= 4; k++) boxL(o, B, [0, .4, .2 + k * .065], [.5, .006, .012], [.12, .12, .13]);
   for (const sx of [-1, 1]) boxL(o, B, [sx * .61, .3, .2], [.04, .07, .34], blk);
-  boxL(o, B, [0, .38, 1.4], [.5, .055, .045], blk); boxL(o, B, [0, .4, -1.4], [.54, .06, .045], blk);
-  // headlights (LED strips), badge, tail lights
-  for (const sx of [-1, 1]) { tubeL(o, B, [[sx * .16, .73, 1.31], [sx * .3, .75, 1.27], [sx * .43, .72, 1.19]], .022, [1, .99, .92]); boxL(o, B, [sx * .3, .69, 1.29], [.09, .03, .02], [.85, .9, 1]); boxL(o, B, [sx * .44, .66, -1.37], [.06, .05, .015], [.85, .08, .06]); }
-  boxL(o, B, [0, .6, 1.36], [.11, .035, .012], [.12, .12, .13]);
-  // wheels with alloy rims and fender flares
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const wc = [sx * .6, .27, sz * .82];
-    addPrism(o, LP(B, ...wc), B.s, .27, .11, 18, [.05, .05, .06]);
-    addPrism(o, LP(B, wc[0] + sx * .02, wc[1], wc[2]), B.s, .18, .1, 16, [.1, .1, .11]);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, p0 = [wc[0] + sx * .115, wc[1] + Math.sin(a) * .04, wc[2] + Math.cos(a) * .04], p1 = [wc[0] + sx * .115, wc[1] + Math.sin(a) * .16, wc[2] + Math.cos(a) * .16]; tube(o, LP(B, ...p0), LP(B, ...p1), .016, .012, chrome, false); }
-    addPrism(o, LP(B, wc[0] + sx * .12, wc[1], wc[2]), B.s, .045, .012, 10, chrome);
-    const arc = []; for (let k = 0; k <= 8; k++) { const a = Math.PI * (.05 + .9 * k / 8); arc.push([sx * .64, wc[1] + Math.sin(a) * .34, wc[2] + Math.cos(a) * .34]); } tubeL(o, B, arc, .045, blk);
-  }
-  // dash and steering column (the wheel itself is in cartWheel)
+  boxL(o, B, [0, .38, 1.4], [.5, .055, .045], blk); boxL(o, B, [0, .4, -1.4], [.54, .06, .045], blk); boxL(o, B, [0, .33, -1.48], [.04, .03, .06], dark);
+  // headlights (LED strips), badge, tail lights, reflectors
+  for (const sx of [-1, 1]) { tubeL(o, B, [[sx * .16, .73, 1.31], [sx * .3, .75, 1.27], [sx * .43, .72, 1.19]], .022, [1, .99, .92]); boxL(o, B, [sx * .3, .69, 1.29], [.09, .03, .02], [.85, .9, 1]); boxL(o, B, [sx * .44, .66, -1.37], [.06, .05, .015], [.85, .08, .06]); boxL(o, B, [sx * .44, .58, -1.37], [.06, .015, .015], [.95, .95, .95]); }
+  boxL(o, B, [0, .6, 1.36], [.11, .035, .012], [.12, .12, .13]); boxL(o, B, [0, .6, 1.372], [.07, .018, .004], chrome);
+  // fender flares
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const arc = []; for (let k = 0; k <= 8; k++) { const a = Math.PI * (.05 + .9 * k / 8); arc.push([sx * .64, .27 + Math.sin(a) * .34, sz * .82 + Math.cos(a) * .34]); } tubeL(o, B, arc, .045, blk); }
+  // dash: cup holders with a water bottle, key, scorecard clip, steering column
   boxL(o, B, [0, .98, .52], [.6, .07, .11], blk); boxL(o, B, [0, 1.05, .47], [.56, .02, .08], dark);
+  for (const sx of [-.32, -.15]) addPrism(o, LP(B, sx, 1.055, .47), B.u, .045, .012, 10, [.03, .03, .03]);
+  tube(o, LP(B, -.32, 1.04, .47), LP(B, -.32, 1.25, .47), .036, .036, [.25, .55, .85], true); tube(o, LP(B, -.32, 1.25, .47), LP(B, -.32, 1.29, .47), .02, .02, [.95, .95, .95], true);
+  boxL(o, B, [.05, 1.0, .64], [.015, .015, .02], chrome);
   tube(o, LP(B, .3, .8, .62), LP(B, .3, 1.22, .38), .022, .022, blk, false);
   // two-tone bench seat, back and armrests
   boxL(o, B, [0, .87, -.28], [.58, .075, .3], tan); tube(o, LP(B, -.56, .87, .02), LP(B, .56, .87, .02), .075, .075, tan, true);
-  boxL(o, B, [0, .955, -.28], [.52, .012, .26], tan2);
+  boxL(o, B, [0, .955, -.28], [.52, .012, .26], tan2); boxL(o, B, [0, .968, -.28], [.01, .002, .26], tan);
   const BB = subB(B, [0, 1.22, -.6], .2);
-  boxL(o, BB, [0, 0, 0], [.58, .27, .07], tan); boxL(o, BB, [0, .02, .075], [.5, .22, .01], tan2); tube(o, LP(BB, -.56, .27, 0), LP(BB, .56, .27, 0), .07, .07, tan, true);
+  boxL(o, BB, [0, 0, 0], [.58, .27, .07], tan); boxL(o, BB, [0, .02, .075], [.5, .22, .01], tan2); boxL(o, BB, [0, .02, .087], [.01, .22, .002], tan); tube(o, LP(BB, -.56, .27, 0), LP(BB, .56, .27, 0), .07, .07, tan, true);
   for (const sx of [-1, 1]) tubeL(o, B, [[sx * .62, .82, .02], [sx * .64, 1.02, -.05], [sx * .64, 1.04, -.42], [sx * .62, .9, -.5]], .026, blk);
-  // roof struts and roof
-  for (const sx of [-1, 1]) { tubeL(o, B, [[sx * .56, .96, .6], [sx * .54, 1.5, .55], [sx * .5, 2.06, .5]], .03, blk); tubeL(o, B, [[sx * .6, .9, -.78], [sx * .63, 1.45, -.8], [sx * .55, 2.06, -.84]], .03, blk); }
+  // roof struts, mirrors and roof
+  for (const sx of [-1, 1]) { tubeL(o, B, [[sx * .56, .96, .6], [sx * .54, 1.5, .55], [sx * .5, 2.06, .5]], .03, blk); tubeL(o, B, [[sx * .6, .9, -.78], [sx * .63, 1.45, -.8], [sx * .55, 2.06, -.84]], .03, blk);
+    tube(o, LP(B, sx * .55, 1.45, .55), LP(B, sx * .7, 1.5, .5), .012, .012, blk, false); boxL(o, B, [sx * .74, 1.5, .5], [.05, .035, .01], blk); boxL(o, B, [sx * .74, 1.5, .489], [.042, .028, .002], [.7, .78, .85]); }
   tube(o, LP(B, -.55, 1.06, .57), LP(B, .55, 1.06, .57), .018, .018, blk, false); tube(o, LP(B, -.5, 2.03, .5), LP(B, .5, 2.03, .5), .02, .02, blk, false);
+  boxL(o, B, [0, 1.98, .42], [.13, .035, .012], blk); boxL(o, B, [0, 1.98, .407], [.12, .027, .002], [.7, .78, .85]);
   loftL(o, B, [[-1.06, .7, 2.12, .03], [-.95, .74, 2.13, .05], [0, .76, 2.15, .055], [.86, .74, 2.13, .05], [.98, .7, 2.12, .03]], roofC, 6, false, true, true);
-  // golf bags in the rear rack
+  // golf bags in the rear rack, with a strap, plus a sand bottle
   for (const [sx, col] of [[.25, opt.bag || [.12, .26, .5]], [-.25, opt.bag2 || [.55, .12, .12]]]) {
     tube(o, LP(B, sx, .9, -1.12), LP(B, sx, 1.62, -1.22), .15, .16, col, true);
     tube(o, LP(B, sx, 1.1, -1.14), LP(B, sx, 1.15, -1.15), .165, .165, [.9, .9, .9], false);
+    tube(o, LP(B, sx, 1.42, -1.19), LP(B, sx, 1.47, -1.2), .165, .165, [.9, .9, .9], false);
     for (let k = 0; k < 4; k++) ball9(o, LP(B, sx + (k - 1.5) * .055, 1.73 + (k % 2) * .05, -1.23), .04, k < 2 ? (opt.acc || [.9, .9, .92]) : [.15, .15, .16]);
   }
   tube(o, LP(B, -.55, 1.3, -1.08), LP(B, .55, 1.3, -1.08), .025, .025, blk, false);
+  tube(o, LP(B, .55, .78, -1.2), LP(B, .55, 1.05, -1.2), .05, .05, [.85, .7, .2], true);
+}
+// one wheel, axle along +x (outer face at +x)
+function wheelMesh(o, rim) {
+  const B = { o: [0, 0, 0], s: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1] }, tire = [.05, .05, .06], sp = rim[0] > .5 && rim[2] > .5 ? [.15, .15, .16] : [.72, .74, .78];
+  addPrism(o, [0, 0, 0], [1, 0, 0], .27, .11, 20, tire);
+  for (let k = 0; k < 20; k++) { const a = k / 20 * 6.283; tube(o, [-.1, Math.sin(a) * .272, Math.cos(a) * .272], [.1, Math.sin(a) * .272, Math.cos(a) * .272], .014, .014, [.09, .09, .1], false); }
+  addPrism(o, [.02, 0, 0], [1, 0, 0], .18, .1, 16, rim.map(v => v * .55));
+  for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; tube(o, [.115, Math.sin(a) * .04, Math.cos(a) * .04], [.115, Math.sin(a) * .165, Math.cos(a) * .165], .017, .012, k % 2 ? rim : sp, false); }
+  addPrism(o, [.12, 0, 0], [1, 0, 0], .05, .013, 10, rim);
+  addPrism(o, [.125, 0, 0], [1, 0, 0], .022, .01, 8, [.1, .1, .1]);
+}
+// a golfer sitting in the driver's seat, hands on the wheel
+function driverMesh(o, lc) {
+  const B = { o: [0, 0, 0], s: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1] }, P2 = (x, y, z) => [x, y, z], legs = lc.pants, arm = lc.long ? lc.shirt : lc.skin;
+  ellip(o, P2(.3, 1.04, -.3), [1, 0, 0], [0, 1, 0], [0, 0, 1], .17, .1, .15, lc.pants);
+  for (const sx of [-.1, .1]) {
+    tube(o, P2(.3 + sx, 1.02, -.24), P2(.3 + sx * 1.1, 1.0, .12), .075, .068, legs, true);
+    tube(o, P2(.3 + sx * 1.1, 1.0, .12), P2(.3 + sx * 1.1, .48, .3), .062, .05, lc.shorts ? lc.skin : legs, true);
+    ellip(o, P2(.3 + sx * 1.1, .45, .37), [1, 0, 0], [0, 1, 0], [0, 0, 1], .058, .05, .11, lc.shoes);
+  }
+  tube(o, P2(.3, 1.08, -.33), P2(.3, 1.56, -.37), .16, .15, lc.torso, true);
+  ellip(o, P2(.3, 1.55, -.37), [1, 0, 0], [0, 1, 0], [0, 0, 1], .2, .07, .12, lc.torso);
+  tube(o, P2(.3, 1.6, -.36), P2(.3, 1.66, -.35), .05, .05, lc.skin, false);
+  ellip(o, P2(.3, 1.77, -.34), [1, 0, 0], [0, 1, 0], [0, 0, 1], .1, .12, .11, lc.skin);
+  ellip(o, P2(.3, 1.8, -.37), [1, 0, 0], [0, 1, 0], [0, 0, 1], .105, .1, .1, lc.hair);
+  if (lc.hat !== 'none') { ellip(o, P2(.3, 1.86, -.34), [1, 0, 0], [0, 1, 0], [0, 0, 1], .112, .055, .112, lc.cap); boxL(o, B, [.3, 1.84, -.2], [.085, .008, .06], lc.cap); }
+  if (lc.shades) boxL(o, B, [.3, 1.79, -.24], [.075, .018, .01], [.05, .05, .06]);
+  for (const sx of [-1, 1]) {
+    const sh = P2(.3 + sx * .19, 1.5, -.35), el = P2(.3 + sx * .24, 1.24, -.1), hd = P2(.3 + sx * .15, 1.26, .33);
+    tube(o, sh, el, .05, .045, arm, true); tube(o, el, hd, .045, .04, lc.long ? arm : lc.skin, true); ball9(o, hd, .045, lc.skin);
+  }
+}
+const CART_LOCAL = new Map();
+function cached(key, build) { let m = CART_LOCAL.get(key); if (!m) { const o = []; build(o); m = new Float32Array(o); CART_LOCAL.set(key, m); } return m; }
+function xform(out, m, B) {
+  const o = B.o, s = B.s, u = B.u, f = B.f;
+  for (let i = 0; i < m.length; i += 9) {
+    const x = m[i], y = m[i + 1], z = m[i + 2], nx = m[i + 3], ny = m[i + 4], nz = m[i + 5];
+    out.push(o[0] + s[0] * x + u[0] * y + f[0] * z, o[1] + s[1] * x + u[1] * y + f[1] * z, o[2] + s[2] * x + u[2] * y + f[2] * z,
+      s[0] * nx + u[0] * ny + f[0] * nz, s[1] * nx + u[1] * ny + f[1] * nz, s[2] * nx + u[2] * ny + f[2] * nz, m[i + 6], m[i + 7], m[i + 8]);
+  }
+}
+const I3 = { o: [0, 0, 0], s: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1] };
+function tiltB(B, pitch, roll, lift) {
+  const cp = Math.cos(pitch), sp = Math.sin(pitch), f1 = nrm(add(scl(B.f, cp), scl(B.u, sp))), u1 = nrm(sub(scl(B.u, cp), scl(B.f, sp)));
+  const cr = Math.cos(roll), sr = Math.sin(roll), s2 = nrm(add(scl(B.s, cr), scl(u1, sr))), u2 = nrm(sub(scl(u1, cr), scl(B.s, sr)));
+  return { o: add(B.o, scl(B.u, lift)), s: s2, u: u2, f: f1 };
+}
+// place a cart: body (with suspension), four spinning wheels (fronts steer), steering wheel, driver or first-person hands
+function placeCart(out, B, opt, st) {
+  st = st || {}; const BB = tiltB(B, st.pitch || 0, st.roll || 0, st.lift || 0);
+  xform(out, cached('b' + JSON.stringify([opt.paint, opt.gloss, opt.roof, opt.bag, opt.acc]), o => cartMesh(o, I3, opt)), BB);
+  const wm = cached('w' + JSON.stringify(opt.rims || [.1, .1, .11]), o => wheelMesh(o, opt.rims || [.1, .1, .11])), spin = st.spin || 0, dl = (st.steer || 0) * .5;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const d = sz > 0 ? dl : 0, cd = Math.cos(d), sd = Math.sin(d), sr = sub(scl(B.s, cd), scl(B.f, sd)), fr = add(scl(B.f, cd), scl(B.s, sd));
+    const cs = Math.cos(spin), ss = Math.sin(spin), uw = sub(scl(B.u, cs), scl(fr, ss)), fw = add(scl(fr, cs), scl(B.u, ss));
+    xform(out, wm, { o: LP(B, sx * .6, .27, sz * .82), s: scl(sr, sx), u: uw, f: fw });
+  }
+  cartWheel(out, BB, st.steer, opt.fp, opt.skin, opt.arms);
+  if (opt.driver && !opt.fp) xform(out, cached('d' + JSON.stringify(opt.driver), o => driverMesh(o, opt.driver)), BB);
+  return BB;
 }
 function cartWheel(o, B, steer, fp, skin, arms) {
   const blk = [.07, .07, .08], dark = [.16, .16, .18];
@@ -182,79 +221,195 @@ function cartWheel(o, B, steer, fp, skin, arms) {
   ellip(o, wc, e1, e2, wn, .045, .045, .02, dark);
   if (fp) for (const [a, sh] of [[Math.PI * .82, .06], [Math.PI * .18, .54]]) { const hp = rp(a); ellip(o, hp, e1, e2, wn, .042, .046, .05, skin || [.93, .76, .63]); tube(o, hp, LP(B, sh, 1.32, -.3), .034, .046, arms || [.2, .4, .8], false); }
 }
-// cart bodies are built once in local space, then placed every frame
-const CART_LOCAL = new Map();
-function cartLocal(opt) {
-  const key = JSON.stringify([opt.paint, opt.bag, opt.acc]); let m = CART_LOCAL.get(key);
-  if (!m) { const o = []; cartMesh(o, { o: [0, 0, 0], s: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1] }, opt); m = new Float32Array(o); CART_LOCAL.set(key, m); }
-  return m;
+function cartGlass(B) { const q = [LP(B, -.54, 1.08, .57), LP(B, .54, 1.08, .57), LP(B, .5, 2.0, .5), LP(B, -.5, 2.0, .5)], c = [.78, .88, .94, .09]; RB.tri.push(...q[0], ...c, ...q[1], ...c, ...q[2], ...c, ...q[0], ...c, ...q[2], ...c, ...q[3], ...c); }
+const lightsAuto = () => S.cfg && S.cfg.tod === 'gold';
+function cartLights(BB, head, brake, rev, fp) {
+  if (head && !fp) for (const sx of [-1, 1]) { const p = LP(BB, sx * .3, .72, 1.36); quadAt(RB.add, p[0], p[1], p[2], .32, [1, .95, .8], .85); quadAt(RB.add, p[0], p[1], p[2], .9, [1, .9, .7], .18); }
+  if (brake || head) for (const sx of [-1, 1]) { const p = LP(BB, sx * .44, .66, -1.4); quadAt(RB.add, p[0], p[1], p[2], brake ? .3 : .14, [1, .12, .08], brake ? .9 : .5); }
+  if (rev) for (const sx of [-1, 1]) { const p = LP(BB, sx * .44, .58, -1.4); quadAt(RB.add, p[0], p[1], p[2], .22, [1, 1, 1], .8); }
 }
-function placeCart(out, B, opt) {
-  const m = cartLocal(opt), o = B.o, s = B.s, u = B.u, f = B.f;
-  for (let i = 0; i < m.length; i += 9) {
-    const x = m[i], y = m[i + 1], z = m[i + 2], nx = m[i + 3], ny = m[i + 4], nz = m[i + 5];
-    out.push(o[0] + s[0] * x + u[0] * y + f[0] * z, o[1] + s[1] * x + u[1] * y + f[1] * z, o[2] + s[2] * x + u[2] * y + f[2] * z,
-      s[0] * nx + u[0] * ny + f[0] * nz, s[1] * nx + u[1] * ny + f[1] * nz, s[2] * nx + u[2] * ny + f[2] * nz, m[i + 6], m[i + 7], m[i + 8]);
+// ---- physics update for the cart you're driving ----
+function cartUpdate(dt) {
+  const H = S.H, P = CART.P, k = CART.keys, b = CART.btn; if (!H || !P) return;
+  CART.t += dt;
+  const gas = k.w || k.arrowup || b.gas ? 1 : 0, brk = k.s || k.arrowdown || b.brake ? 1 : 0, hb = k[' '] || b.drift ? 1 : 0;
+  const wantBoost = (k.shift || b.boost) && gas && CART.boost > .02;
+  CART.boost = clamp(CART.boost + (wantBoost ? -.3 : .1) * dt, 0, 1); const boost = wantBoost ? 1.28 : 1;
+  const sIn = (k.a || k.arrowleft || b.left ? 1 : 0) - (k.d || k.arrowright || b.right ? 1 : 0);
+  CART.steer += (sIn - CART.steer) * (1 - Math.exp(-dt * (sIn ? 5 : 7)));
+  const v0 = CART.v, yaw0 = CART.yaw;
+  let steps = Math.ceil(dt / (1 / 60)); const h = dt / steps;
+  while (steps--) {
+    const surf = H.surface(CART.x, CART.z), sand = surf === S_SAND, bunker = sand && cartInBunker(H, CART.x, CART.z), path = cartOnPath(H, CART.x, CART.z);
+    const cap = (bunker ? 4 : sand ? 9 : path ? 17 : surf === S_ROUGH ? 12 : 15.5) * boost;
+    let v = CART.v;
+    if (gas) v += (v < 0 ? 10 : 6.5 * (boost > 1 ? 1.4 : 1)) * h;
+    if (brk) v -= (v > .3 ? 11 : 4.5) * h;
+    if (!gas && !brk) v -= Math.sign(v) * Math.min(Math.abs(v), 2.6 * h);
+    if (hb) v -= Math.sign(v) * Math.min(Math.abs(v), 3.5 * h);
+    if (v > cap) v -= (v - cap) * 2.5 * h; if (v < -4.5) v = -4.5;
+    const n = H.normal(CART.x, CART.z), f = [Math.sin(CART.yaw), Math.cos(CART.yaw)], up = -(n[0] * f[0] + n[2] * f[1]) / n[1];
+    v -= 9.8 * up * .5 * h;
+    const maxA = .6 / (1 + Math.abs(v) * .12) * (hb && Math.abs(v) > 4 ? 1.9 : 1);
+    CART.yaw += v * Math.tan(CART.steer * maxA) / 1.9 * h;
+    const nx = CART.x + Math.sin(CART.yaw) * v * h, nz = CART.z + Math.cos(CART.yaw) * v * h;
+    const why = cartBlock(H, nx, nz);
+    if (!why) { CART.x = nx; CART.z = nz; }
+    else if (!cartBlock(H, nx, CART.z) && Math.abs(nx - CART.x) > 1e-4) { CART.x = nx; v *= .9; }
+    else if (!cartBlock(H, CART.x, nz) && Math.abs(nz - CART.z) > 1e-4) { CART.z = nz; v *= .9; }
+    else {
+      if (Math.abs(v) > 2.5) { CART.bump = .25; CART.sus.vp -= Math.sign(v) * 1.2; SFX.thud && SFX.thud(); }
+      v = -v * .25;
+      if (why === 'green') cartMsg('Carts aren’t allowed on the green. Park nearby and walk up.');
+      else if (why === 'water') cartMsg('Whoa, that’s water! Find a way around.');
+      else if (why === 'edge') cartMsg('That’s the edge of the course.');
+    }
+    CART.v = v; CART.spin += v * h / .27;
   }
-  cartWheel(out, B, opt.steer, opt.fp, opt.skin, opt.arms);
+  // suspension: pitch from accelerating/braking, roll from cornering, bounce from bumps
+  const acc = (CART.v - v0) / Math.max(dt, 1e-3), yr = angN(CART.yaw - yaw0) / Math.max(dt, 1e-3), su = CART.sus;
+  const y1 = H.height(CART.x, CART.z), bumpIn = (y1 - (CART.yRaw == null ? y1 : CART.yRaw)) / Math.max(dt, 1e-3); CART.yRaw = y1;
+  const rough = H.surface(CART.x, CART.z) === S_ROUGH ? 1 : 0, jig = (Math.sin(CART.t * 31) + Math.sin(CART.t * 47)) * Math.abs(CART.v) * (rough ? .012 : .004);
+  for (const [key, tgt, kk, dd] of [['p', clamp(acc * .006, -.035, .035), 60, 9], ['r', clamp(-CART.v * yr * .008, -.05, .05), 50, 8], ['l', clamp(-bumpIn * .01, -.05, .05) + jig, 90, 10]]) {
+    su['v' + key] += ((tgt - su[key]) * kk - su['v' + key] * dd) * dt; su[key] += su['v' + key] * dt;
+  }
+  CART.brk = brk && CART.v > .3; CART.rev = CART.v < -.3; CART.hb = hb && Math.abs(CART.v) > 4;
+  // dust and grass from the back wheels
+  const sp = Math.abs(CART.v), surf = H.surface(CART.x, CART.z);
+  CART.dustT -= dt * sp * (CART.hb ? 3 : 1) * (surf === S_SAND ? 2.5 : surf === S_ROUGH ? 1 : .35);
+  if (sp > 3 && CART.dustT <= 0 && !cartOnPath(H, CART.x, CART.z)) {
+    CART.dustT = 1.2; const f = [Math.sin(CART.yaw), 0, Math.cos(CART.yaw)], s0 = [Math.cos(CART.yaw), 0, -Math.sin(CART.yaw)];
+    for (const sx of [-1, 1]) { const px = CART.x + s0[0] * sx * .6 - f[0] * .9, pz = CART.z + s0[2] * sx * .6 - f[2] * .9, py = H.height(px, pz) + .05;
+      if (surf === S_SAND) burst([px, py, pz], 3, { col: [.92, .84, .62], spd: 1.2, up: 1.4, life: .8, size: .09, drag: 1.4, dir: [-f[0] * .4, .1, -f[2] * .4] });
+      else burst([px, py, pz], 2, { col: surf === S_ROUGH ? [.3, .5, .18] : [.42, .62, .3], spd: 1, up: 1.4, life: .6, size: .05, drag: 1.6, dir: [-f[0] * .4, .1, -f[2] * .4] }); }
+  }
+  CART.stuckT = gas && Math.abs(CART.v) < .5 ? CART.stuckT + dt : Math.max(0, CART.stuckT - dt);
+  CART.y = (H.height(CART.x, CART.z) * 2 + H.height(CART.x + Math.sin(CART.yaw) * .8, CART.z + Math.cos(CART.yaw) * .8) + H.height(CART.x - Math.sin(CART.yaw) * .8, CART.z - Math.cos(CART.yaw) * .8)) / 4;
+  CART.bump = Math.max(0, CART.bump - dt);
+  // progress: distance driven and top speed
+  if (P === profP() && PROG.p) { const st = PROG.p.st; st.driven = (st.driven || 0) + sp * dt; const mph = sp * 2.237; if (mph > (st.topMph || 0)) st.topMph = Math.round(mph * 10) / 10; if (mph >= 40) progAch('speedy'); if (st.driven >= 25000) progAch('roadtrip'); }
+  cartCam(dt); cartSoundTick(gas, dt); cartHud();
+  CART.sendT -= dt; if (CART.sendT <= 0) { CART.sendT = .12; cartNet(false); }
 }
-// see-through windshield, drawn with the transparent pass
-function cartGlass(B) { const q = [LP(B, -.54, 1.08, .57), LP(B, .54, 1.08, .57), LP(B, .5, 2.0, .5), LP(B, -.5, 2.0, .5)], c = [.78, .88, .94, .16]; RB.tri.push(...q[0], ...c, ...q[1], ...c, ...q[2], ...c, ...q[0], ...c, ...q[2], ...c, ...q[3], ...c); }
+function cartOnPath(H, x, z) {
+  const p = H.cartPath; if (!p) return false;
+  for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1); if (hyp(x - a[0] - dx * t, z - a[1] - dz * t) < 1.5) return true; }
+  return false;
+}
+// ---- cameras: cockpit, chase, hood ----
+const CART_VIEWS = ['Cockpit', 'Chase', 'Hood'];
 function cartCam(dt) {
-  const B = cartBasis(CART.x, CART.z, CART.yaw, CART.y), shake = CART.bump * .3 * Math.sin(CART.t * 60), bob = Math.sin(CART.bob * 1.7) * .015;
-  const eye = LP(B, .3, 1.6 + bob + shake * .1, -.3), look = add(eye, add(scl(B.f, 12), add(scl(B.u, -1.7), scl(B.s, CART.steer * 1.2 + shake))));
-  CS.eye = eye; CS.look = look;
+  const B = cartBasis(CART.x, CART.z, CART.yaw, CART.y), su = CART.sus, BB = tiltB(B, su.p, su.r, su.l), shake = CART.bump * .3 * Math.sin(CART.t * 60);
+  if (CART.view === 1) {
+    const back = CART.v < -.5 ? -1 : 1, want = add(LP(B, 0, 2.7, -6.2 * back), [0, Math.max(0, S.H.height(B.o[0] - B.f[0] * 6, B.o[2] - B.f[2] * 6) - B.o[1]) * .5, 0]);
+    CART.chase = CART.chase ? add(CART.chase, scl(sub(want, CART.chase), 1 - Math.exp(-dt * 6))) : want;
+    CS.eye = CART.chase; CS.look = LP(B, 0, 1.2, 4 * back);
+  } else if (CART.view === 2) { CS.eye = LP(BB, 0, 1.2, 1.25); CS.look = add(CS.eye, add(scl(BB.f, 12), scl(BB.u, -1.2))); }
+  else { const eye = LP(BB, .3, 1.6 + shake * .1, -.3); CS.eye = eye; CS.look = add(eye, add(scl(BB.f, 12), add(scl(BB.u, -1.7), scl(BB.s, CART.steer * 1.2 + shake)))); }
 }
-// parked carts for everyone, the driven cart in first person, and a beacon over the ball
+// ---- draw every cart, lights, glass, the ball beacon ----
 function cartDraw(out) {
   if (!cartCourse() || !S.H) return;
+  const head = lightsAuto();
   for (const p of S.players) {
     if (!p.cart || (CART.on && p === CART.P)) continue;
-    const c = p.cart; if (c.dx == null) { c.dx = c.x; c.dz = c.z; c.dy = c.yaw; }
+    const c = p.cart; if (c.dx == null) { c.dx = c.x; c.dz = c.z; c.dy = c.yaw; c.spin = 0; }
+    const ox = c.dx, oz = c.dz;
     c.dx += (c.x - c.dx) * .25; c.dz += (c.z - c.dz) * .25; let dy = c.yaw - c.dy; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.dy += dy * .25;
+    const mv = hyp(c.dx - ox, c.dz - oz); c.spin = (c.spin || 0) + mv / .27 * Math.sign(Math.sin(c.dy) * (c.dx - ox) + Math.cos(c.dy) * (c.dz - oz) || 1);
     if (hyp(c.dx - CS.eye[0], c.dz - CS.eye[2]) > 220) continue;
-    const key = [c.dx.toFixed(2), c.dz.toFixed(2), c.dy.toFixed(3), p.color, p.cs].join('|');
-    if (c.key !== key) { const o = []; const cs = CSETS[p.cs] || CSETS.std; c.B = cartBasis(c.dx, c.dz, c.dy); placeCart(o, c.B, { paint: CART_PAINT[S.players.indexOf(p) % 4], bag: p.cs === 'std' ? null : cs.col, acc: cs.acc }); c.mesh = o; c.key = key; }
-    for (let i = 0; i < c.mesh.length; i++) out.push(c.mesh[i]);
-    cartGlass(c.B);
+    const seated = p.type === 0 && !p.done && hyp(c.x - p.ball[0], c.z - p.ball[2]) > cartRange(p) + 1 && p.strokes > 0;
+    const opt = cartOptFor(p); if (seated) opt.driver = lookCol(p.look || defLook(S.players.indexOf(p)));
+    const B = cartBasis(c.dx, c.dz, c.dy); placeCart(out, B, opt, { spin: c.spin }); cartGlass(B);
+    if (mv > .01) cartLights(B, head, false, false);
   }
   if (CART.on) {
-    const P = CART.P, cs = CSETS[P.cs] || CSETS.std, lc = lookCol(P.look || defLook(S.players.indexOf(P)));
-    const BF = cartBasis(CART.x, CART.z, CART.yaw, CART.y);
-    placeCart(out, BF, { paint: CART_PAINT[S.players.indexOf(P) % 4], bag: P.cs === 'std' ? null : cs.col, acc: cs.acc, steer: CART.steer, fp: true, skin: lc.skin, arms: lc.long ? lc.shirt : lc.skin }); cartGlass(BF);
-    // beacon above the ball
+    const P = CART.P, lc = lookCol(P.look || defLook(S.players.indexOf(P))), opt = cartOptFor(P), su = CART.sus;
+    Object.assign(opt, { fp: CART.view === 0, skin: lc.skin, arms: lc.long ? lc.shirt : lc.skin, driver: lc });
+    const B = cartBasis(CART.x, CART.z, CART.yaw, CART.y), BB = placeCart(out, B, opt, { pitch: su.p, roll: su.r, lift: su.l, spin: CART.spin, steer: CART.steer });
+    cartGlass(BB); cartLights(BB, head || CART.lights, CART.brk, CART.rev, CART.view === 0);
     const b = P.ball, d = hyp(b[0] - CS.eye[0], b[2] - CS.eye[2]), col = hexRGB(P.color), pts = [];
     for (let i = 0; i <= 12; i++) pts.push(b[0], b[1] + i * 3.2, b[2]);
     ribbon(RB.add, pts, () => Math.max(.25, d * .012), (i, n) => [col[0] * .6 + .4, col[1] * .6 + .4, col[2] * .6 + .4, .75 * (1 - i / n)]);
   }
 }
-// ---- HUD ----
+// ---- HUD: arrow, distance, speed, boost, GPS screen ----
 function cartHud() {
   if (!CART.on) return; const P = CART.P, d = hyp(CART.x - P.ball[0], CART.z - P.ball[2]), R = cartRange(P);
   let rel = Math.atan2(P.ball[0] - CART.x, P.ball[2] - CART.z) - CART.yaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
   $('drvArrow').style.transform = `rotate(${(-rel).toFixed(3)}rad)`;
   $('drvDist').textContent = d <= R ? 'You’re at your ball' : yds(Math.max(0, d - R * .5)) + ' yds to your ball';
   $('drvSpd').textContent = Math.round(Math.abs(CART.v) * 2.237);
+  $('drvBoost').style.width = Math.round(CART.boost * 100) + '%'; $('drvBoostBox').classList.toggle('on', !!((CART.keys.shift || CART.btn.boost) && CART.boost > .02));
   const can = d <= R && Math.abs(CART.v) < 4, near = d <= R;
   const out = $('cOut'); out.classList.toggle('hide', !near); out.classList.toggle('ready', can); out.textContent = can ? 'GET OUT (E)' : 'SLOW DOWN';
   $('cReset').classList.toggle('hide', !(CART.t > 20 || CART.stuckT > 2));
+  $('cView').textContent = '🎥 ' + CART_VIEWS[CART.view];
   const pr = project([P.ball[0], P.ball[1] + 2.2, P.ball[2]]), bl = $('drvBall');
   if (pr && pr[0] > -40 && pr[0] < cv.clientWidth + 40) { bl.style.display = ''; bl.style.left = pr[0] + 'px'; bl.style.top = pr[1] + 'px'; bl.style.background = P.color; } else bl.style.display = 'none';
+  CART.gpsT -= 1; if (CART.gpsT <= 0) { CART.gpsT = 4; gpsDraw(); }
 }
-// ---- engine sound ----
+// the cart's GPS screen: the hole from above with your cart, your ball and the pin
+function gpsBase(H) {
+  if (CART.gpsIdx === H.idx && CART.gpsCv) return CART.gpsCv;
+  const W = 170, Hh = 230, xs = H.play.map(p => p[0]).concat([H.pin.x, H.tee.x]), zs = H.play.map(p => p[1]).concat([H.pin.z, -10]);
+  const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, z0 = Math.min(...zs) - 25, z1 = Math.max(...zs) + 25, k = Math.min(W / (x1 - x0), Hh / (z1 - z0));
+  const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = Hh; const g = cv2.getContext('2d');
+  const X = x => W / 2 - (x - (x0 + x1) / 2) * k, Z = z => Hh / 2 - (z - (z0 + z1) / 2) * k;
+  g.fillStyle = '#2f5a2a'; g.fillRect(0, 0, W, Hh);
+  g.lineCap = 'round'; g.strokeStyle = '#4f8c3c';
+  for (const s of H.segs) { g.lineWidth = s[4] * k; g.beginPath(); g.moveTo(X(s[0]), Z(s[1])); g.lineTo(X(s[2]), Z(s[3])); g.stroke(); }
+  for (const p of H.def.ponds) { g.fillStyle = '#2f7fb8'; g.beginPath(); g.ellipse(X(p[0]), Z(p[1]), p[2] * k, p[3] * k, -(p[4] || 0), 0, 6.29); g.fill(); }
+  if (H.def.creeks) for (const c of H.def.creeks) { g.strokeStyle = '#2f7fb8'; g.lineWidth = Math.max(1.5, c.w * k); g.beginPath(); c.pts.forEach((q, i) => i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1]))); g.stroke(); }
+  for (const b of H.def.bunkers) { g.fillStyle = '#e8dcae'; g.beginPath(); g.arc(X(b[0]), Z(b[1]), Math.max(1.5, b[2] * k), 0, 6.29); g.fill(); }
+  const gr = H.green; g.fillStyle = '#7fd35c'; g.beginPath(); g.ellipse(X(gr.x), Z(gr.z), gr.rx * k + 1, gr.rz * k + 1, -gr.rot, 0, 6.29); g.fill();
+  if (H.cartPath) { g.strokeStyle = 'rgba(220,215,200,.75)'; g.lineWidth = 1.5; g.beginPath(); H.cartPath.forEach((q, i) => i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1]))); g.stroke(); }
+  g.fillStyle = 'rgba(20,60,25,.8)'; for (const t of H.trees) { const tx = X(t.x), tz = Z(t.z); if (tx < 0 || tx > W || tz < 0 || tz > Hh) continue; g.beginPath(); g.arc(tx, tz, Math.max(1, t.r * k * .8), 0, 6.29); g.fill(); }
+  CART.gpsCv = cv2; CART.gpsIdx = H.idx; CART.gpsX = X; CART.gpsZ = Z; return cv2;
+}
+function gpsDraw() {
+  const el = $('gps'); if (!el || !S.H) return; const g = el.getContext('2d'), base = gpsBase(S.H), X = CART.gpsX, Z = CART.gpsZ, P = CART.P, H = S.H;
+  g.drawImage(base, 0, 0);
+  g.fillStyle = '#fff'; g.fillRect(X(H.pin.x) - .5, Z(H.pin.z) - 9, 1.5, 9); g.fillStyle = '#ff4b3a'; g.beginPath(); g.moveTo(X(H.pin.x) + 1, Z(H.pin.z) - 9); g.lineTo(X(H.pin.x) + 7, Z(H.pin.z) - 7); g.lineTo(X(H.pin.x) + 1, Z(H.pin.z) - 5); g.fill();
+  for (const p of S.players) { if (p.done) continue; g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.ball[0]), Z(p.ball[2]), p === P ? 4.5 : 3, 0, 6.29); g.fill(); g.stroke(); }
+  const cx = X(CART.x), cz = Z(CART.z), a = CART.yaw;
+  g.save(); g.translate(cx, cz); g.rotate(a + Math.PI); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
+  const db = hyp(CART.x - P.ball[0], CART.z - P.ball[2]), dp = hyp(P.ball[0] - H.pin.x, P.ball[2] - H.pin.z);
+  $('gpsTxt').textContent = 'Ball ' + yds(db) + 'y · Ball to pin ' + yds(dp) + 'y';
+}
+// ---- sounds: electric motor, tyres, horn, reverse beeper ----
 function cartSound(on) {
   const c = ac();
   if (on && c && !CART.snd) {
-    const o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 55; o2.frequency.value = 110; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(c.destination); o1.start(); o2.start(); CART.snd = { o1, o2, f, g, c };
-  } else if (!on && CART.snd) { const s = CART.snd; CART.snd = null; try { s.g.gain.setTargetAtTime(0, s.c.currentTime, .05); setTimeout(() => { try { s.o1.stop(); s.o2.stop(); } catch (e) { } }, 300); } catch (e) { } }
+    const m = c.createGain(); m.gain.value = 0; m.connect(c.destination);
+    const o1 = c.createOscillator(), o2 = c.createOscillator(), og = c.createGain(); o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = 80; o2.frequency.value = 160; og.gain.value = .5;
+    o1.connect(og); o2.connect(og); og.connect(m);
+    const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), dd = nb.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
+    const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = c.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 800; const ng = c.createGain(); ng.gain.value = 0;
+    ns.connect(nf); nf.connect(ng); ng.connect(c.destination);
+    o1.start(); o2.start(); ns.start(); CART.snd = { c, m, o1, o2, nf, ng, ns };
+  } else if (!on && CART.snd) { const s = CART.snd; CART.snd = null; try { s.m.gain.setTargetAtTime(0, s.c.currentTime, .05); s.ng.gain.setTargetAtTime(0, s.c.currentTime, .05); setTimeout(() => { try { s.o1.stop(); s.o2.stop(); s.ns.stop(); } catch (e) { } }, 300); } catch (e) { } }
 }
-function cartSoundTick(gas) {
-  const s = CART.snd; if (!s) return; const t = s.c.currentTime, sp = Math.abs(CART.v);
-  s.o1.frequency.setTargetAtTime(45 + sp * 9, t, .08); s.o2.frequency.setTargetAtTime(90 + sp * 18, t, .08);
-  s.g.gain.setTargetAtTime(AU.on ? .025 + .03 * gas + sp * .002 : 0, t, .1);
+function cartSoundTick(gas, dt) {
+  const s = CART.snd; if (!s) return; const t = s.c.currentTime, sp = Math.abs(CART.v), on = AU.on ? 1 : 0, surf = S.H.surface(CART.x, CART.z);
+  s.o1.frequency.setTargetAtTime(70 + sp * 26, t, .06); s.o2.frequency.setTargetAtTime(140 + sp * 52, t, .06);
+  s.m.gain.setTargetAtTime(on * (.012 + gas * .03 + sp * .0018), t, .08);
+  s.nf.frequency.setTargetAtTime(cartOnPath(S.H, CART.x, CART.z) ? 2200 : surf === S_SAND ? 450 : surf === S_ROUGH ? 1100 : 900, t, .1);
+  s.ng.gain.setTargetAtTime(on * Math.min(.06, sp * .004) * (CART.hb ? 2.2 : 1), t, .08);
+  CART.beepT -= dt; if (CART.rev && CART.beepT <= 0) { CART.beepT = .7; SFX.run((c, t2) => tone(c, t2, .14, 'square', 1050, 1050, .05)); }
+  CART.squealT = (CART.squealT || 0) - dt; if (((CART.brk && sp > 9) || CART.hb) && CART.squealT <= 0) { CART.squealT = .5; SFX.run((c, t2) => tone(c, t2, .25, 'sawtooth', 1900, 1500, .025)); }
 }
+function hornPlay(kind, vol) {
+  const v = vol || 1;
+  SFX.run((c, t) => {
+    if (kind === 'honk') for (const d of [0, .24]) { tone(c, t + d, .17, 'square', 350, 350, .1 * v); tone(c, t + d, .17, 'square', 440, 440, .08 * v); }
+    else if (kind === 'duck') for (const d of [0, .2, .4]) tone(c, t + d, .13, 'sawtooth', 720, 360, .1 * v);
+    else if (kind === 'train') for (const f of [311, 370, 466]) tone(c, t, .9, 'sawtooth', f, f * .99, .05 * v);
+    else { tone(c, t, .32, 'square', 440, 440, .1 * v); tone(c, t, .32, 'square', 554, 554, .08 * v); }
+  });
+}
+function cartHorn() { if (!CART.on || CART.hornT > performance.now()) return; CART.hornT = performance.now() + 450; const h = cartLookOf(CART.P).horn; hornPlay(h); if (NET.mode !== 'off') netSend({ t: 'horn', pi: S.players.indexOf(CART.P), h }); }
+function cartHornRemote(m) { const p = S.players[m.pi]; if (!p || isMine(p)) return; CART.hornIn = (CART.hornIn || 0) + 1; hornPlay(optOf('horn', m.h)[0], .6); }
 // ---- online: share where carts are ----
 function cartNet(final) {
   if (NET.mode === 'off' || !CART.P) return; const pi = S.players.indexOf(CART.P);
@@ -267,17 +422,21 @@ function cartRemote(m) {
 }
 // ---- controls ----
 (() => {
-  const keyName = e => e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase();
+  const keyName = e => e.key.toLowerCase();
   addEventListener('keydown', e => {
     if (!CART.on || (e.target && e.target.tagName === 'INPUT')) return;
     const k = keyName(e); CART.keys[k] = true;
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-    if ((k === 'e' || k === 'enter') && !e.repeat) { const P = CART.P; if (hyp(CART.x - P.ball[0], CART.z - P.ball[2]) <= cartRange(P) && Math.abs(CART.v) < 4) cartEnd(); else if (hyp(CART.x - P.ball[0], CART.z - P.ball[2]) <= cartRange(P)) cartMsg('Slow down to get out'); else cartMsg('Get closer to your ball first'); }
-    if (k === 'r' && !e.repeat) cartReset();
+    if (e.repeat) return;
+    if (k === 'e' || k === 'enter') { const P = CART.P, d = hyp(CART.x - P.ball[0], CART.z - P.ball[2]); if (d <= cartRange(P) && Math.abs(CART.v) < 4) cartEnd(); else if (d <= cartRange(P)) cartMsg('Slow down to get out'); else cartMsg('Get closer to your ball first'); }
+    if (k === 'r') cartReset();
+    if (k === 'c') { CART.view = (CART.view + 1) % 3; CART.chase = null; SFX.click(); }
+    if (k === 'h') cartHorn();
+    if (k === 'l') { CART.lights = !CART.lights; SFX.click(); }
   });
   addEventListener('keyup', e => { CART.keys[keyName(e)] = false; if (e.key === 'Shift') CART.keys.shift = false; });
   addEventListener('blur', () => { CART.keys = {}; CART.btn = {}; });
-  for (const [id, k] of [['cL', 'left'], ['cR', 'right'], ['cGas', 'gas'], ['cBrake', 'brake']]) {
+  for (const [id, k] of [['cL', 'left'], ['cR', 'right'], ['cGas', 'gas'], ['cBrake', 'brake'], ['cBoost', 'boost'], ['cDrift', 'drift']]) {
     const el = $(id); if (!el) continue;
     const on = e => { e.preventDefault(); CART.btn[k] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (er) { } };
     const off = () => { CART.btn[k] = false; el.classList.remove('on'); };
@@ -285,5 +444,7 @@ function cartRemote(m) {
   }
   $('cOut').onclick = () => { if (CART.on && $('cOut').classList.contains('ready')) cartEnd(); };
   $('cReset').onclick = () => { if (CART.on) cartReset(); };
+  $('cView').onclick = () => { if (CART.on) { CART.view = (CART.view + 1) % 3; CART.chase = null; SFX.click(); } };
+  $('cHorn').onclick = () => cartHorn();
 })();
 window.__golf.CART = CART; window.__golf.cartEnd = cartEnd; window.__golf.cartBegin = cartBegin;
