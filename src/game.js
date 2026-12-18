@@ -269,7 +269,7 @@ function spinUI() {
 function windRot() {
   const H = S.H; if (!H) return;
   const f = nrm([CAM.f[0], 0, CAM.f[2]]), r = [-f[2], 0, f[0]];
-  const w = H.wind, ang = Math.atan2(-(w[0] * r[0] + w[2] * r[2]), w[0] * f[0] + w[2] * f[2]);
+  const w = H.wind, ang = Math.atan2(w[0] * r[0] + w[2] * r[2], w[0] * f[0] + w[2] * f[2]);
   $('windArrow').style.transform = `rotate(${ang}rad)`;
 }
 const MK = { pin: null, balls: [], tgt: null };
@@ -1687,5 +1687,5 @@ function boot() {
   requestAnimationFrame(frame);
 }
 window.__golf = { REC, recPost, recAccount, NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
-window.__golf.dbgAim = P => { setupAim(P); return S.aim.club === PUTTER; };
+window.__golf.CAM = CAM; window.__golf.project = project; window.__golf.dbgAim = P => { setupAim(P); return S.aim.club === PUTTER; };
 

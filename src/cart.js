@@ -373,7 +373,7 @@ function gpsDraw() {
   g.fillStyle = '#fff'; g.fillRect(X(H.pin.x) - .5, Z(H.pin.z) - 9, 1.5, 9); g.fillStyle = '#ff4b3a'; g.beginPath(); g.moveTo(X(H.pin.x) + 1, Z(H.pin.z) - 9); g.lineTo(X(H.pin.x) + 7, Z(H.pin.z) - 7); g.lineTo(X(H.pin.x) + 1, Z(H.pin.z) - 5); g.fill();
   for (const p of S.players) { if (p.done) continue; g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.ball[0]), Z(p.ball[2]), p === P ? 4.5 : 3, 0, 6.29); g.fill(); g.stroke(); }
   const cx = X(CART.x), cz = Z(CART.z), a = CART.yaw;
-  g.save(); g.translate(cx, cz); g.rotate(a + Math.PI); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.save(); g.translate(cx, cz); g.rotate(-a); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
   const db = hyp(CART.x - P.ball[0], CART.z - P.ball[2]), dp = hyp(P.ball[0] - H.pin.x, P.ball[2] - H.pin.z);
   $('gpsTxt').textContent = 'Ball ' + yds(db) + 'y · Ball to pin ' + yds(dp) + 'y';
 }

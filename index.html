@@ -2306,7 +2306,7 @@ function spinUI() {
 function windRot() {
   const H = S.H; if (!H) return;
   const f = nrm([CAM.f[0], 0, CAM.f[2]]), r = [-f[2], 0, f[0]];
-  const w = H.wind, ang = Math.atan2(-(w[0] * r[0] + w[2] * r[2]), w[0] * f[0] + w[2] * f[2]);
+  const w = H.wind, ang = Math.atan2(w[0] * r[0] + w[2] * r[2], w[0] * f[0] + w[2] * f[2]);
   $('windArrow').style.transform = `rotate(${ang}rad)`;
 }
 const MK = { pin: null, balls: [], tgt: null };
@@ -3724,7 +3724,7 @@ function boot() {
   requestAnimationFrame(frame);
 }
 window.__golf = { REC, recPost, recAccount, NET, netHost: () => netHost(), netJoin: (c, n) => netJoin(c, n), S, hit, skipIntro, startRound, CARRY, CS, updatePlan, nextTurn, startHoleDbg: h => { S.hi = h; startHole(); }, cpuPlan, dbgSim: (P, pl) => simulate(S.H, makeShot(P.ball, { club: pl.club, power: pl.power, yaw: pl.yaw, curve: 0, strike: 0, face: pl.face, lie: P.lie, puttMax: pl.puttMax }), { wind: S.H.wind, rec: false }) };
-window.__golf.dbgAim = P => { setupAim(P); return S.aim.club === PUTTER; };
+window.__golf.CAM = CAM; window.__golf.project = project; window.__golf.dbgAim = P => { setupAim(P); return S.aim.club === PUTTER; };
 
 // ===== fx.js : 3D particles, ripples, fireworks, birds, weather, tracer colors =====
 const TRACERS = {
@@ -4216,7 +4216,7 @@ function gpsDraw() {
   g.fillStyle = '#fff'; g.fillRect(X(H.pin.x) - .5, Z(H.pin.z) - 9, 1.5, 9); g.fillStyle = '#ff4b3a'; g.beginPath(); g.moveTo(X(H.pin.x) + 1, Z(H.pin.z) - 9); g.lineTo(X(H.pin.x) + 7, Z(H.pin.z) - 7); g.lineTo(X(H.pin.x) + 1, Z(H.pin.z) - 5); g.fill();
   for (const p of S.players) { if (p.done) continue; g.fillStyle = p.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.ball[0]), Z(p.ball[2]), p === P ? 4.5 : 3, 0, 6.29); g.fill(); g.stroke(); }
   const cx = X(CART.x), cz = Z(CART.z), a = CART.yaw;
-  g.save(); g.translate(cx, cz); g.rotate(a + Math.PI); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.save(); g.translate(cx, cz); g.rotate(-a); g.fillStyle = '#ffd84a'; g.strokeStyle = '#2a1c00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
   const db = hyp(CART.x - P.ball[0], CART.z - P.ball[2]), dp = hyp(P.ball[0] - H.pin.x, P.ball[2] - H.pin.z);
   $('gpsTxt').textContent = 'Ball ' + yds(db) + 'y · Ball to pin ' + yds(dp) + 'y';
 }
