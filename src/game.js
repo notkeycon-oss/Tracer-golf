@@ -828,7 +828,7 @@ function setupInput() {
   sp.addEventListener('pointerdown', e => { if (S.phase !== 'aim' || CLUBS[S.aim.club].putt) return; spOn = true; try { sp.setPointerCapture(e.pointerId); } catch (er) { } setSpin(e); });
   sp.addEventListener('pointermove', e => { if (spOn) setSpin(e); });
   sp.addEventListener('pointerup', () => spOn = false);
-  const clubStep = d => { if (S.phase !== 'aim') return; S.aim.club = (S.aim.club + d + CLUBS.length) % CLUBS.length; S.aim.autoPow = !REAL(); SFX.click(); S.planDirty = true; };
+  const clubStep = d => { if (S.phase !== 'aim') return; const nc = clamp(S.aim.club + d, 0, CLUBS.length - 1); if (nc === S.aim.club) return; S.aim.club = nc; S.aim.autoPow = !REAL(); SFX.click(); S.planDirty = true; };
   $('clubPrev').onclick = () => clubStep(-1); $('clubNext').onclick = () => clubStep(1);
   $('bMap').onclick = () => { S.map = !S.map; SFX.click(); hud(); };
   $('bSnd').onclick = () => { AU.on = !AU.on; store.set('tracer-golf-snd', AU.on); $('sndWave').style.display = AU.on ? '' : 'none'; if (AU.on) SFX.click(); };
@@ -839,6 +839,7 @@ function setupInput() {
   addEventListener('keydown', e => {
     if (S.phase !== 'aim' || e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase(), putt = CLUBS[S.aim.club].putt, st = e.shiftKey ? 4 : 1;
+    if (S.heldOut && S.heldOut.has(k)) { e.preventDefault(); return; }
     if (k === 'arrowleft' || k === 'a') { S.aim.yaw += (putt ? .003 : .008) * st; S.planDirty = true; }
     else if (k === 'arrowright' || k === 'd') { S.aim.yaw -= (putt ? .003 : .008) * st; S.planDirty = true; }
     else if (k === 'arrowup' || k === 'w') nudgePow(.01 * (e.shiftKey ? 5 : 1));

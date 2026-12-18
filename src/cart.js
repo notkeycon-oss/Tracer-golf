@@ -42,13 +42,15 @@ function cartBegin(P) {
 }
 function cartEnd() {
   if (!CART.on) return; const P = CART.P;
+  // keys still held from driving (E to get out, W/A/S/D) must not change the club, aim or power
+  S.heldOut = new Set(Object.keys(CART.keys).filter(k => CART.keys[k])); CART.keys = {};
   P.cart = { x: CART.x, z: CART.z, yaw: CART.yaw };
   // pull over to the side if the cart is parked in the line of the shot (or right behind the ball where the camera goes)
   { const H = S.H, b = P.ball, d = [H.pin.x - b[0], H.pin.z - b[2]], l = Math.hypot(d[0], d[1]) || 1, rx = CART.x - b[0], rz = CART.z - b[2], fw = (rx * d[0] + rz * d[1]) / l, lat = Math.abs(rx * d[1] - rz * d[0]) / l;
     if (lat < 5 && fw > -12) cartPark(P); }
   CART.x = P.cart.x; CART.z = P.cart.z; CART.yaw = P.cart.yaw; cartNet(true);
   CART.on = false; $('hud').classList.remove('drive'); $('drv').classList.add('hide'); cartSound(false);
-  S.phase = 'aim'; S.planDirty = true; SFX.click(); hud();
+  setupAim(P); updatePlan(); S.phase = 'aim'; S.planDirty = true; SFX.click(); hud();
 }
 function cartReset() {
   const P = CART.P, H = S.H, b = P.ball, d = [CART.x - b[0], CART.z - b[2]], l = Math.hypot(d[0], d[1]) || 1, R = cartRange(P) * .7;
@@ -428,13 +430,13 @@ function cartRemote(m) {
     const k = keyName(e); CART.keys[k] = true;
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     if (e.repeat) return;
-    if (k === 'e' || k === 'enter') { const P = CART.P, d = hyp(CART.x - P.ball[0], CART.z - P.ball[2]); if (d <= cartRange(P) && Math.abs(CART.v) < 4) cartEnd(); else if (d <= cartRange(P)) cartMsg('Slow down to get out'); else cartMsg('Get closer to your ball first'); }
+    if (k === 'e' || k === 'enter') { const P = CART.P, d = hyp(CART.x - P.ball[0], CART.z - P.ball[2]); if (d <= cartRange(P) && Math.abs(CART.v) < 4) { e.stopImmediatePropagation(); e.preventDefault(); cartEnd(); } else if (d <= cartRange(P)) cartMsg('Slow down to get out'); else cartMsg('Get closer to your ball first'); }
     if (k === 'r') cartReset();
     if (k === 'c') { CART.view = (CART.view + 1) % 3; CART.chase = null; SFX.click(); }
     if (k === 'h') cartHorn();
     if (k === 'l') { CART.lights = !CART.lights; SFX.click(); }
   });
-  addEventListener('keyup', e => { CART.keys[keyName(e)] = false; if (e.key === 'Shift') CART.keys.shift = false; });
+  addEventListener('keyup', e => { if (S.heldOut) S.heldOut.delete(keyName(e)); CART.keys[keyName(e)] = false; if (e.key === 'Shift') CART.keys.shift = false; });
   addEventListener('blur', () => { CART.keys = {}; CART.btn = {}; });
   for (const [id, k] of [['cL', 'left'], ['cR', 'right'], ['cGas', 'gas'], ['cBrake', 'brake'], ['cBoost', 'boost'], ['cDrift', 'drift']]) {
     const el = $(id); if (!el) continue;
